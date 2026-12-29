@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const icons={
+ book:'<path d="M12 5.5C9.2 3.8 5.7 3.8 2 4.8v14c3.7-1 7.2-1 10 .7 2.8-1.7 6.3-1.7 10-.7v-14c-3.7-1-7.2-1-10 .7Zm0 0v14"/>',
  film:'<rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 8.7v6.6l5.2-3.3Z" fill="currentColor" stroke-linejoin="round"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
  compare:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 4v16M6 10h2m8 4h2"/>',
@@ -357,6 +358,7 @@ $('copy').onclick=async()=>{
 
 document.addEventListener('keydown',e=>{
   if(viewer.open||inputViewer.open||e.metaKey||e.altKey||e.ctrlKey||e.target.matches('input,select,button,a'))return;
+  if(!visible && !heroVisible)return;
   if(e.code==='Space'){e.preventDefault(); if(visible)toggle();else $('hero-play').click()}
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     const delta=e.key==='ArrowLeft'?-1:1;
@@ -381,16 +383,36 @@ if(preprint){
   paperLink.removeAttribute('aria-disabled');
   paperLink.removeAttribute('aria-label');
 }
-new IntersectionObserver(([entry])=>{
-  sections.forEach((el,i)=>{
-    if((i===1)===entry.isIntersecting)el.setAttribute('aria-current','location');
-    else el.removeAttribute('aria-current');
+const sectionTargets=Array.from(sections,link=>document.querySelector(link.hash));
+let currentSection;
+function markCurrentSection(){
+  const marker=Math.min(innerHeight*.35,300);
+  let active=0;
+  for(let i=1;i<sectionTargets.length;i++){
+    if(sectionTargets[i].getBoundingClientRect().top<=marker)active=i;
+  }
+  if(active===currentSection)return;
+  currentSection=active;
+  sections.forEach((link,i)=>{
+    if(i===active)link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
   });
-},{rootMargin:'0px 0px -45% 0px'}).observe($('videos'));
+}
+window.addEventListener('scroll',markCurrentSection,{passive:true});
+window.addEventListener('resize',markCurrentSection);
+markCurrentSection();
 document.addEventListener('visibilitychange',updatePlayback);
 function showComparisons(initial=false){
   $('videos').scrollIntoView({block:'start',behavior:initial||reduced.matches?'instant':'smooth'});
 }
+// A repeated link still needs to scroll if the visitor read back up the page.
+$('overview').addEventListener('click',e=>{
+  const link=e.target.closest('a');
+  if(link && link.hash===location.hash && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey){
+    e.preventDefault();
+    showComparisons();
+  }
+});
 // Keep previously shared video links pointed at the same gallery slots.
 const replacements=new Map([
   ['pool','funnel'], ['slope','magnet'], ['prism','top'], ['hourglass','honey'],

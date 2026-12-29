@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="author" content="Jingfan Chen, Feng Nie, Zhixuan Chen, Yajing Bai, Liyi Chen, Pengxiang Yan, Leon Liu, Haoxuan Che">
-  <meta name="description" content="Compare videos from PhysRSI and other generation methods in synchronized playback.">
+  <meta name="description" content="PhysRSI improves physical consistency in generated videos by co-evolving the controls that guide generation and the tests that diagnose errors.">
   <meta name="arxiv-url" content="">
   <title>PhysRSI · Recursive Self-Improvement of Visual Harnesses for Physically Grounded Video Generation</title>
   <link rel="preload" href="assets/fig4/gull-physrsi.jpg" as="image">
   <link rel="icon" href="mark.svg?v=phys3" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=phys3">
+  <link rel="stylesheet" href="style.css?v=overview1">
   <script defer src="cases.js?v=phys3"></script>
   <script defer src="prompts.js?v=phys3"></script>
-  <script defer src="app.js?v=phys3"></script>
+  <script defer src="app.js?v=overview1"></script>
   <script defer src="reel.js?v=phys3"></script>
 </head>
 <body>
@@ -21,6 +21,7 @@
       <a class="brand" href="#home"><img src="mark.svg?v=phys3" width="34" height="26" alt="">PhysRSI</a>
       <nav class="sections" aria-label="Project navigation">
         <a href="#home" data-ico="film"><span class="nav-title">Featured<span> videos</span></span></a>
+        <a href="#overview" data-ico="book"><span class="nav-title">Overview</span></a>
         <a href="#videos" data-ico="grid"><span class="nav-title"><span>Video </span>comparisons</span></a>
       </nav>
     </div>
@@ -76,6 +77,23 @@
   <div class="strip-nav"><div id="dots" role="group" aria-label="Choose featured video"></div><button class="textbtn" id="hero-input" aria-haspopup="dialog">Prompt</button><button id="showcase" class="textbtn" data-ico="compare">Compare methods</button></div>
  </div>
 </section>
+  <section id="overview" aria-labelledby="overview-title">
+    <h2 id="overview-title">Overview</h2>
+    <dl>
+      <div>
+        <dt>The problem</dt>
+        <dd>As a video agent gains finer control over motion, it needs more precise tests. Checking whether a ball bounces, for example, tells us little about whether it reaches the intended height.</dd>
+      </div>
+      <div>
+        <dt>Key insight</dt>
+        <dd>The controls that steer video generation can also help diagnose physical errors. We <a href="#video-arch">replay a camera reversal</a> with 39 frames of history and then with five. With all other inputs fixed, the shorter history reduces the jump in viewpoint.</dd>
+      </div>
+      <div>
+        <dt>Co-evolution</dt>
+        <dd>In PhysRSI, the <strong class="solver">Solver</strong> guides a frozen generator with a <em>visual harness</em> of instructions and code. The <strong class="improver">Improver</strong> uses these tests to refine how the Solver plans scenes, programs 3D motion, and guides diffusion. As the Solver’s failures change, the Improver revises its tests. The Solver adopts some as <a href="#video-pin">preventive checks</a> to correct motion and contact errors before rendering.</dd>
+      </div>
+    </dl>
+  </section>
   <section id="videos" aria-labelledby="comparisons">
     <div class="wrap">
     <h2 id="comparisons">Video comparisons</h2>
