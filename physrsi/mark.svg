@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92" fill="none">
+  <title>PhysRSI</title>
+  <defs>
+    <linearGradient id="return" x1="17" y1="28" x2="104" y2="59" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#385CE3"/>
+      <stop offset=".5" stop-color="#193581"/>
+      <stop offset="1" stop-color="#018F9B"/>
+    </linearGradient>
+    <linearGradient id="rise" x1="10" y1="74" x2="100" y2="10" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4840CB"/>
+      <stop offset=".43" stop-color="#2665EA"/>
+      <stop offset="1" stop-color="#08ABA4"/>
+    </linearGradient>
+  </defs>
+  <g stroke-width="12.5" stroke-linecap="round">
+    <path stroke="url(#return)" d="M8 56C8 37 26 26 43 36L77 56C93 65 112 55 112 36Q112 34 111.7 32"/>
+    <path stroke="url(#rise)" d="M8 56C8 79 35 89 49 66L71 26C76 17 83 13 90 13"/>
+  </g>
+  <circle cx="106.6" cy="17.3" r="7.7" fill="#FF7244"/>
+</svg>
