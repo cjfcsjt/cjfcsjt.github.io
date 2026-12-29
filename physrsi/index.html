@@ -82,15 +82,15 @@
     <dl>
       <div>
         <dt>The problem</dt>
-        <dd>As a video agent gains finer control over motion, it needs more precise tests. Checking whether a ball bounces, for example, tells us little about whether it reaches the intended height.</dd>
+        <dd>A video agent can improve physical consistency by revising its <em>visual harness</em>, the instructions and code that guide a frozen video generator. Finer control can introduce new failure modes that existing checks miss. How can the agent improve its physical controls and its diagnostic tools together?</dd>
       </div>
       <div>
         <dt>Key insight</dt>
-        <dd>The controls that steer video generation can also help diagnose physical errors. We <a href="#video-arch">replay a camera reversal</a> with 39 frames of history and then with five. With all other inputs fixed, the shorter history reduces the jump in viewpoint.</dd>
+        <dd>The same controls that steer video generation can reveal why physical errors occur. By <a href="#video-arch">varying one control at a time</a> and measuring the resulting motion, the agent can test hypotheses about a failure and decide which part of the harness to revise.</dd>
       </div>
       <div>
         <dt>Co-evolution</dt>
-        <dd>In PhysRSI, the <strong class="solver">Solver</strong> guides a frozen generator with a <em>visual harness</em> of instructions and code. The <strong class="improver">Improver</strong> uses these tests to refine how the Solver plans scenes, programs 3D motion, and guides diffusion. As the Solver’s failures change, the Improver revises its tests. The Solver adopts some as <a href="#video-pin">preventive checks</a> to correct motion and contact errors before rendering.</dd>
+        <dd>In PhysRSI’s recursive self-improvement loop, the <strong class="improver">Improver</strong> uses this evidence to refine the <strong class="solver">Solver</strong>’s physical control policy. The revised Solver, in turn, exposes new failures that prompt the Improver to update its diagnostic tools. As the two co-evolve, a new behavior emerges. The Improver turns tools for diagnosing past failures into <a href="#video-pin">preventive checks</a> that let the Solver correct motion and contact errors before rendering.</dd>
       </div>
     </dl>
   </section>
