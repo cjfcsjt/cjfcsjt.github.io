@@ -55,13 +55,13 @@
           <dd class="insight">
             <div lang="en">
               <p>In <em>self-improvement</em> (SI), an <strong class="improver">Improver</strong> can follow a fixed procedure even as the <strong class="solver">Solver</strong> evolves. In reinforcement learning (RL), for example, a policy can improve under a fixed update rule. A coding agent can likewise revise the Solver’s code while running the same tests.</p>
-              <p>A Solver may learn to predict pedestrian motion, yet tests with stationary pedestrians reveal little about when it yields. One natural way for the Improver to keep pace is to borrow the Solver’s predictor to design crossing tests. The Solver can then use the new check to yield when both would arrive together.</p>
-              <p>In <em>code-centric RSI</em>, the Improver rewrites its own search or evaluation code and uses it in later rounds. The two can thus <em>co-evolve</em>, with or without changes to weights or prompts.</p>
+              <p>As the Solver gains new capabilities, the Improver can fall behind. A driving agent may learn to predict a pedestrian’s path, yet tests with stationary pedestrians tell us little about whether it will yield in time. This gap motivates <em>recursive self-improvement</em> (RSI), in which the Improver revises its own procedure.</p>
+              <p>One natural way for the Improver to keep pace is to borrow the Solver’s new capability. Here, it uses the Solver’s predictor to vary arrival times in crossing tests. The Solver, in turn, adopts the Improver’s timing check and yields when the car and pedestrian would arrive together. This <em>bidirectional capability transfer</em> helps the two <em>co-evolve</em>.</p>
             </div>
             <div lang="zh">
               <p>在<em>自我改进</em>（SI）中，<strong class="improver">改进者</strong>可以沿用同一套流程，持续改进<strong class="solver">求解器</strong>。例如，强化学习（RL）算法可以按固定的更新规则优化策略，编程智能体也可以依据同一套测试反复修改求解器的代码。</p>
-              <p>求解器学会了预测行人的运动轨迹，但如果测试中的行人始终站在路边，改进者就无从判断车辆能否及时让行。改进者可以借用求解器的轨迹预测程序设计过街测试。求解器再用测试中的冲突检查，在人车预计同时到达时提前让行。</p>
-              <p>在<em>以代码为中心的递归自我改进</em>（Code-Centric RSI）中，改进者改写自身用于搜索或评估的代码，并在后续轮次中用它改进求解器，二者由此<em>共同演化</em>。改进者也可以同时更新权重或提示词。</p>
+              <p>如果改进流程始终不变，改进者就可能跟不上求解器的演化。比如，自动驾驶系统已经能预测行人的轨迹，可如果测试中的行人始终站在路边，改进者就无从判断车辆能否及时让行。这正是<em>递归自我改进</em>（RSI）的出发点。改进者也要根据求解器的表现调整自己的方法。</p>
+              <p>一个自然的办法是借用求解器新获得的能力。改进者可以利用求解器的轨迹预测程序，设计三种过街测试，分别让行人先到、车辆先到或双方同时到达。求解器反过来借用测试中比较到达时间的规则，预计人车会同时到达时就提前让行。这样的<em>双向能力迁移</em>有助于二者<em>共同演化</em>。</p>
             </div>
             <figure id="changes" aria-label="How the Solver and Improver co-evolve">
               <div id="crossing" aria-hidden="true"></div>
@@ -83,14 +83,14 @@
             <div lang="en">
               <p>What if the pedestrian arrives first but stops halfway across? A check for simultaneous arrivals misses the risk. How can the Solver and the Improver refine the rule they share?</p>
               <h3>Code as an Evolving Interface</h3>
-              <p>A rule can be hard to isolate in neural weights. A prompt like “Yield to pedestrians” may leave out when to resume. Shared code supports <em>bidirectional capability transfer</em>. The Improver borrows the Solver’s predictor and revises its own evaluation code. It now checks whether the car and pedestrian would occupy the same space at the same time. The Solver then uses that check to decide when to yield.</p>
+              <p>A rule can be hard to isolate in neural weights. A prompt like “Yield to pedestrians” may leave out when to resume. In <em>code-centric RSI</em>, the Improver rewrites its own search or evaluation code and uses it in later rounds, with or without updates to weights or prompts. Here, the Improver checks for conflicts throughout the crossing, including when a pedestrian pauses. The Solver uses the revised check to decide when to resume driving.</p>
               <h3>Code as a Learning Medium</h3>
               <p>The Improver keeps the revised check and saves the pause as a <a href="#stages">regression test</a>. This form of <a href="https://trinkle23897.github.io/learning-beyond-gradients/" target="_blank" rel="noopener">Heuristic Learning</a> supports <em>cumulative learning</em>. The Improver now replays all four cases whenever it evaluates a new Solver.</p>
             </div>
             <div lang="zh">
               <p>如果行人先到，却在斑马线中途停下呢？只检查人车是否同时到达，就会漏掉这次冲突。求解器和改进者如何一起检查和改进这条让行规则？</p>
               <h3>代码作为不断演化的接口</h3>
-              <p>让行规则可能分散在许多神经网络参数中，难以单独提取。提示词里一句“礼让行人”，也未必说清何时可以重新起步。共享代码有助于<em>双向能力迁移</em>。改进者借用求解器的轨迹预测程序，改写自己的评估代码，检查车辆与行人是否会同时占用同一段车道。求解器再用这条新规则判断何时让行。</p>
+              <p>让行规则可能分散在许多神经网络参数中，难以单独提取。提示词里一句“礼让行人”，也未必说清何时可以重新起步。在<em>以代码为中心的递归自我改进</em>（Code-Centric RSI）中，改进者改写自身的搜索或评估代码，并在后续轮次中沿用，也可以同时更新权重或提示词。改进者把冲突检查扩展到整个过街过程，就能发现行人中途停下带来的风险。求解器再用这条新规则判断何时可以重新起步。</p>
               <h3>代码作为学习载体</h3>
               <p>改进者保留新的检查规则，并把行人中途停下的情形写成<a href="#stages">回归测试</a>。这种<a href="https://trinkle23897.github.io/learning-beyond-gradients/" target="_blank" rel="noopener">启发式学习（Heuristic Learning）</a>支持<em>累积学习</em>。此后每一版求解器都要接受原来的三项测试和新增的停步测试。</p>
             </div>
