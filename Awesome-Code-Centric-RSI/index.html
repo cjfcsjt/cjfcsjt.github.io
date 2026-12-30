@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Code-Centric Recursive Self-Improvement: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds</title>
+  <meta name="description" content="A survey of how AI systems revise their own improvement procedures, from proposal and attribution to learning from experience and evaluating new candidates." />
+  <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="survey.css">
+  <link rel="stylesheet" href="insight.css">
+  <link rel="stylesheet" href="loop.css">
+</head>
+<body id="top">
+  <header>
+    <div class="mast">
+      <a class="wordmark" href="#top">Code-Centric <span>RSI</span></a>
+      <nav aria-label="Sections">
+        <a href="#overview" data-zh="概览">Overview</a>
+        <a href="#stages" data-zh="四阶段框架">Framework</a>
+        <a href="#constellation" data-zh="应用领域">Applications</a>
+        <a href="#mechanisms" data-zh="文献">Literature</a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="langBtn" lang="zh">中文</button>
+        <button type="button" id="themeBtn" aria-label="Dark mode" aria-pressed="false">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7.3 7.3 0 0 0 10 10Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="hero" aria-labelledby="title">
+      <h1 id="title"><span>Code-Centric</span> Recursive Self-Improvement</h1>
+      <p class="subtitle" data-zh="数字与物理世界中的机制、应用与评估">Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds</p>
+      <div class="authors" id="authors"></div>
+      <p class="affiliations" id="affiliations"></p>
+      <p class="notes" data-zh="* 共同第一作者　 † 通讯作者">* Equal contribution　 † Corresponding author</p>
+      <div class="resources">
+        <a href="#mechanisms" data-zh="浏览文献">Browse papers</a>
+        <button id="citeBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h10a2 2 0 0 1 2 2v13H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h11v2M4 17a3 3 0 0 1 3-3h13M9 9h6"/></svg><span data-zh="引用本文">Cite this survey</span></button>
+      </div>
+      <figure>
+        <a href="teaser.png" target="_blank" rel="noopener"><img src="teaser.png" width="1816" height="866" fetchpriority="high" alt="A fixed Improver edits only the Solver. A self-revising Improver also changes the code it uses in later rounds, with feedback from digital and physical tasks."></a>
+      </figure>
+    </section>
+
+    <section id="overview" aria-labelledby="overview-title">
+      <h2 id="overview-title" data-zh="概览">Overview</h2>
+      <dl>
+        <div>
+          <dt data-zh="核心区别">What changes</dt>
+          <dd class="insight">
+            <div lang="en">
+              <p>In <em>self-improvement</em> (SI), an <strong class="improver">Improver</strong> can follow a fixed procedure even as the <strong class="solver">Solver</strong> evolves. In reinforcement learning (RL), for example, a policy can improve under a fixed update rule. A coding agent can likewise revise the Solver’s code while running the same tests.</p>
+              <p>A Solver may learn to predict pedestrian motion, yet tests with stationary pedestrians reveal little about when it yields. One natural way for the Improver to keep pace is to borrow the Solver’s predictor to design crossing tests. The Solver can then use the new check to yield when both would arrive together.</p>
+              <p>In <em>code-centric RSI</em>, the Improver rewrites its own search or evaluation code and uses it in later rounds. The two can thus <em>co-evolve</em>, with or without changes to weights or prompts.</p>
+            </div>
+            <div lang="zh">
+              <p>在<em>自我改进</em>（SI）中，<strong class="improver">改进者</strong>可以沿用同一套流程，持续改进<strong class="solver">求解器</strong>。例如，强化学习（RL）算法可以按固定的更新规则优化策略，编程智能体也可以依据同一套测试反复修改求解器的代码。</p>
+              <p>求解器学会了预测行人的运动轨迹，但如果测试中的行人始终站在路边，改进者就无从判断车辆能否及时让行。改进者可以借用求解器的轨迹预测程序设计过街测试。求解器再用测试中的冲突检查，在人车预计同时到达时提前让行。</p>
+              <p>在<em>以代码为中心的递归自我改进</em>（Code-Centric RSI）中，改进者改写自身用于搜索或评估的代码，并在后续轮次中用它改进求解器，二者由此<em>共同演化</em>。改进者也可以同时更新权重或提示词。</p>
+            </div>
+            <figure id="changes" aria-label="How the Solver and Improver co-evolve">
+              <div id="crossing" aria-hidden="true"></div>
+              <figcaption><b id="change-moment"></b> <span id="change-explanation"></span></figcaption>
+              <div class="playback">
+                <button type="button" id="change-run" aria-label="Play"><svg viewBox="0 0 18 18" aria-hidden="true"><path id="change-playIcon" fill="currentColor" stroke="none" d="M4 2L16 9 4 16Z"/></svg></button>
+                <div id="change-beats" role="group" aria-label="Steps"></div>
+                <button type="button" id="change-prev" aria-label="Previous step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m11 4-5 5 5 5"/></svg></button>
+                <span id="change-index"></span>
+                <button type="button" id="change-next" aria-label="Next step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m7 4 5 5-5 5"/></svg></button>
+              </div>
+              <span id="change-stepReader" class="visually-hidden" aria-live="polite"></span>
+            </figure>
+          </dd>
+        </div>
+        <div>
+          <dt data-zh="核心洞见">Key insight</dt>
+          <dd class="insight">
+            <div lang="en">
+              <p>What if the pedestrian arrives first but stops halfway across? A check for simultaneous arrivals misses the risk. How can the Solver and the Improver refine the rule they share?</p>
+              <h3>Code as an Evolving Interface</h3>
+              <p>A rule can be hard to isolate in neural weights. A prompt like “Yield to pedestrians” may leave out when to resume. Shared code supports <em>bidirectional capability transfer</em>. The Improver borrows the Solver’s predictor and revises its own evaluation code. It now checks whether the car and pedestrian would occupy the same space at the same time. The Solver then uses that check to decide when to yield.</p>
+              <h3>Code as a Learning Medium</h3>
+              <p>The Improver keeps the revised check and saves the pause as a <a href="#stages">regression test</a>. This form of <a href="https://trinkle23897.github.io/learning-beyond-gradients/" target="_blank" rel="noopener">Heuristic Learning</a> supports <em>cumulative learning</em>. The Improver now replays all four cases whenever it evaluates a new Solver.</p>
+            </div>
+            <div lang="zh">
+              <p>如果行人先到，却在斑马线中途停下呢？只检查人车是否同时到达，就会漏掉这次冲突。求解器和改进者如何一起检查和改进这条让行规则？</p>
+              <h3>代码作为不断演化的接口</h3>
+              <p>让行规则可能分散在许多神经网络参数中，难以单独提取。提示词里一句“礼让行人”，也未必说清何时可以重新起步。共享代码有助于<em>双向能力迁移</em>。改进者借用求解器的轨迹预测程序，改写自己的评估代码，检查车辆与行人是否会同时占用同一段车道。求解器再用这条新规则判断何时让行。</p>
+              <h3>代码作为学习载体</h3>
+              <p>改进者保留新的检查规则，并把行人中途停下的情形写成<a href="#stages">回归测试</a>。这种<a href="https://trinkle23897.github.io/learning-beyond-gradients/" target="_blank" rel="noopener">启发式学习（Heuristic Learning）</a>支持<em>累积学习</em>。此后每一版求解器都要接受原来的三项测试和新增的停步测试。</p>
+            </div>
+            <figure id="example" aria-label="The same crossing when a pedestrian pauses">
+              <div class="methods" role="group" aria-label="Representations">
+                <button type="button" data-start="0" aria-pressed="true">
+                  <svg viewBox="0 0 45 30" aria-hidden="true"><path opacity=".62" d="M4 8 22 4 41 8 22 15 4 8 22 26 41 8M4 22 22 4 41 22 22 15 4 22 22 26 41 22"/><g fill="currentColor"><circle cx="4" cy="8" r="2.5"/><circle cx="4" cy="22" r="2.5"/><circle cx="22" cy="4" r="2.5"/><circle cx="22" cy="15" r="2.5"/><circle cx="22" cy="26" r="2.5"/><circle cx="41" cy="8" r="2.5"/><circle cx="41" cy="22" r="2.5"/></g></svg>
+                  <span data-zh="神经网络权重">Neural weights</span>
+                </button>
+                <button type="button" data-start="1" aria-pressed="false">
+                  <svg viewBox="0 0 45 30" aria-hidden="true"><path d="M6 3H39V23H21L14 28V23H6Z"/><path d="M12 9H33M12 13H30M12 17H23"/></svg>
+                  <span data-zh="上下文">Context</span>
+                </button>
+                <button type="button" data-start="2" aria-pressed="false">
+                  <svg viewBox="0 0 45 30" aria-hidden="true"><path stroke-width="2.5" d="m14 8-9 7 9 7M31 8l9 7-9 7M26 4l-7 22"/></svg>
+                  <span data-zh="代码">Code</span>
+                </button>
+              </div>
+              <div id="scene" aria-hidden="true"></div>
+              <figcaption><b id="moment"></b> <span id="explanation"></span></figcaption>
+              <div class="playback">
+                <button type="button" id="run" aria-label="Play"><svg viewBox="0 0 18 18" aria-hidden="true"><path id="playIcon" fill="currentColor" stroke="none" d="M4 2L16 9 4 16Z"/></svg></button>
+                <div id="beats" role="group" aria-label="Steps"></div>
+                <button type="button" id="prev" aria-label="Previous step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m11 4-5 5 5 5"/></svg></button>
+                <span id="index"></span>
+                <button type="button" id="next" aria-label="Next step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m7 4 5 5-5 5"/></svg></button>
+              </div>
+              <span id="stepReader" class="visually-hidden" aria-live="polite"></span>
+            </figure>
+          </dd>
+        </div>
+        <div>
+          <dt data-zh="章节导读">Survey guide</dt>
+          <dd>
+            <p lang="en">After defining RSI (§§1–2), we examine <a href="#proposal">proposal</a> (§3), <a href="#attribution">attribution</a> (§4), and <a href="#internalization">internalization</a> (§5). Section 6 asks which candidates perform better in <a href="#constellation">digital and physical environments</a>. Section 7 asks whether <a href="#evaluation">the Improver itself has improved</a>. We close with open problems (§8) and conclusions (§9).</p>
+            <p lang="zh">第 1–2 节介绍 RSI 的基本概念，第 3–5 节依次讨论<a href="#proposal">提案</a>、<a href="#attribution">归因</a>和<a href="#internalization">内化</a>。第 6 节比较候选方案在<a href="#constellation">数字和物理环境</a>中的表现。第 7 节进一步追问，如何判断<a href="#evaluation">改进者自身的能力是否提升</a>？第 8–9 节讨论开放问题并总结全文。</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="stages" aria-labelledby="stages-title">
+      <h2 id="stages-title" data-zh="改进循环的四个阶段">The improvement loop</h2>
+      <p class="loop-intro" data-zh="回到行人停在斑马线上的那一刻。求解器和改进者各自学到了什么？">What did the Solver and the Improver each learn when the pedestrian stopped halfway across?</p>
+      <figure id="loop" aria-labelledby="stages-title">
+        <div class="loop-nav" role="group" aria-label="Stages">
+          <button type="button" data-replay data-start="0" aria-pressed="true"><span>1</span><b data-zh="提案">Proposal</b></button>
+          <button type="button" data-replay data-start="1" aria-pressed="false"><span>2</span><b data-zh="候选方案评估">Candidate Evaluation</b></button>
+          <button type="button" data-replay data-start="2" aria-pressed="false"><span>3</span><b data-zh="归因">Attribution</b></button>
+          <button type="button" data-replay data-start="3" aria-pressed="false"><span>4</span><b data-zh="内化">Internalization</b></button>
+        </div>
+        <div id="loop-scene" aria-hidden="true"></div>
+        <figcaption>
+          <div class="loop-copy">
+            <h3 id="loop-moment"></h3>
+            <p id="loop-explanation"></p>
+            <div class="loop-compare" role="group" aria-label="Compare the two checks" hidden>
+              <button type="button" aria-pressed="true">same_arrival()</button>
+              <button type="button" aria-pressed="false">overlap()</button>
+            </div>
+            <span id="loop-verdict" class="visually-hidden" aria-live="polite"></span>
+          </div>
+          <div class="loop-controls">
+            <div class="playback">
+              <button type="button" id="loop-run" aria-label="Play"><svg viewBox="0 0 18 18" aria-hidden="true"><path id="loop-playIcon" fill="currentColor" stroke="none" d="M4 2L16 9 4 16Z"/></svg></button>
+              <div id="loop-beats" role="group" aria-label="Steps"></div>
+              <button type="button" id="loop-prev" aria-label="Previous step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m11 4-5 5 5 5"/></svg></button>
+              <span id="loop-index"></span>
+              <button type="button" id="loop-next" aria-label="Next step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m7 4 5 5-5 5"/></svg></button>
+            </div>
+            <span id="loop-stepReader" class="visually-hidden" aria-live="polite"></span>
+          </div>
+        </figcaption>
+      </figure>
+      <div class="loop-source">
+        <span data-zh="示意回放 · 四种模拟过街情形">Illustrative replay · Four simulated crossings</span>
+        <a href="fig1_pipeline.jpg" target="_blank" rel="noopener" data-zh="查看论文原图（图 1） ↗">View Figure 1 from the paper ↗</a>
+      </div>
+      <div id="stageLinks"></div>
+    </section>
+
+    <section id="constellation" aria-labelledby="domains-title">
+      <h2 id="domains-title" data-zh="数字与物理世界中的应用">Digital and physical applications</h2>
+      <div class="filters" id="worldTabs" role="group" aria-label="Domains"></div>
+      <div id="satGrid"></div>
+    </section>
+
+    <section id="mechanisms" aria-labelledby="literature-title">
+      <h2 id="literature-title" data-zh="精选文献">Selected literature</h2>
+      <div class="filters" id="stageTabs" role="group" aria-label="Filter papers"></div>
+      <div class="list-tools">
+        <input type="search" id="search" placeholder="Search titles, authors, and methods" aria-label="Search papers">
+        <span id="count" role="status"></span>
+        <button type="button" id="bibExport" data-zh="复制 BibTeX">Copy BibTeX</button>
+        <button type="button" id="texExport" data-zh="复制 LaTeX 表格">Copy LaTeX table</button>
+      </div>
+      <div id="mechList"></div>
+    </section>
+  </main>
+  <footer><a href="#top" data-zh="返回页首 ↑">Code-Centric RSI ↑</a><a href="LICENSE.txt">MIT License</a></footer>
+  <dialog id="citation" aria-labelledby="citeTitle">
+    <h3 id="citeTitle">BibTeX</h3><pre id="citeText"></pre>
+    <div><button id="copyBtn" type="button" data-zh="复制">Copy</button><button id="closeBtn" type="button" data-zh="关闭">Close</button></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script src="data.js"></script>
+  <script>
+    const __PREVIEW_SLUGS = {
+      "Awesome-Code-Centric-RSI": "",
+      "Awesome-Self-Improving-SWE": "swe",
+      "Awesome-Self-Improving-CUA": "cua",
+      "Awesome-Self-Improving-SciComp": "scicomp",
+      "Awesome-Self-Improving-Visual-Creation": "visual",
+      "Awesome-Self-Improving-RUA": "rua",
+      "Awesome-Self-Improving-Labs": "labs"
+    };
+    function __previewUrl(repoName) {
+      const slug = __PREVIEW_SLUGS[repoName] ?? "";
+      const isFile = window.location.protocol === "file:";
+      const isRoot = true;
+      if (isFile) {
+        if (isRoot) return slug ? `./${slug}/index.html` : `./index.html`;
+        return slug ? `../${slug}/index.html` : `../index.html`;
+      }
+      return (isRoot ? './' : '../') + (slug ? slug + '/' : '');
+    }
+
+    // The unified preview builder replaces the project URLs with local routes.
+    function domainUrl(s) {
+      const CFG = window.HUB_DATA.config;
+      return __previewUrl(s.repo);
+    }
+  </script>
+  <script src="survey.js"></script>
+  <script src="demo-player.js"></script>
+  <script src="crossing-demo.js"></script>
+  <script src="route-demo.js"></script>
+  <script src="loop-demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+/* Overview. The figure shares the text column on small screens. */
+main>section#overview{width:min(1120px,94%)}
+#overview dl{row-gap:1.6rem}
+#overview dl>div{grid-template-columns:7.55rem minmax(0,1fr)}
+#overview dd:not(.insight){max-width:91ch}
+#overview dd{line-height:1.42}
+#overview dd>p{max-width:920px}
+#overview .insight{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) minmax(410px,46%);gap:clamp(24px,3.1vw,45px)}
+#overview .insight h3{font:675 16px/1.35 'DM Sans',sans-serif;color:var(--ink);margin:20px 0 5px;letter-spacing:-.015em}
+#overview .insight p{font-size:clamp(18px,1.5vw,19px);line-height:1.42}
+html[lang=en] #overview dd>[lang=zh],html[lang=zh] #overview dd>[lang=en]{display:none}
+html[lang=zh] #overview dd p{font:400 17px/1.7 'DM Sans','PingFang SC','Microsoft YaHei',sans-serif}
+html[lang=zh] #overview dd em{font-style:normal;font-weight:600;color:var(--ink)}
+:is(#changes,#example){
+  --warning:#b54813;--ochre:#ac6a06;--faint:color-mix(in srgb,var(--wash) 68%,var(--page));
+  width:100%;max-width:492px;margin:0 auto;align-self:center;
+  text-align:left;font:475 14px/1.42 'DM Sans',sans-serif;color:var(--body);
+  border-block:1px solid var(--line);padding:7px 0 3px;
+}
+[data-theme=dark] :is(#changes,#example){--warning:#ff9e70;--ochre:#ffc574}
+#example .methods{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.methods button{display:grid;justify-items:center;gap:4px;font-size:14px;color:var(--muted);padding:4px 0 7px;position:relative;touch-action:manipulation}
+.methods button[aria-pressed=true]{color:var(--link);font-weight:700}
+.methods button[aria-pressed=true]::after{content:"";position:absolute;bottom:-1px;left:6%;right:6%;height:2px;background:currentColor}
+.methods button:hover{color:var(--link)}
+.methods svg{width:39px;height:27px;stroke-width:1.8}
+#scene{margin:8px auto 2px;max-width:455px}
+#scene .callout{font:530 17px var(--serif)}
+#scene .timing{font:550 13px "DM Sans",sans-serif}
+#scene .meta{font:590 14px "DM Sans",sans-serif}
+:is(#scene,#crossing,#loop-scene) svg{display:block;width:100%;height:auto;stroke:none;fill:var(--ink);font:570 14px 'DM Sans',sans-serif;overflow:visible}
+:is(#scene,#crossing,#loop-scene) .role{font:710 16px 'DM Sans',sans-serif}
+:is(#scene,#crossing,#loop-scene) .route{fill:none;stroke-linejoin:round;stroke-linecap:round}
+:is(#changes,#example) figcaption{font:435 15px/1.42 'DM Sans',sans-serif;text-align:left;color:var(--body);margin:0 3px;min-height:4.35em;text-wrap:pretty}
+:is(#moment,#change-moment){color:var(--ink);font-weight:710}
+html[lang=zh] #example figcaption{line-height:1.62;min-height:4.95em}
+.playback,:is(#beats,#change-beats,#loop-beats){display:flex;align-items:center}
+.playback{gap:1px;margin-top:4px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}
+.playback button{display:grid;place-items:center;min-height:36px;min-width:32px;touch-action:manipulation}
+.playback button:hover,.playback button:focus-visible{color:var(--link);background:var(--wash);border-radius:5px}
+:is(#run,#change-run,#loop-run){color:var(--link)}
+:is(#beats,#change-beats,#loop-beats){flex:1;margin:0 5px;min-width:0}
+:is(#beats,#change-beats,#loop-beats) button{flex:1;padding:0 2px;min-width:0}
+:is(#beats,#change-beats,#loop-beats) i{display:block;width:100%;height:3px;background:var(--line);position:relative;overflow:hidden;border-radius:2px}
+:is(#beats,#change-beats,#loop-beats) [aria-current] i{height:5px;background:color-mix(in srgb,var(--link) 25%,var(--page))}
+:is(#beats,#change-beats,#loop-beats) i::after{content:"";position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--progress,0));background:var(--link)}
+:is(#beats,#change-beats,#loop-beats) button.past i::after{transform:none}
+:is(#beats,#change-beats,#loop-beats) button:hover i{background:var(--under)}
+:is(#index,#change-index,#loop-index){min-width:36px;text-align:center;white-space:nowrap}
+.visually-hidden{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(min-width:1041px) and (max-width:1140px){#example figcaption{min-height:5.72em}}
+@media(max-width:1040px){
+  #overview dl>div{grid-template-columns:107px minmax(0,1fr);gap:19px}
+  #overview .insight{grid-template-columns:minmax(0,1fr) 46%;gap:22px}
+  #example figcaption{font-size:14px;min-height:5.7em}
+}
+@media(max-width:960px){
+  main>section#overview{width:min(92%,730px)}
+  #overview .insight{display:block}
+  :is(#changes,#example){margin-top:20px;max-width:485px}
+  #example figcaption{min-height:4.4em}
+}
+@media(max-width:760px){
+  main>section#overview{width:min(92%,610px)}
+  #overview .insight h3{margin-top:15px}
+  #overview dl{row-gap:1.25rem}
+  html[lang=zh] #overview dd p{font-size:16px}
+  .playback button{min-height:44px;min-width:40px}
+}
+@media(max-width:460px){
+  #example .methods button{font-size:13px}
+  #example figcaption{min-height:5.9em}
+  html[lang=zh] #example figcaption{min-height:5.1em}
+  #scene svg{font-size:15.5px}
+  :is(#scene,#crossing,#loop-scene) .role{font-size:17px}
+  :is(#beats,#change-beats,#loop-beats){margin-inline:1px}
+}
+@media(max-width:350px){.methods span{font-size:12px}#example figcaption{min-height:7.1em}}
+@media print{.playback{display:none}:is(#changes,#example){break-inside:avoid}}
+
+/* What changes uses the same roles and controls as the representation example. */
+#overview .insight p+p{margin-top:.65em}
+#crossing{margin:6px auto 3px;max-width:455px}
+:is(#crossing,#scene,#loop-scene) .small{font-size:13.5px;font-weight:520}
+:is(#crossing,#scene,#loop-scene) .code{font:600 14px ui-monospace,Menlo,Consolas,monospace}
+:is(#crossing,#scene,#loop-scene) .version{font:580 14px ui-monospace,Menlo,Consolas,monospace}
+:is(#crossing,#scene,#loop-scene) .ground{fill:color-mix(in srgb,var(--improver) 10%,var(--page))}
+:is(#crossing,#scene,#loop-scene) .road{fill:color-mix(in srgb,var(--muted) 21%,var(--page))}
+:is(#crossing,#scene,#loop-scene) .walk{fill:color-mix(in srgb,var(--solver) 7%,var(--page))}
+#changes figcaption{min-height:4.35em}
+html[lang=zh] #changes figcaption{line-height:1.62;min-height:4.9em}
+@media(max-width:1040px){#changes figcaption{font-size:14px}}
+@media(max-width:460px){
+  :is(#crossing,#scene,#loop-scene) .small{font-size:15px}
+  :is(#crossing,#scene,#loop-scene) .code,:is(#crossing,#scene,#loop-scene) .version{font-size:15px}
+  #changes figcaption{min-height:5.72em}
+}
+@media(max-width:350px){#changes figcaption{min-height:7.1em}}

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Code-Centric RSI · Domain Observatory</title>
+  <style>
+    @font-face{font-family:Inter;font-weight:100 1000;font-display:swap;src:url('../fonts/dm-sans.woff2') format('woff2')}
+    @font-face{font-family:Newsreader;font-weight:200 800;font-display:swap;src:url('../fonts/newsreader.woff2') format('woff2')}
+    :root {
+      --bg: #F8F7F4; --bg-grid: rgba(15, 23, 42, 0.042); --surface: #FFFFFF; --surface-soft: #F2F0EA;
+      --surface-elev: rgba(255, 255, 255, 0.94); --nav-bg: rgba(248, 247, 244, 0.88);
+      --ink: #0F172A; --ink-2: #334155; --muted: #64748B;
+      --border: rgba(15, 23, 42, 0.10); --border-strong: rgba(15, 23, 42, 0.20);
+      --crimson: #9F1239; --crimson-soft: rgba(159, 18, 57, 0.08); --crimson-border: rgba(159, 18, 57, 0.28);
+      --cobalt: #1D4ED8; --cobalt-soft: rgba(29, 78, 216, 0.08);
+      --teal: #0F766E; --teal-soft: rgba(15, 118, 110, 0.09);
+      --indigo: #5B21B6; --indigo-soft: rgba(91, 33, 182, 0.08);
+      --amber: #B45309; --amber-soft: rgba(217, 119, 6, 0.11); --amber-border: rgba(217, 119, 6, 0.35);
+      --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    }
+    [data-theme="dark"] {
+      --bg: #0B1120; --bg-grid: rgba(148, 163, 184, 0.07); --surface: #111A2E; --surface-soft: #16223A;
+      --surface-elev: rgba(17, 26, 46, 0.96); --nav-bg: rgba(11, 17, 32, 0.88);
+      --ink: #F1F5F9; --ink-2: #CBD5E1; --muted: #94A3B8;
+      --border: rgba(148, 163, 184, 0.15); --border-strong: rgba(148, 163, 184, 0.30);
+      --crimson: #FB7185; --crimson-soft: rgba(251, 113, 133, 0.13); --crimson-border: rgba(251, 113, 133, 0.36);
+      --cobalt: #60A5FA; --cobalt-soft: rgba(96, 165, 250, 0.14);
+      --teal: #2DD4BF; --teal-soft: rgba(45, 212, 191, 0.13);
+      --indigo: #A78BFA; --indigo-soft: rgba(167, 139, 250, 0.14);
+      --amber: #FBBF24; --amber-soft: rgba(251, 191, 36, 0.14); --amber-border: rgba(251, 191, 36, 0.40);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: var(--sans); color: var(--ink); background-color: var(--bg);
+      background-image: linear-gradient(to right, var(--bg-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 32px 32px; line-height: 1.55; transition: background-color .22s ease, color .22s ease;
+    }
+    a { color: var(--cobalt); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .mono { font-family: var(--mono); }
+
+    /* Constellation Strip */
+    .constellation-strip {
+      background: #0F172A; color: #CBD5E1; font-family: var(--mono); font-size: 11px;
+      padding: 6px 24px; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; align-items: center;
+    }
+    .constellation-strip a { color: #94A3B8; font-weight: 600; transition: color .15s ease; }
+    .constellation-strip a:hover { color: #FFFFFF; text-decoration: none; }
+    .constellation-strip .c-active { color: #FB7185; font-weight: 700; }
+
+    .topnav { position: sticky; top: 0; z-index: 40; background: var(--nav-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .topnav-inner { max-width: 1120px; margin: 0 auto; padding: 0 28px; height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--ink); text-transform: uppercase; }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--crimson); box-shadow: 0 0 0 3px var(--crimson-soft); }
+    .nav-links { display: flex; gap: 22px; align-items: center; }
+    .nav-links a { font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    .nav-links a:hover { color: var(--ink); text-decoration: none; }
+    @media (max-width: 820px) { .nav-links { display: none; } }
+    .nav-tools { display: flex; gap: 7px; align-items: center; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+      padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); cursor: pointer; transition: all .15s ease;
+    }
+    .btn:hover { border-color: var(--ink); transform: translateY(-1px); text-decoration: none; }
+    .btn-lg { padding: 11px 20px; font-size: 13.5px; border-radius: 9px; }
+    .btn-crimson { background: var(--crimson); border-color: var(--crimson); color: #FFFFFF; }
+    [data-theme="dark"] .btn-crimson { color: #0B1120; }
+    .btn-icon { padding: 6px 10px; font-family: var(--mono); font-size: 11.5px; }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+    .hero { min-height: min(calc(100vh - 130px), 660px); display: grid; grid-template-columns: 1.02fr 1.08fr; gap: 48px; align-items: center; padding: 36px 0 24px; }
+    @media (max-width: 980px) { .hero { grid-template-columns: 1fr; min-height: auto; padding: 32px 0; gap: 28px; } }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--crimson); background: var(--crimson-soft);
+      border: 1px solid var(--crimson-border); padding: 5px 12px; border-radius: 999px; margin-bottom: 18px;
+    }
+    .hero h1 { font-family: var(--serif); font-size: clamp(38px, 4.5vw, 56px); font-weight: 700; line-height: 1.05; letter-spacing: -0.025em; margin: 0 0 18px; }
+    .hero h1 em { font-style: italic; color: var(--crimson); font-weight: 600; }
+    .hero-lead { font-size: 16px; line-height: 1.6; color: var(--muted); margin: 0 0 26px; max-width: 510px; }
+    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 0; }
+
+    .hero-visual {
+      position: relative; background: #FFFFFF; border: 1px solid var(--border-strong); border-radius: 18px;
+      padding: 12px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.09);
+    }
+    [data-theme="dark"] .hero-visual { background: #141E33; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+    .hero-visual img { width: 100%; height: auto; display: block; border-radius: 11px; }
+    .hero-caption { display: flex; justify-content: space-between; padding: 10px 6px 2px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+    .reg-mark { position: absolute; width: 14px; height: 14px; border-color: var(--crimson); opacity: 0.65; }
+    .reg-tl { top: -5px; left: -5px; border-top: 2px solid; border-left: 2px solid; }
+    .reg-tr { top: -5px; right: -5px; border-top: 2px solid; border-right: 2px solid; }
+    .reg-bl { bottom: -5px; left: -5px; border-bottom: 2px solid; border-left: 2px solid; }
+    .reg-br { bottom: -5px; right: -5px; border-bottom: 2px solid; border-right: 2px solid; }
+    .scroll-cue { text-align: center; padding-bottom: 18px; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+
+    .pillars-sec, .atlas-sec, .deep-sec { padding: 48px 0 60px; border-top: 1px solid var(--border); }
+    .sec-intro { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 18px; margin-bottom: 20px; }
+    .sec-kicker { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--crimson); margin-bottom: 5px; }
+    .sec-title { font-family: var(--serif); font-size: clamp(24px, 2.5vw, 31px); font-weight: 700; margin: 0; line-height: 1.15; }
+    .sec-sub { font-size: 13.8px; color: var(--muted); max-width: none; margin: 0; }
+
+    .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 860px) { .pillars { grid-template-columns: 1fr; } }
+    .pillar { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; padding: 24px 24px 20px; cursor: pointer; transition: all .18s ease; display: flex; flex-direction: column; }
+    .pillar:hover { transform: translateY(-3px); border-color: var(--ink); box-shadow: 0 14px 32px rgba(15, 23, 42, 0.07); }
+    .pillar-step { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; }
+    .pillar-big { font-family: var(--serif); font-size: 32px; font-weight: 700; line-height: 1.08; margin-bottom: 10px; }
+    .pillar-desc { font-size: 13.6px; color: var(--muted); line-height: 1.55; margin: 0 0 16px; }
+    .pillar-link { margin-top: auto; font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
+
+    .atlas-shell { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 18px; align-items: stretch; }
+    @media (max-width: 1060px) { .atlas-shell { grid-template-columns: 1fr; } }
+    .atlas-card, .inspector-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; position: relative; overflow: hidden; }
+    .atlas-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--surface-soft); }
+    .path-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .path-pill { font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+    .path-pill.active[data-path="Path 1"] { background: var(--cobalt-soft); border-color: var(--cobalt); color: var(--cobalt); }
+    .path-pill.active[data-path="Path 2"] { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+    .path-pill.active[data-path="Path 3"] { background: var(--crimson-soft); border-color: var(--crimson); color: var(--crimson); }
+    .atlas-stage { padding: 12px 14px 8px; position: relative; }
+    #atlasSvg { width: 100%; height: auto; display: block; user-select: none; }
+    .atlas-node { cursor: pointer; transition: opacity .18s ease; }
+    .atlas-node.dimmed { opacity: 0.16; }
+    .atlas-node text { pointer-events: none; }
+    @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+    .trace-line { animation: dashFlow 1.4s linear infinite; }
+    #atlasTip {
+      position: absolute; pointer-events: none; z-index: 20; display: none; width: 265px; padding: 11px 13px; border-radius: 9px;
+      background: var(--surface-elev); backdrop-filter: blur(8px); border: 1px solid var(--border-strong); box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16); font-size: 12px;
+    }
+    .atlas-legend { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 18px; border-top: 1px solid var(--border); font-size: 11.2px; color: var(--muted); }
+    .legend-items { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+    .leg { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-warn { width: 10px; height: 10px; border-radius: 50%; background: var(--amber-soft); border: 1.8px solid var(--amber); display: inline-block; }
+
+    .inspector-card { display: flex; flex-direction: column; }
+    .insp-head { padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-soft); display: flex; justify-content: space-between; align-items: center; }
+    .insp-head-lbl { font-family: var(--mono); font-size: 10.8px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+    .insp-body { padding: 18px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .insp-idle { margin: auto 0; text-align: center; padding: 12px 4px; color: var(--muted); }
+    .insp-idle-icon { width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 14px; border: 1.5px dashed var(--crimson-border); background: var(--crimson-soft); display: flex; align-items: center; justify-content: center; color: var(--crimson); font-size: 18px; }
+    .insp-idle h3 { font-family: var(--serif); font-size: 18px; color: var(--ink); margin: 0 0 8px; }
+    .insp-idle p { font-size: 12.6px; line-height: 1.55; margin: 0 0 16px; }
+    .insp-title { font-family: var(--serif); font-size: 20px; font-weight: 700; line-height: 1.2; margin: 0; }
+    .insp-kv { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; font-size: 11.8px; padding: 10px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); }
+    .insp-k { font-family: var(--mono); font-size: 10.8px; color: var(--muted); }
+    .insp-v { font-weight: 600; text-align: right; }
+    .insp-warn { padding: 9px 11px; border-radius: 8px; background: var(--amber-soft); border-left: 3px solid var(--amber); font-size: 12px; }
+    .insp-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+
+    .deck-tabs { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .tab-bar { display: inline-flex; background: var(--surface-soft); padding: 4px; border-radius: 10px; border: 1px solid var(--border-strong); }
+    .tab-btn { border: none; background: transparent; color: var(--muted); font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 8px 16px; border-radius: 7px; cursor: pointer; }
+    .tab-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px rgba(15,23,42,.08); }
+
+    .filter-bar { display: grid; grid-template-columns: 2fr repeat(2, 1fr) auto; gap: 9px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 11px; padding: 12px 14px; margin-bottom: 14px; align-items: center; }
+    @media (max-width: 820px) { .filter-bar { grid-template-columns: 1fr 1fr; } }
+    input[type="search"], select { width: 100%; padding: 8px 11px; font-size: 12.8px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--bg); color: var(--ink); }
+
+    .list-shell { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden; }
+    .row-item { border-bottom: 1px solid var(--border); }
+    .row-item:last-child { border-bottom: none; }
+    .row-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 12px 16px; cursor: pointer; }
+    .row-tags { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .row-head:hover { background: var(--surface-soft); }
+    @media (max-width: 860px) { .row-head { grid-template-columns: 1fr auto; } .hide-sm { display: none; } }
+    .row-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; margin-top: 2px; }
+    .row-detail { display: none; padding: 14px 18px 16px; border-top: 1px dashed var(--border); background: var(--bg); font-size: 13px; color: var(--ink-2); }
+    .row-item.open .row-detail { display: block; }
+
+    .tag { font-family: var(--mono); font-size: 10.6px; font-weight: 600; padding: 2px 7px; border-radius: 5px; background: var(--surface-soft); color: var(--ink-2); border: 1px solid var(--border); white-space: nowrap; }
+    .t-fixed { background: var(--cobalt-soft); color: var(--cobalt); border-color: transparent; }
+    .t-repair { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
+    .t-si { background: var(--indigo-soft); color: var(--indigo); border-color: transparent; }
+    .t-rsi { background: var(--crimson-soft); color: var(--crimson); border-color: var(--crimson-border); }
+    .t-eval { background: var(--surface-soft); color: var(--ink-2); }
+    .t-survey { background: var(--teal-soft); color: var(--teal); }
+    .mini-btn { font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-block; margin-left: 4px; }
+
+    .rc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 960px) { .rc-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 620px) { .rc-grid { grid-template-columns: 1fr; } }
+    .rc-card { background: var(--surface); border: 1px solid var(--border-strong); border-top: 3px solid var(--amber); border-radius: 11px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .rc-kicker { font-family: var(--mono); font-size: 10.8px; font-weight: 700; color: var(--amber); }
+    .rc-name { font-family: var(--serif); font-size: 19px; font-weight: 700; margin: 0; }
+    .rc-note { font-size: 13px; color: var(--ink-2); line-height: 1.55; margin: 0; }
+
+    footer { border-top: 1px solid var(--border); padding: 28px 0 44px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+    #toast { position: fixed; bottom: 22px; right: 22px; background: var(--ink); color: var(--bg); padding: 9px 15px; border-radius: 8px; font-family: var(--mono); font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s ease; z-index: 60; }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="constellation-strip" id="constellationBar"></div>
+
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <a class="brand" href="#top" id="brandName"><span class="brand-dot"></span> Observatory</a>
+      <div class="nav-links">
+        <a href="#atlas" id="nav1">01 · 2D Frontier Atlas</a>
+        <a href="#deepdive" id="nav2">02 · Catalog &amp; Audits</a>
+      </div>
+      <div class="nav-tools">
+        <button class="btn btn-icon" id="themeBtn" onclick="toggleTheme()">☾ Dark</button>
+        <button class="btn btn-icon" id="langBtn" onclick="toggleLang()">中文</button>
+        <a class="btn btn-icon" id="hubLink" target="_blank">Hub ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap" id="top">
+    <section class="hero">
+      <div>
+        <div class="hero-pill" id="heroPill"></div>
+        <h1 id="heroH1"></h1>
+        <p class="hero-lead" id="heroLead"></p>
+        <div class="hero-cta">
+          <a class="btn btn-lg btn-crimson" href="#atlas" id="ctaPrimary">Explore 2D Frontier Atlas ↓</a>
+          <a class="btn btn-lg" href="#deepdive" id="ctaSecondary">Browse Catalog</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <span class="reg-mark reg-tl"></span><span class="reg-mark reg-tr"></span>
+        <span class="reg-mark reg-bl"></span><span class="reg-mark reg-br"></span>
+        <img src="hero.jpg?v=origami" alt="Code-Centric RSI Origami Setting Illustration" />
+      </div>
+    </section>
+
+    <div class="scroll-cue" id="scrollCue">↓ SCROLL TO EXPLORE THE 2D FRONTIER ATLAS</div>
+
+    <section class="atlas-sec" id="atlas">
+      <div class="sec-intro">
+        <div>
+          <div class="sec-kicker" id="aKicker">01 · INTERACTIVE 2D LANDSCAPE</div>
+          <h2 class="sec-title" id="aTitle">Loop Depth × Evaluation Grounding</h2>
+        </div>
+        <p class="sec-sub" id="aSub">Hover any node for a quick readout, click to pin its dossier, or trace a guided path across the quadrants.</p>
+      </div>
+
+      <div class="atlas-shell">
+        <div class="atlas-card">
+          <div class="atlas-bar">
+            <span class="mono" style="font-size:11px;font-weight:700;color:var(--muted);" id="atlasCount">2D FRONTIER ATLAS</span>
+            <div class="path-pills">
+              <button class="path-pill" data-path="Path 1" onclick="togglePath('Path 1')">Trace Path 1</button>
+              <button class="path-pill" data-path="Path 2" onclick="togglePath('Path 2')">Trace Path 2</button>
+              <button class="path-pill" data-path="Path 3" onclick="togglePath('Path 3')">Trace Path 3</button>
+              <button class="path-pill" onclick="clearAtlasPath()">Clear</button>
+            </div>
+          </div>
+          <div class="atlas-stage">
+            <svg id="atlasSvg" viewBox="0 0 900 456"></svg>
+            <div id="atlasTip"></div>
+          </div>
+          <div class="atlas-legend">
+            <div class="legend-items" id="atlasLegendItems"></div>
+            <span class="mono" style="font-size:10.8px;">Click node to inspect</span>
+          </div>
+        </div>
+
+        <aside class="inspector-card">
+          <div class="insp-head">
+            <span class="insp-head-lbl" id="inspHeader">NODE INSPECTOR</span>
+            <button class="mini-btn" id="unpinBtn" style="display:none;" onclick="unpinPaper()">Clear</button>
+          </div>
+          <div class="insp-body" id="inspBody"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="deep-sec" id="deepdive">
+      <div class="sec-intro">
+        <div>
+          <div class="sec-kicker" id="dKicker">02 · PROGRESSIVE DEEP DIVE</div>
+          <h2 class="sec-title" id="dTitle">Catalog &amp; Empirical Audits</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" onclick="exportBibtex()" id="bibBtn">Copy BibTeX</button>
+          <button class="btn" onclick="exportLatex()" id="texBtn">Copy LaTeX Table</button>
+        </div>
+      </div>
+
+      <div class="deck-tabs">
+        <div class="tab-bar">
+          <button class="tab-btn active" id="tabCatalogBtn" onclick="switchTab('catalog')"></button>
+          <button class="tab-btn" id="tabAuditsBtn" onclick="switchTab('audits')"></button>
+        </div>
+      </div>
+
+      <div id="catalogPane">
+        <div class="filter-bar">
+          <input type="search" id="searchInput" placeholder="Search title, system, mechanism, arXiv ID..." oninput="renderCatalog()" />
+          <select id="loopFilter" onchange="renderCatalog(); drawAtlas();">
+            <option value="">All Loop Depths</option>
+            <option value="Fixed Harness">Fixed Harness</option>
+            <option value="Cross-Task SI">Cross-Task SI</option>
+            <option value="Recursive RSI">Recursive Self-Improvement (RSI)</option>
+            <option value="Benchmark / Verification">Benchmark / Verification</option>
+            <option value="Survey / Roadmap">Survey / Roadmap</option>
+          </select>
+          <select id="evalFilter" onchange="renderCatalog(); drawAtlas();"></select>
+          <button class="btn" onclick="resetFilters()">Reset</button>
+        </div>
+        <div class="list-shell" id="catalogList"></div>
+      </div>
+
+      <div id="auditsPane" style="display:none;">
+        <div class="rc-grid" id="rcGrid"></div>
+      </div>
+    </section>
+
+    <footer>
+      <span id="footL"></span>
+      <span>MIT License</span>
+    </footer>
+  </div>
+
+  <div id="toast">Copied!</div>
+
+  <script src="data.js"></script>
+  <script>
+    const __PREVIEW_SLUGS = {
+      "Awesome-Code-Centric-RSI": "",
+      "Awesome-Self-Improving-SWE": "swe",
+      "Awesome-Self-Improving-CUA": "cua",
+      "Awesome-Self-Improving-SciComp": "scicomp",
+      "Awesome-Self-Improving-Visual-Creation": "visual",
+      "Awesome-Self-Improving-RUA": "rua",
+      "Awesome-Self-Improving-Labs": "labs"
+    };
+    function __previewUrl(repoName) {
+      const slug = __PREVIEW_SLUGS[repoName] ?? "";
+      const isFile = window.location.protocol === "file:";
+      const isRoot = false;
+      if (isFile) {
+        if (isRoot) return slug ? `./${slug}/index.html` : `./index.html`;
+        return slug ? `../${slug}/index.html` : `../index.html`;
+      }
+      return (isRoot ? './' : '../') + (slug ? slug + '/' : '');
+    }
+
+    const { config: CFG, papers: PAPERS } = window.SITE_DATA;
+    const urlParams = new URLSearchParams(window.location.search);
+    let lang = urlParams.get("lang") || "en";
+    let theme = urlParams.get("theme") || localStorage.getItem("rsi_theme") || "light";
+    let activePath = urlParams.get("path") || "";
+    let pinnedId = null, hoveredId = null;
+    let openRows = new Set();
+
+    document.documentElement.setAttribute("data-theme", theme);
+    document.title = `${CFG.repo_name} · Frontier Observatory`;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function loopColor(d) {
+      if (d === "Fixed Harness") return "var(--cobalt)";
+      if (d === "Within-Episode Repair") return "var(--teal)";
+      if (d === "Cross-Task SI") return "var(--indigo)";
+      if (d === "Recursive RSI") return "var(--crimson)";
+      return "var(--muted)";
+    }
+    function loopTagClass(d) {
+      if (d === "Fixed Harness") return "t-fixed";
+      if (d === "Within-Episode Repair") return "t-repair";
+      if (d === "Cross-Task SI") return "t-si";
+      if (d === "Recursive RSI") return "t-rsi";
+      if (d === "Survey / Roadmap") return "t-survey";
+      return "t-eval";
+    }
+    function loopLabel(d) {
+      return d === "Recursive RSI" ? "Recursive (RSI)" : d;
+    }
+
+    function renderConstellation() {
+      const bar = document.getElementById("constellationBar");
+      bar.innerHTML = CFG.constellation.map(c => {
+        const lbl = lang === "zh" ? c.short_zh : c.short;
+        const url = __previewUrl(c.name);
+        return c.name === CFG.repo_name
+          ? `<span class="c-active">● ${lbl}</span>`
+          : `<a href="${url}">${lbl}</a>`;
+      }).join('<span style="opacity:.35">/</span>');
+    }
+
+    function toggleTheme() {
+      theme = theme === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("rsi_theme", theme);
+      renderAll();
+    }
+
+    function toggleLang() {
+      lang = lang === "en" ? "zh" : "en";
+      renderAll();
+    }
+
+    function renderHeroAndPillars() {
+      const zh = lang === "zh";
+      document.getElementById("brandName").innerHTML = `<span class="brand-dot"></span> ${CFG.repo_name.replace("Awesome-Self-Improving-", "SI-")}`;
+      document.getElementById("hubLink").href = __previewUrl("Awesome-Code-Centric-RSI"); document.getElementById("hubLink").removeAttribute("target");
+      document.getElementById("themeBtn").textContent = theme === "light" ? (zh ? "☾ 暗色" : "☾ Dark") : (zh ? "☀ 亮色" : "☀ Light");
+      document.getElementById("langBtn").textContent = zh ? "EN" : "中文";
+      document.getElementById("heroPill").textContent = `● ${CFG.world.toUpperCase()} · ${CFG.section_ref.toUpperCase()}`;
+      document.getElementById("heroH1").innerHTML = zh ? CFG.headline_zh : CFG.headline_en;
+      document.getElementById("heroLead").textContent = zh ? CFG.lead_zh : CFG.lead_en;
+      document.getElementById("ctaPrimary").textContent = zh ? "探索 2D 前沿版图 ↓" : "Explore 2D Frontier Atlas ↓";
+      document.getElementById("ctaSecondary").textContent = zh ? "浏览文献目录" : "Browse Catalog";
+
+      document.getElementById("footL").textContent = `${CFG.repo_name} · Code-Centric RSI Survey`;
+
+      document.getElementById("nav1").textContent = zh ? "01 · 2D 前沿版图" : "01 · 2D Frontier Atlas";
+      document.getElementById("nav2").textContent = zh ? "02 · 目录与审计" : "02 · Catalog & Audits";
+      document.getElementById("scrollCue").textContent = zh ? "↓ 向下滚动，探索 2D 前沿能力版图" : "↓ SCROLL TO EXPLORE THE 2D FRONTIER ATLAS";
+      document.getElementById("aKicker").textContent = zh ? "01 · 交互式全景版图" : "01 · INTERACTIVE 2D LANDSCAPE";
+      document.getElementById("aTitle").textContent = zh ? "演化闭环深度 × 评估落地严谨度" : "Loop Depth × Evaluation Grounding";
+      document.getElementById("aSub").textContent = zh ? "悬停速览，点击右侧锁定完整档案，或点选路线按钮绘制演进轨迹。" : "Hover any node for a quick readout, click to pin its dossier, or trace a guided path across the quadrants.";
+      document.getElementById("dKicker").textContent = zh ? "02 · 按需展开深读" : "02 · PROGRESSIVE DEEP DIVE";
+      document.getElementById("dTitle").textContent = zh ? "结构化目录与实证审计" : "Catalog & Empirical Audits";
+      document.getElementById("tabCatalogBtn").textContent = zh ? "精选文献目录" : "Curated Catalog";
+      document.getElementById("tabAuditsBtn").textContent = zh ? "⚠ 避坑实证审计" : "⚠ Reality Check Audits";
+
+      // Populate eval dropdown once
+      const evSel = document.getElementById("evalFilter");
+      if (evSel.options.length === 0) {
+        const vals = [...new Set(PAPERS.map(p => p.evaluation))];
+        evSel.innerHTML = `<option value="">All Grounding</option>` + vals.map(v => `<option value="${v}">${v}</option>`).join("");
+      }
+    }
+
+    function pillarClick(pid) {
+      if (pid === "Path 4") {
+        switchTab("audits");
+        document.getElementById("deepdive").scrollIntoView({ behavior: "smooth" });
+      } else {
+        activePath = pid;
+        document.querySelectorAll(".path-pill").forEach(b => b.classList.toggle("active", b.dataset.path === activePath));
+        drawAtlas();
+        document.getElementById("atlas").scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    function togglePath(pid) {
+      activePath = activePath === pid ? "" : pid;
+      document.querySelectorAll(".path-pill").forEach(b => b.classList.toggle("active", b.dataset.path === activePath));
+      drawAtlas();
+    }
+    function clearAtlasPath() {
+      activePath = ""; pinnedId = null;
+      document.querySelectorAll(".path-pill").forEach(b => b.classList.remove("active"));
+      renderInspector(null); drawAtlas();
+    }
+
+    function getActiveCols(systems) {
+      const ALL_COLS = [
+        { depth: "Fixed Harness", tint: "var(--cobalt-soft)", color: "var(--cobalt)", en: ["Fixed Harness", "Zero-shot & within-episode"], zh: ["固定脚手架", "零样本与单回合恢复"], shortEn: "Fixed", shortZh: "固定基线", always: false },
+        { depth: "Cross-Task SI", tint: "var(--indigo-soft)", color: "var(--indigo)", en: ["Self-Improving (SI)", "Evolving code & skills"], zh: ["自我改进 (SI)", "演化代码与技能"], shortEn: "SI", shortZh: "SI", always: false },
+        { depth: "Recursive RSI", tint: "var(--crimson-soft)", color: "var(--crimson)", en: ["Recursive (RSI)", "Self-revising improver"], zh: ["递归前沿 (RSI)", "修订改进器"], shortEn: "RSI", shortZh: "RSI", always: true },
+      ];
+      const present = new Set(systems.map(p => p.loop_depth));
+      return ALL_COLS.filter(c => c.always || present.has(c.depth));
+    }
+
+    function getAtlasCoords() {
+      const systems = PAPERS.filter(p => !["Benchmark / Verification", "Survey / Roadmap"].includes(p.loop_depth) && p.atlas_featured !== false);
+      const activeCols = getActiveCols(systems);
+      const nCols = activeCols.length;
+      const rsiCol = nCols - 1;
+      const depthIdx = Object.fromEntries(activeCols.map((c, i) => [c.depth, i]));
+      const buckets = {};
+      systems.forEach(p => {
+        const ci = depthIdx[p.loop_depth] ?? rsiCol;
+        const k = `${ci}-${p.grounding_row}`;
+        (buckets[k] = buckets[k] || []).push(p);
+      });
+      const left = 132, top = 34, totalW = 744, cellW = totalW / nCols, cellH = 92;
+      const coords = {};
+      Object.entries(buckets).forEach(([k, arr]) => {
+        const [c, r] = k.split("-").map(Number);
+        arr.sort((a, b) => a.date.localeCompare(b.date));
+        const subCols = arr.length <= 3 ? 1 : (arr.length <= 6 ? 2 : 3);
+        const yTopPad = 2;
+        const availH = cellH - yTopPad - 4;
+        const maxChars = Math.max(14, Math.floor((cellW / subCols - 22) / 5.3));
+        arr.forEach((p, idx) => {
+          const sc = idx % subCols, sr = Math.floor(idx / subCols), srows = Math.ceil(arr.length / subCols);
+          const xPad = subCols === 1 ? 22 : (14 + sc * (cellW / subCols - 6));
+          coords[p.id] = { x: left + c * cellW + xPad, y: top + r * cellH + yTopPad + (availH / (srows + 1)) * (sr + 1), maxChars, paper: p };
+        });
+      });
+      return { coords, count: systems.length, activeCols, cellW, totalW, rsiCol };
+    }
+
+    function drawAtlas() {
+      const svg = document.getElementById("atlasSvg");
+      const { coords, count, activeCols, cellW, totalW, rsiCol } = getAtlasCoords();
+      const nCols = activeCols.length;
+      document.getElementById("atlasCount").textContent = lang === "zh" ? "2D 前沿版图" : "2D FRONTIER ATLAS";
+      const legEl = document.getElementById("atlasLegendItems");
+      if (legEl) {
+        legEl.innerHTML = activeCols.map(c => `<span class="leg"><span class="dot" style="background:${c.color}"></span>${lang === "zh" ? c.shortZh : c.shortEn}</span>`).join("");
+      }
+      const filteredSet = new Set(getFilteredPapers().map(p => p.id));
+      const isDark = theme === "dark";
+      const gridStroke = isDark ? "rgba(148,163,184,0.22)" : "rgba(15,23,42,0.14)";
+      const axisInk = isDark ? "#CBD5E1" : "#334155";
+      const subInk = isDark ? "#94A3B8" : "#64748B";
+      const cellBg = isDark ? "rgba(11,17,32,0.52)" : "rgba(248,247,244,0.62)";
+      const left = 132, top = 34, cellH = 92, totalH = cellH * 4;
+      const yLabels = lang === "zh" ? CFG.y_labels_zh : CFG.y_labels_en;
+
+      let out = `<defs><pattern id="fHatch" width="9" height="9" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="9" stroke="var(--crimson)" stroke-opacity="0.20" stroke-width="1.5"/></pattern><marker id="trArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--crimson)"/></marker></defs>`;
+      out += `<rect x="${left}" y="${top}" width="${totalW}" height="${totalH}" rx="4" fill="${cellBg}" stroke="${gridStroke}" stroke-width="1.2"/>`;
+      activeCols.forEach((colDef, c) => {
+        out += `<rect x="${left + c * cellW}" y="${top}" width="${cellW}" height="${totalH}" fill="${colDef.tint}" fill-opacity="0.35"/>`;
+      });
+      for (let c = 1; c < nCols; c++) out += `<line x1="${left + c * cellW}" y1="${top}" x2="${left + c * cellW}" y2="${top + totalH}" stroke="${gridStroke}" stroke-dasharray="3,4"/>`;
+      for (let r = 1; r < 4; r++) out += `<line x1="${left}" y1="${top + r * cellH}" x2="${left + totalW}" y2="${top + r * cellH}" stroke="${gridStroke}" stroke-dasharray="3,4"/>`;
+
+      const fx = left + rsiCol * cellW + 6, fy = top + 6, fw = cellW - 12, fh = cellH - 12;
+
+      yLabels.forEach(([l1, l2], r) => {
+        const y = top + r * cellH + cellH / 2;
+        out += `<text x="${left - 10}" y="${y - 3}" font-size="10.6" font-weight="700" fill="${axisInk}" text-anchor="end">${l1}</text><text x="${left - 10}" y="${y + 11}" font-size="9.2" fill="${subInk}" text-anchor="end">${l2}</text>`;
+      });
+      activeCols.forEach((colDef, c) => {
+        const [l1, l2] = lang === "zh" ? colDef.zh : colDef.en;
+        const x = left + c * cellW + cellW / 2, y = top + totalH + 20;
+        out += `<text x="${x}" y="${y}" font-size="10.8" font-weight="700" fill="${axisInk}" text-anchor="middle">${c + 1} · ${l1}</text><text x="${x}" y="${y + 14}" font-size="9.2" fill="${subInk}" text-anchor="middle">${l2}</text>`;
+      });
+
+      if (activePath && CFG.trace_paths[activePath]) {
+        const tp = CFG.trace_paths[activePath];
+        const pts = tp.ids.map(id => id === "__FRONTIER__" ? { x: fx + fw / 2, y: fy + fh / 2 } : coords[id]).filter(Boolean);
+        if (pts.length > 1) {
+          let d = `M ${pts[0].x} ${pts[0].y}`;
+          for (let i = 1; i < pts.length; i++) {
+            d += ` Q ${(pts[i-1].x+pts[i].x)/2} ${(pts[i-1].y+pts[i].y)/2 - 14}, ${pts[i].x} ${pts[i].y}`;
+          }
+          out += `<path class="trace-line" d="${d}" fill="none" stroke="${tp.color}" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#trArrow)"/>`;
+        }
+      }
+
+      const traceSet = activePath && CFG.trace_paths[activePath] ? new Set(CFG.trace_paths[activePath].ids) : null;
+      Object.values(coords).forEach(({ x, y, maxChars, paper }) => {
+        const dimmed = (!filteredSet.has(paper.id) || (traceSet && !traceSet.has(paper.id))) && pinnedId !== paper.id && hoveredId !== paper.id;
+        const col = loopColor(paper.loop_depth);
+        const isFocus = pinnedId === paper.id || hoveredId === paper.id;
+        const lbl = paper.short_name.length > maxChars ? paper.short_name.slice(0, maxChars - 1) + "…" : paper.short_name;
+        out += `<g class="atlas-node ${dimmed ? 'dimmed' : ''}" onmouseenter="onNodeEnter(event,'${paper.id}')" onmouseleave="onNodeLeave()" onclick="onNodeClick('${paper.id}')">`;
+        if (isFocus) out += `<circle cx="${x}" cy="${y}" r="13" fill="${col}" fill-opacity="0.18"/>`;
+        out += `<circle cx="${x}" cy="${y}" r="${isFocus ? 7.5 : 5.4}" fill="${col}" stroke="var(--surface)" stroke-width="1.3"/>`;
+        out += `<text x="${x + 9}" y="${y + 3.4}" font-size="${isFocus ? 10.4 : 9.1}" font-weight="${isFocus ? 700 : 600}" fill="${axisInk}">${lbl}</text></g>`;
+      });
+      svg.innerHTML = out;
+    }
+
+    function onNodeEnter(evt, id) {
+      hoveredId = id;
+      const p = PAPERS.find(x => x.id === id); if (!p) return;
+      const tip = document.getElementById("atlasTip"), rect = document.querySelector(".atlas-stage").getBoundingClientRect();
+      let left = evt.clientX - rect.left + 16, top = evt.clientY - rect.top - 12;
+      if (left + 275 > rect.width) left = Math.max(8, evt.clientX - rect.left - 280);
+      if (top + 120 > rect.height) top = Math.max(8, rect.height - 130);
+      tip.style.left = left + "px"; tip.style.top = top + "px"; tip.style.display = "block";
+      tip.innerHTML = `<div style="font-weight:700;font-size:13px;">${p.short_name}</div><div class="mono" style="font-size:10.5px;color:var(--muted);margin:2px 0 5px;">${p.date} · ${loopLabel(p.loop_depth)}</div><div style="color:var(--ink-2);">${p.summary}</div>`;
+      if (!pinnedId) renderInspector(p);
+    }
+    function onNodeLeave() { hoveredId = null; document.getElementById("atlasTip").style.display = "none"; if (!pinnedId) renderInspector(null); }
+    function onNodeClick(id) { pinnedId = pinnedId === id ? null : id; document.getElementById("atlasTip").style.display = "none"; renderInspector(pinnedId ? PAPERS.find(x => x.id === pinnedId) : null); drawAtlas(); }
+    function unpinPaper() { pinnedId = null; renderInspector(null); drawAtlas(); }
+
+    function inspectFrontier() {
+      pinnedId = "__FRONTIER__";
+      document.getElementById("unpinBtn").style.display = "inline-block";
+      document.getElementById("inspHeader").textContent = lang === "zh" ? "前沿简报" : "FRONTIER BRIEF";
+      document.getElementById("inspBody").innerHTML = `
+        <span class="tag t-rsi" style="align-self:flex-start;">✦ ${CFG.frontier_sub_en}</span>
+        <h3 class="insp-title">${lang === "zh" ? CFG.frontier_title_zh : CFG.frontier_title_en}</h3>
+        <p style="font-size:12.6px;color:var(--ink-2);line-height:1.55;margin:0;">${lang === "zh" ? CFG.frontier_brief_zh : CFG.frontier_brief_en}</p>
+        <div class="insp-actions"><button class="btn btn-crimson" style="width:100%;justify-content:center;" onclick="switchTab('audits');document.getElementById('deepdive').scrollIntoView({behavior:'smooth'});">${lang==="zh"?"查看避坑实证审计 ↓":"Read Reality Check Audits ↓"}</button></div>
+      `;
+    }
+
+    function renderInspector(p) {
+      const box = document.getElementById("inspBody"), unpin = document.getElementById("unpinBtn");
+      if (!p) {
+        unpin.style.display = "none";
+        document.getElementById("inspHeader").textContent = lang === "zh" ? "节点检视器" : "NODE INSPECTOR";
+        box.innerHTML = `<div class="insp-idle"><div class="insp-idle-icon">✦</div><h3>${lang==="zh"?"点击版图任意节点":"Select a Point on the Atlas"}</h3><p>${lang==="zh"?"悬停速览，点击任意论文圆点或右上角前沿区域展开完整档案与 BibTeX。":"Hover for a preview, or click any paper on the atlas to open its technical dossier and BibTeX."}</p><button class="btn btn-crimson" onclick="inspectFrontier()">${lang==="zh"?"检视前沿现状":"Inspect Frontier Brief"}</button></div>`;
+        return;
+      }
+      unpin.style.display = pinnedId ? "inline-block" : "none";
+      document.getElementById("inspHeader").textContent = pinnedId ? (lang==="zh"?"已锁定档案":"PINNED DOSSIER") : (lang==="zh"?"实时预览":"LIVE PREVIEW");
+      box.innerHTML = `
+        <div><span class="tag ${loopTagClass(p.loop_depth)}" style="margin-bottom:6px;display:inline-block;">${loopLabel(p.loop_depth)}</span><h3 class="insp-title">${p.short_name}</h3><div style="font-size:12.2px;color:var(--ink-2);margin-top:3px;">${p.title}</div><div class="mono" style="font-size:10.8px;color:var(--muted);margin-top:4px;">${p.authors} · ${p.date}</div></div>
+        <div class="insp-kv"><span class="insp-k">Mechanism</span><span class="insp-v">${p.interface}</span><span class="insp-k">Grounding</span><span class="insp-v">${p.evaluation}</span></div>
+        <div style="font-size:12.5px;color:var(--ink-2);line-height:1.5;">${p.summary}</div>
+        ${p.reality_check ? `<div class="insp-warn"><strong>⚠ Audit:</strong> ${p.reality_note}</div>` : ""}
+        <div class="insp-actions">${p.paper_url?`<a class="btn btn-crimson" href="${p.paper_url}" target="_blank">Paper ↗</a>`:""}<button class="btn" onclick="copyBib('${p.id}')">BibTeX</button></div>
+      `;
+    }
+
+    function switchTab(t) {
+      document.getElementById("tabCatalogBtn").classList.toggle("active", t === "catalog");
+      document.getElementById("tabAuditsBtn").classList.toggle("active", t === "audits");
+      document.getElementById("catalogPane").style.display = t === "catalog" ? "block" : "none";
+      document.getElementById("auditsPane").style.display = t === "audits" ? "block" : "none";
+    }
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("loopFilter").value = "";
+      document.getElementById("evalFilter").value = "";
+      renderCatalog(); drawAtlas();
+    }
+    function getFilteredPapers() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const l = document.getElementById("loopFilter").value;
+      const e = document.getElementById("evalFilter").value;
+      return PAPERS.filter(p => {
+        if (l && p.loop_depth !== l) return false;
+        if (e && p.evaluation !== e) return false;
+        if (q && !`${p.short_name} ${p.title} ${p.authors} ${p.interface} ${p.summary} ${p.reality_note} ${p.arxiv_id}`.toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((a, b) => b.date.localeCompare(a.date));
+    }
+    function toggleRow(id) { openRows.has(id) ? openRows.delete(id) : openRows.add(id); renderCatalog(); }
+    function renderCatalog() {
+      const items = getFilteredPapers();
+      document.getElementById("catalogList").innerHTML = items.map(p => {
+        const isOpen = openRows.has(p.id);
+        return `<div class="row-item ${isOpen?'open':''}"><div class="row-head" onclick="toggleRow('${p.id}')"><div><div class="row-name">${p.short_name} <span class="mono" style="font-size:11px;color:var(--muted);font-weight:500;">${p.date}</span></div><div class="row-sub">${p.title}</div></div><div class="hide-sm row-tags"><span class="tag ${loopTagClass(p.loop_depth)}">${loopLabel(p.loop_depth)}</span><span class="tag">${p.interface}</span><span class="tag">${p.evaluation}</span></div><div style="white-space:nowrap;" onclick="event.stopPropagation();">${p.paper_url?`<a class="mini-btn" href="${p.paper_url}" target="_blank">Paper</a>`:""}<button class="mini-btn" onclick="toggleRow('${p.id}')">${isOpen?'Less ▴':'More ▾'}</button></div></div><div class="row-detail"><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;"><div style="max-width:740px;"><div class="mono" style="font-size:11px;color:var(--muted);margin-bottom:6px;">${p.authors}${p.arxiv_id?` · arXiv:${p.arxiv_id}`:""}</div><p style="margin:0 0 8px;">${p.summary}</p>${p.reality_check?`<div class="insp-warn"><strong>⚠ Audit:</strong> ${p.reality_note}</div>`:""}</div><div><button class="btn" onclick="copyBib('${p.id}')">Copy BibTeX</button></div></div></div></div>`;
+      }).join("");
+    }
+    function renderAudits() {
+      const audits = PAPERS.filter(p => p.reality_check).sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById("rcGrid").innerHTML = audits.map(p => `<article class="rc-card"><div class="rc-kicker">⚠ REALITY CHECK · ${p.date}</div><h3 class="rc-name">${p.short_name}</h3><p class="rc-note">${p.reality_note}</p><div style="margin-top:auto;padding-top:8px;">${p.paper_url?`<a class="mini-btn" style="margin-left:0;" href="${p.paper_url}" target="_blank">Paper ↗</a>`:""}<button class="mini-btn" onclick="copyBib('${p.id}')">BibTeX</button></div></article>`).join("");
+    }
+    function copyBib(id) { const p = PAPERS.find(x => x.id === id); if (p) navigator.clipboard.writeText(p.bibtex).then(() => showToast(`Copied BibTeX · ${p.short_name}`)); }
+    function exportBibtex() { const items = getFilteredPapers(); navigator.clipboard.writeText(items.map(p => p.bibtex).join("\n\n")).then(() => showToast(`Copied ${items.length} BibTeX entries`)); }
+    function exportLatex() {
+      const items = getFilteredPapers().slice(0, 25);
+      const esc = s => (s||"").replace(/&/g,"\\&").replace(/_/g,"\\_").replace(/%/g,"\\%");
+      const rows = items.map(p => `${esc(p.short_name)}~\\citep{${p.id}} & ${esc(loopLabel(p.loop_depth))} & ${esc(p.interface)} & ${esc(p.evaluation)} \\\\`).join("\n");
+      navigator.clipboard.writeText(`\\begin{table}[t]\n\\centering\\small\n\\begin{tabular}{llll}\n\\toprule\nSystem & Loop Depth & Mechanism & Grounding \\\\\n\\midrule\n${rows}\n\\bottomrule\n\\end{tabular}\n\\end{table}`).then(() => showToast(`Copied LaTeX table (${items.length} rows)`));
+    }
+    function renderAll() {
+      renderConstellation(); renderHeroAndPillars();
+      renderInspector(pinnedId && pinnedId !== "__FRONTIER__" ? PAPERS.find(x => x.id === pinnedId) : null);
+      renderCatalog(); renderAudits(); drawAtlas();
+    }
+    if (activePath) document.querySelectorAll(".path-pill").forEach(b => b.classList.toggle("active", b.dataset.path === activePath));
+    renderAll();
+  </script>
+</body>
+</html>
