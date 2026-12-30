@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Jingfan Chen · Learning to Act in Digital and Physical Worlds</title>
 <meta name="description" content="陈竞帆 · 智能体在数字与物理世界中的后训练与评测。Jingfan Chen, The Hong Kong Polytechnic University.">
-<link rel="stylesheet" href="research-hub/home.css?v=interview-v2"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="research-hub/home.css?v=reassessment-v1"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
 </head>
 <body id="top" data-mode="web">
@@ -212,16 +212,28 @@
       </li></ol>
     </div>
       <div class="op-return">
-        <span><span lang="zh-Hans">用相同指标复测</span><span lang="en">Reassess the updated policy</span><span class="op-math">Δ<i>J</i> = <i>J</i>(<i>θ′</i>) − <i>J</i>(<i>θ</i>)</span></span>
+        <span><span lang="zh-Hans">更新后的 Solver 成为下一轮的起点</span><span lang="en">Next round with the updated Solver</span></span>
         <svg viewBox="0 0 480 52" preserveAspectRatio="none" aria-hidden="true" fill="none">
           <path d="M478 2V18Q478 33 463 33H17Q2 33 2 18V3" class="return-line"/>
           <path d="M478 2V18Q478 33 463 33H17Q2 33 2 18V3" class="return-trace" pathLength="1"/>
         </svg>
       </div>
     </div>
+      <div class="op-retest" id="reassessment" role="group" aria-labelledby="retest-title">
+      <div class="op-behavior">
+       <h3><span lang="zh-Hans">训练中，评估 Solver 的行为</span><span lang="en">During training, score the behavior</span></h3>
+       <p><span lang="zh-Hans">给步骤或轨迹打分，为后续归因提供反馈。<span class="op-delta">训练奖励升高，目标任务的得分未必提高。</span></span><span lang="en">Step or trajectory scores guide learning. A higher training reward may not carry over to the target tasks.</span></p>
+      </div>
+      <div class="op-gain">
+       <h3 id="retest-title"><span lang="zh-Hans">训练后，检验 Improver 的效果</span><span lang="en">After training, measure the gain</span>
+        <span class="op-math" role="math">Δ<i>J</i> = <i>J</i>(<i>θ′</i>) − <i>J</i>(<i>θ</i>)</span>
+       </h3>
+       <p><span lang="zh-Hans">让新旧 Solver 在相同推理预算下完成同一组未参与训练的任务。<span class="op-delta"><strong>用相同指标复测</strong>，平均分之差就是本轮增益。</span></span><span lang="en">Reassess the updated policy and its baseline on the same held-out tasks. Keep the inference budget and scoring rule fixed, then compare mean scores.</span></p>
+      </div>
+    </div>
       <div class="op-shift">
-     <h3><span lang="zh-Hans">下一笔训练预算投向哪里？</span><span lang="en">Where should the next budget go?</span></h3>
-     <p class="op-compare"><span lang="zh-Hans">本轮训练既影响当前得分，也会改变下一轮能学到多少。</span><span lang="en">Training now affects both the current score and how much the Solver can learn next.</span></p>
+     <h3><span lang="zh-Hans">预算有限，怎样比较训练方案？</span><span lang="en">Which method gains more at equal cost?</span></h3>
+     <p class="op-compare"><span lang="zh-Hans">同样的增益 Δ<i>J</i>，训练成本 Δ<i>C</i> 可能不同。<span class="op-delta">从同一个 Solver 出发，比较等额投入下的增益。</span></span><span lang="en">The same gain can come at different costs. Start with the same Solver, spend equally on each method and compare the gains.</span></p>
      <p class="op-phase pre"><strong><span lang="zh-Hans">预训练</span><span lang="en">Pre-training</span></strong><span lang="zh-Hans">基础能力不足时，通用语料能同时弥补多项任务的知识缺口。</span><span lang="en">Broad data can build skills shared by many tasks.</span></p>
      <p class="op-phase post"><strong><span lang="zh-Hans">后训练</span><span lang="en">Post-training</span></strong><span lang="zh-Hans">基础能力增强后，同类语料提供的新信息减少，针对性反馈可能更有效。</span><span lang="en">As the model learns those skills, targeted feedback may teach it more.</span></p>
     </div>
@@ -255,7 +267,7 @@
     <section id="multistage" class="page" aria-labelledby="ms-title">
      <h2 id="ms-title"><span lang="zh-Hans">为什么分阶段训练？</span><span lang="en">Why train in stages?</span></h2>
      <div class="ms-body">
-      <p><span lang="zh-Hans">曲线比较的是下一笔预算能换来多少分。要决定整个训练计划，还得看本轮训练如何影响后续学习。把训练方案 <i>I</i> 展开为 <i>T</i> 轮，在总预算 <i>B</i> 内最大化最终得分增量。</span><span lang="en">The curves compare immediate gains. Planning the full schedule also requires considering how each update affects later learning. Over <i>T</i> rounds, maximize the final score gain within budget <i>B</i>.</span></p>
+      <p><span lang="zh-Hans">曲线只比较本轮的提分效率。如果先补足基础，下一轮可能就能从同样的任务反馈中学到更多。因此，安排 <i>T</i> 轮训练时，我们比较的是同一预算 <i>B</i> 下的最终得分增量。</span><span lang="en">The curves compare immediate gains. A stronger foundation can help the Solver learn more from the same feedback later. Across <i>T</i> rounds, compare the final gains under a fixed budget <i>B</i>.</span></p>
       <div class="ms-formula" role="math" aria-label="Maximize the final score minus the initial score over training methods and budgets, subject to the model updates and the total budget.">
        <span class="ms-max"><span>max<small>{<i>I</i><sub>t</sub>, <i>b</i><sub>t</sub>}</small></span>
         <span>[<i>J</i>(<i>θ</i><sub>T</sub>) − <i>J</i>(<i>θ</i><sub>0</sub>)]</span></span>
@@ -401,6 +413,6 @@
  <div class="endlinks"><a href="mailto:jingfan.chen@connect.polyu.hk"><svg class="ic ic-mail" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>jingfan.chen@connect.polyu.hk</a>
  <a href="#top"><span lang="zh-Hans">回到顶部</span><span lang="en">Back to top</span> ↑</a></div>
 </div></footer>
-<script src="research-hub/guide.js?v=interview-v2" data-mode="web" data-key="home"></script>
-<script src="research-hub/home.js?v=interview-v2"></script>
+<script src="research-hub/guide.js?v=reassessment-v1" data-mode="web" data-key="home"></script>
+<script src="research-hub/home.js?v=reassessment-v1"></script>
 </body></html>

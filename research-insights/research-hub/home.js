@@ -12,7 +12,7 @@ if(entry.searchParams.has('insight')){
  try{history.replaceState(history.state,'',entry)}catch{}
 }
 // A direct link can be restored before the overview above it has finished layout.
-if(['#insights','#multistage'].includes(entry.hash)){
+if(['#insights','#reassessment','#multistage'].includes(entry.hash)){
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)requestAnimationFrame(()=>{
    if(location.hash===entry.hash)$(entry.hash.slice(1)).scrollIntoView({block:'start',behavior:'instant'})
@@ -81,7 +81,8 @@ locale();oldPage()
   const language = () => !slide && document.documentElement.lang === 'en';
   const clamp = n => Math.max(0, Math.min(1, n));
   const smooth = x => x * x * (3 - 2*x);
-  const stepDuration = 1950, returnStart = stepDuration*4, graphStart = returnStart+2400;
+  const stepDuration = 1950, returnStart = stepDuration*4;
+  const retestStart = returnStart+1800, graphStart = retestStart+4800;
   const half = 4550, hold = 1700, finish = graphStart+2*half+hold;
   let elapsed = media.matches ? finish : 0;
   let intent = !media.matches, active = false, lastTime = null, raf = 0, manual = false;
@@ -105,7 +106,7 @@ locale();oldPage()
   function render() {
     const n = elapsed / stepDuration;
     const showing = elapsed >= graphStart;
-    const scene = showing ? 'compare' : elapsed >= returnStart ? 'return' : 'flow';
+    const scene = showing ? 'compare' : elapsed >= retestStart ? 'retest' : elapsed >= returnStart ? 'return' : 'flow';
     if (scene !== panel.dataset.scene) panel.dataset.scene = scene;
     stages.forEach((step, i) => {
       step.toggleAttribute('data-lit',n>=i);
