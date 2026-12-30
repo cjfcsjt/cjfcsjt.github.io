@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>DR-scaling · Jingfan Chen</title>
+<script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#172e47;background:#fff;--accent:#12615e;--paper:#e2f2ed;font:400 16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+html[lang=en] [lang=zh-Hans],html[lang=zh-Hans] [lang=en]{display:none!important}
+.brief-main{max-width:860px;margin:auto;padding:0 clamp(18px,4.6vw,40px) 124px}
+.brief-main h1,.brief-main h2,.brief-main p,.brief-main figure{margin:0}
+.brief-nav{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dee6eb}
+.brief-nav a{color:#2e4863;text-decoration:none;display:inline-flex;align-items:center;min-height:52px;font-size:15px;font-weight:600;gap:7px}
+.brief-nav svg{width:18px;transform:rotate(180deg)}
+.brief-nav a:hover{color:var(--accent);text-decoration:underline}
+.brief-meta{display:flex;gap:6px 12px;flex-wrap:wrap;margin:clamp(22px,5vw,42px) 0 10px;font-size:14px;line-height:1.45;color:var(--accent);font-weight:640}
+.brief-meta>span:last-child{color:#546679}
+.brief-main h1{font:600 clamp(39px,6vw,60px)/1.12 Georgia,serif;letter-spacing:-.035em}
+.brief-main .subtitle{font-size:clamp(19px,3.4vw,26px);font-weight:600;line-height:1.42;margin-top:9px;text-wrap:balance}
+.brief-main figure{padding:clamp(11px,2.6vw,24px) clamp(8px,2.6vw,25px) 15px;background:var(--paper);color:var(--accent);margin:24px 0 10px;border-radius:10px}
+.brief-main figure svg{display:block;width:100%;max-width:570px;margin:auto}
+.brief-main figcaption{max-width:570px;margin:6px auto 0;display:grid;grid-template-columns:31% 31% 31%;justify-content:space-between;text-align:center;font-size:clamp(14px,2.3vw,17px);line-height:1.35;font-weight:630}
+.brief-main section{display:grid;grid-template-columns:130px 1fr;gap:12px;padding:21px 0}
+.brief-main section+section{border-top:1px solid #dee6eb}
+.brief-main section h2{color:var(--accent);font-size:18px;line-height:1.5}
+.brief-main section p{font-size:clamp(16px,2vw,18px);line-height:1.75;color:#30465c}
+@media(max-width:620px){.brief-main section{display:block;padding:15px 0}.brief-main section h2{margin-bottom:5px}}
+</style></head>
+<body class="brief-project dr-scaling"><main class="brief-main">
+<nav class="brief-nav"><a id="brief-back" href="../#dr-scaling"><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg><span lang="zh-Hans">返回项目简介</span><span lang="en">Back to project summary</span></a>
+<a href="?lang=en" lang="zh-Hans" aria-label="Switch to English">EN</a><a href="?lang=zh" lang="en" aria-label="切换至中文">中文</a></nav>
+<div class="brief-meta"><span>Deep Research</span><span><span lang="zh-Hans">SFT 冷启动</span><span lang="en">SFT warm start</span></span><span><span lang="zh-Hans">在研</span><span lang="en">In progress</span></span></div>
+<h1>DR-scaling</h1><p class="subtitle"><span lang="zh-Hans">用可靠的搜索示范启动强化学习</span><span lang="en">A better starting policy for research agents</span></p>
+<figure><svg viewBox="0 0 336 92" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><g stroke="#a0afbc" stroke-width="2.2" fill="none">
+        <path d="M12 46C42 46 33 15 60 15H140 M12 46H140 M12 46C43 46 33 77 60 77H140"/>
+        <path d="M12 46H139 M196 46H269" stroke="currentColor" stroke-width="3"/>
+        <circle cx="12" cy="46" r="5" fill="currentColor" stroke="white"/>
+        <circle cx="63" cy="15" r="5" fill="white"/><circle cx="77" cy="77" r="5" fill="white"/>
+        <circle cx="48" cy="46" r="5" fill="currentColor" stroke="white"/>
+        <circle cx="82" cy="46" r="5" fill="currentColor" stroke="white"/>
+        <rect x="139" y="4" width="58" height="22" rx="4" fill="white"/>
+        <rect x="139" y="35" width="58" height="22" rx="4" fill="white" stroke="currentColor"/>
+        <rect x="139" y="66" width="58" height="22" rx="4" fill="white"/>
+        <path d="M146 12H167 M146 18H161 M146 43H167 M146 49H161 M146 74H167 M146 80H161 M179 15H188 M179 77H188"/>
+        <path d="M177 45L181 49L189 41 M247 41L253 46L247 51" stroke="currentColor"/>
+        <rect x="277" y="21" width="42" height="50" rx="4" fill="white"/>
+        <rect x="269" y="29" width="42" height="50" rx="4" fill="white" stroke="currentColor"/>
+        <path d="M277 40H302 M277 48H298 M277 56H301 M277 64H288" stroke="currentColor"/></g></svg>
+<figcaption><span><span lang="zh-Hans">搜索轨迹</span><span lang="en">Search paths</span></span><span><span lang="zh-Hans">核验证据</span><span lang="en">Check support</span></span><span><span lang="zh-Hans">监督微调</span><span lang="en">Fine-tune</span></span></figcaption></figure>
+<section><h2><span lang="zh-Hans">研究背景</span><span lang="en">Background</span></h2><p><span lang="zh-Hans">深度搜索需要跨网页寻找线索、核实事实，再整合答案。训练初期，同一道难题的多次搜索可能全部失败。仅看最终答对与否，很难区分哪些搜索更有价值。</span><span lang="en">Research agents gather clues across pages, verify facts and synthesize an answer. Early attempts at a hard question can all fail, leaving a binary outcome reward unable to distinguish promising searches.</span></p></section><section><h2><span lang="zh-Hans">核心洞见</span><span lang="en">Insight</span></h2><p><span lang="zh-Hans">即使最终答案相同，搜索过程也可能不同。能找到原始来源、核对关键事实的轨迹，能为模型提供更明确的搜索示范。</span><span lang="en">Two searches can end with the same answer but differ in the quality of their evidence. Traces that locate primary sources and check key facts provide clearer examples of how to search.</span></p></section><section><h2><span lang="zh-Hans">研究方法</span><span lang="en">Method</span></h2><p><span lang="zh-Hans">我们检查搜索轨迹中的证据能否支持关键结论，筛选出可核验的示范。用这些轨迹进行监督微调，得到后续强化学习的初始策略。</span><span lang="en">We check whether retrieved evidence supports the key claims in each trace. Supervised fine-tuning on verified demonstrations provides a starting policy for reinforcement learning.</span></p></section><section><h2><span lang="zh-Hans">评测设计</span><span lang="en">Evaluation plan</span></h2><p><span lang="zh-Hans">计划在相同题集和搜索预算下，对比直接启动强化学习与先做示范微调两种方案。跟踪答案准确率、平均搜索调用次数以及后续训练的得分变化。</span><span lang="en">We plan to compare reinforcement learning with and without demonstration-based fine-tuning under the same questions and search budget. We will track answer accuracy, mean search calls and score gains during subsequent training.</span></p></section></main>
+<script>if(document.documentElement.lang==='en')document.getElementById('brief-back').href='../?lang=en#dr-scaling'</script>
+<script src="../research-hub/guide.js?v=interview-v2" data-key="dr-scaling" data-depth="1"></script>
+</body></html>

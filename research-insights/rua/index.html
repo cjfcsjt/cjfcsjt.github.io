@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Tri-Bézier · Jingfan Chen</title>
+<script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#172e47;background:#fff;--accent:#27619c;--paper:#e6f0fc;font:400 16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+html[lang=en] [lang=zh-Hans],html[lang=zh-Hans] [lang=en]{display:none!important}
+.brief-main{max-width:860px;margin:auto;padding:0 clamp(18px,4.6vw,40px) 124px}
+.brief-main h1,.brief-main h2,.brief-main p,.brief-main figure{margin:0}
+.brief-nav{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dee6eb}
+.brief-nav a{color:#2e4863;text-decoration:none;display:inline-flex;align-items:center;min-height:52px;font-size:15px;font-weight:600;gap:7px}
+.brief-nav svg{width:18px;transform:rotate(180deg)}
+.brief-nav a:hover{color:var(--accent);text-decoration:underline}
+.brief-meta{display:flex;gap:6px 12px;flex-wrap:wrap;margin:clamp(22px,5vw,42px) 0 10px;font-size:14px;line-height:1.45;color:var(--accent);font-weight:640}
+.brief-meta>span:last-child{color:#546679}
+.brief-main h1{font:600 clamp(39px,6vw,60px)/1.12 Georgia,serif;letter-spacing:-.035em}
+.brief-main .subtitle{font-size:clamp(19px,3.4vw,26px);font-weight:600;line-height:1.42;margin-top:9px;text-wrap:balance}
+.brief-main figure{padding:clamp(11px,2.6vw,24px) clamp(8px,2.6vw,25px) 15px;background:var(--paper);color:var(--accent);margin:24px 0 10px;border-radius:10px}
+.brief-main figure svg{display:block;width:100%;max-width:570px;margin:auto}
+.brief-main figcaption{max-width:570px;margin:6px auto 0;display:grid;grid-template-columns:31% 31% 31%;justify-content:space-between;text-align:center;font-size:clamp(14px,2.3vw,17px);line-height:1.35;font-weight:630}
+.brief-main section{display:grid;grid-template-columns:130px 1fr;gap:12px;padding:21px 0}
+.brief-main section+section{border-top:1px solid #dee6eb}
+.brief-main section h2{color:var(--accent);font-size:18px;line-height:1.5}
+.brief-main section p{font-size:clamp(16px,2vw,18px);line-height:1.75;color:#30465c}
+@media(max-width:620px){.brief-main section{display:block;padding:15px 0}.brief-main section h2{margin-bottom:5px}}
+</style></head>
+<body class="brief-project rua"><main class="brief-main">
+<nav class="brief-nav"><a id="brief-back" href="../#rua"><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg><span lang="zh-Hans">返回项目简介</span><span lang="en">Back to project summary</span></a>
+<a href="?lang=en" lang="zh-Hans" aria-label="Switch to English">EN</a><a href="?lang=zh" lang="en" aria-label="切换至中文">中文</a></nav>
+<div class="brief-meta"><span>RUA</span><span><span lang="zh-Hans">SFT</span><span lang="en">SFT</span></span><span><span lang="zh-Hans">在研</span><span lang="en">In progress</span></span></div>
+<h1>Tri-Bézier</h1><p class="subtitle"><span lang="zh-Hans">换视角后，从夹爪的新位置重新规划</span><span lang="en">Replan from the new gripper pose after observing</span></p>
+<figure><svg viewBox="0 0 336 92" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0,0)" fill="none" stroke-width="2">
+        <path d="M57 76V50H67V76" stroke="#a7b5c3" fill="#d1dbe6"/>
+        <rect x="81" y="16" width="14" height="14" rx="2" fill="white" stroke="currentColor"/>
+        <path d="M20 73C50 73 31 23 81 23" stroke="currentColor" stroke-dasharray="none"/>
+        
+        
+        <path d="M12 73h7m9 -6h-9v12h9" stroke="#162f50" stroke-width="3"/>
+        </g><g transform="translate(116,0)" fill="none" stroke-width="2">
+        <path d="M57 76V50H67V76" stroke="#a7b5c3" fill="#d1dbe6"/>
+        <rect x="81" y="16" width="14" height="14" rx="2" fill="white" stroke="currentColor"/>
+        <path d="M20 73C50 73 31 23 81 23" stroke="#97a8ba" stroke-dasharray="4 4"/>
+        <path d="M20 73Q8 55 15 28 M8 38L15 28L21 38" stroke="currentColor"/><circle cx="20" cy="73" r="4" fill="#97a8ba"/>
+        
+        <path d="M7 28h7m9 -6h-9v12h9" stroke="#162f50" stroke-width="3"/>
+        </g><g transform="translate(232,0)" fill="none" stroke-width="2">
+        <path d="M57 76V50H67V76" stroke="#a7b5c3" fill="#d1dbe6"/>
+        <rect x="81" y="16" width="14" height="14" rx="2" fill="white" stroke="currentColor"/>
+        <path d="M20 73C50 73 31 23 81 23" stroke="#97a8ba" stroke-dasharray="4 4"/>
+        
+        <path d="M15 28C38 4 52 38 81 23" stroke="currentColor" stroke-width="2.7"/>
+        <path d="M7 28h7m9 -6h-9v12h9" stroke="#162f50" stroke-width="3"/>
+        </g></svg>
+<figcaption><span><span lang="zh-Hans">初始轨迹</span><span lang="en">Original plan</span></span><span><span lang="zh-Hans">移腕观察</span><span lang="en">Move to see</span></span><span><span lang="zh-Hans">重新规划</span><span lang="en">Replan</span></span></figcaption></figure>
+<section><h2><span lang="zh-Hans">研究背景</span><span lang="en">Background</span></h2><p><span lang="zh-Hans">腕部相机需要移动才能看清被遮挡的目标。相机与夹爪固定在一起，因此观察动作也会改变夹爪的位置和朝向。</span><span lang="en">A wrist camera may need to move to see an occluded target. Since the camera moves with the gripper, every change of viewpoint also changes the gripper’s position and orientation.</span></p></section><section><h2><span lang="zh-Hans">核心洞见</span><span lang="en">Insight</span></h2><p><span lang="zh-Hans">新视角既补充了目标信息，也改变了轨迹的起点。即使目标位置不变，直接沿用观察前的运动指令也可能导致抓取偏移。</span><span lang="en">A new view reveals more about the target while changing the starting point for motion. Replaying the old commands from this new pose can shift the grasp even if the target stays still.</span></p></section><section><h2><span lang="zh-Hans">研究方法</span><span lang="en">Method</span></h2><p><span lang="zh-Hans">我们用 Tri-Bézier 把操作示范表示为观察与运动程序，通过监督微调训练模型。移动手腕后，模型结合新图像和当前夹爪位姿，重新生成通向目标的运动轨迹。</span><span lang="en">Tri-Bézier represents demonstrations as observation and motion programs for supervised fine-tuning. After the wrist moves, the model uses the new image and current gripper pose to generate a fresh trajectory to the target.</span></p></section><section><h2><span lang="zh-Hans">评测设计</span><span lang="en">Evaluation plan</span></h2><p><span lang="zh-Hans">在相同目标和初始位姿下，对比不换视角、换视角后沿用原轨迹、换视角后重新规划。分别记录目标定位与抓取是否成功，区分观察不足和运动起点偏移造成的失败。</span><span lang="en">With the same target and initial pose, compare keeping the original view, changing views and replaying the plan, and changing views and replanning. Track localization and grasp success separately to distinguish missing evidence from a shifted starting pose.</span></p></section></main>
+<script>if(document.documentElement.lang==='en')document.getElementById('brief-back').href='../?lang=en#rua'</script>
+<script src="../research-hub/guide.js?v=interview-v2" data-key="rua" data-depth="1"></script>
+</body></html>

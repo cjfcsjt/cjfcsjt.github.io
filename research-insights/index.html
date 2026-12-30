@@ -1,437 +1,164 @@
 <!doctype html>
 <html lang="zh-Hans">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>研究思路 · 为什么分阶段训练？</title>
-<style>
-*{box-sizing:border-box}
-:root{
- --ink:#162440;--text:#465570;--base:#fff;--border:#dce3ee;
- --digital:#2653c7;--physical:#ae421f;--survey:#6943ad;--benchmark:#006d61;
- --accent:var(--digital);--navy:#112241;
- --serif:Newsreader,Georgia,'Songti SC',serif;--sans:DM,-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft Yahei',sans-serif;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace;--head:70px;--gutter:clamp(26px,5.6vw,110px);color:var(--ink);background:var(--base);font:400 16px/1.54 var(--sans);scroll-padding-top:var(--head);-webkit-font-smoothing:antialiased}
-body,h1,h2,h3,h4,p,figure,ul{margin:0}
-[hidden],html[lang="zh-Hans"] [lang=en],html[lang=en] [lang="zh-Hans"]{display:none!important}
-a,button{font:inherit;text-decoration:none;color:inherit;cursor:pointer;transition:color .18s,background-color .18s,border-color .18s}
-button{padding:0;border:0;background:none}
-a:hover,button:hover{color:var(--accent)}
-:focus-visible{outline:3px solid #cb641e;outline-offset:5px}
-svg{display:inline-block;vertical-align:middle;flex:none}
-img,video{display:block;max-width:100%}
-
-.ms-body{padding:0 var(--inset) calc(var(--gap) * 1.2);color:#334965}
-.ms-body p{margin:0;text-wrap:pretty}
-.ms-body h3{font:680 1.12em/1.4 var(--sans);letter-spacing:-.01em;color:#142e51;margin:0 0 .35em}
-.ms-body :is(b,strong){font-weight:680;color:#1a3766}
-.ms-body i,.ms-body sub{font-family:"Cambria Math","Times New Roman",serif}
-.ms-body sub{font-size:.69em;line-height:0}
-.ms-formula{display:flex;align-items:center;justify-content:center;gap:1.25em;flex-wrap:wrap;margin:.6em 0 var(--gap);background:#f2f6ff;padding:.68em .42em;color:#153f92;font:400 clamp(23px,2.45vw,30px)/1.25 "Cambria Math","Times New Roman",serif}
-.ms-formula sub{font-style:italic}
-.ms-max,.ms-constraints,.ms-constraints span{white-space:nowrap}
-.ms-max{display:flex;align-items:baseline;gap:.38em}
-.ms-max>span:first-child{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}
-.ms-max small{font-size:.56em}
-.ms-constraints{font-size:.86em;display:flex;gap:1.1em;align-items:center;color:#25436d;border-left:1px solid #bdcce7;padding-left:1.3em}
-.ms-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,3.3vw,46px)}
-.ms-pair>div:first-child h3{color:#234fba}
-.ms-pair>div:last-child h3{color:#006d61}
-.ms-example{margin-top:var(--gap);border-top:1px solid #d3deed;padding-top:var(--gap)}
-.ms-example table{border-collapse:collapse;text-align:center;width:100%;font-variant-numeric:tabular-nums;margin-bottom:.74em;line-height:1.35}
-.ms-example caption{text-align:left;color:#506581;margin:0 0 .78em;font-size:.91em}
-.ms-example :is(th,td){padding:.34em .6em;border-bottom:1px solid #dbe4f2}
-.ms-example th{font-weight:610;font-size:.93em;text-wrap:balance}
-.ms-example th:first-child{text-align:left;width:22%}
-.ms-example thead{background:#f5f7fb;color:#40577b}
-.ms-example td{font-size:1.06em;font-weight:550}
-.ms-example .ms-first{color:#204fb9;background:#edf3ff;font-weight:740}
-.ms-example .ms-best{color:#006958;background:#ddf6ee;font-weight:740}
-.ms-body .ms-conclusion{margin-top:var(--gap);padding-left:.85em;border-left:3px solid var(--digital)}
-@media(max-width:800px){
- .ms-formula{flex-direction:column;gap:.45em}
- .ms-constraints{border:0;padding:0;font-size:.91em}
-}
-@media(max-width:650px){
- .ms-pair{grid-template-columns:1fr;gap:var(--gap)}
- .ms-example :is(th,td){padding:.42em .28em}
- .ms-example th{font-size:.89em}
- .ms-example thead th{width:25%}
- .ms-example th:first-child{width:22%}
-}
-@media(max-width:450px){
- #training-derivation{width:100vw;max-height:100dvh;border-radius:0;--inset:16px}
- .ms-formula{font-size:clamp(20px,5.6vw,24px)}
- .ms-constraints{white-space:normal;gap:.7em;flex-wrap:wrap;justify-content:center}
- .ms-example table{table-layout:fixed}
- .ms-example th{overflow-wrap:anywhere}
-}
-
-/* The same diagram fits a responsive page and the 1920px presentation canvas. */
-#insights{background:linear-gradient(180deg,#f5f8ff 0,#fbfcff 45%,white 95%);border-top:1px solid #dce4f3}
-.rs-frame{container-type:inline-size;padding:clamp(20px,3.8vh,46px) 0 clamp(16px,3vh,28px);min-height:min(calc(100svh - var(--head) - 1px),860px);display:flex;flex-direction:column;justify-content:center}
-.rs-tools,.rs-next,.rs-next a,#insight-note{display:flex;align-items:center;gap:.45em}
-.rs-tools{justify-content:space-between;margin-bottom:clamp(8px,1.3vh,16px)}
-.rs-tools .kicker{font:660 clamp(14px,1.4cqw,18px)/1.3 var(--sans);letter-spacing:.055em}
-#insight-note,.rs-next a{font-size:clamp(14px,1.2cqw,16px);font-weight:610;color:#405679;min-height:32px}
-#insight-note svg,.rs-next svg{width:1.15em;height:1.15em}
-.rs-next{justify-content:end;margin-top:clamp(10px,2vh,24px)}
-.rs-next a{color:var(--digital)}
-#insight-note:hover,.rs-next a:hover{color:#172c61;text-decoration:underline;text-underline-offset:4px}
-#insight-title{font:670 clamp(24px,3.24cqw,42px)/1.32 var(--sans);letter-spacing:-.02em;text-wrap:balance}
-#insight-title b,#research-map h2 b{color:#254ebd;font-weight:inherit}
-html[lang=en] #insight-title{font:610 clamp(28px,3.5cqw,46px)/1.07 var(--serif);letter-spacing:-.035em;text-wrap:balance}
-.rs-body{font:430 clamp(15px,1.48cqw,19px)/1.62 var(--sans);color:#2b3d5c}
-.rs-body :is(ol,ul,li,h3,p){margin:0;padding:0;list-style:none}
-.rs-body p{text-wrap:pretty}
-
-#insights .rs-frame{justify-content:flex-start}
-#insights .rs-body{margin-block:auto}
-#insights .rs-next{padding-top:.55em;margin-top:auto}
-#research-map.ph-reader .px-top #switch-index{display:block}
-#research-map.ph-reader .px-top>button:first-child{display:none}
-@media(max-height:770px), (max-width:980px){
- #insights .rs-frame{padding-block:14px}
- #insights .rs-tools{margin-bottom:.55em}
-}
-@media(max-width:710px){
- #insights #insight-title{font-size:clamp(22px,5.6cqw,29px)}
- #research-map.ph-reader .px-top{flex-wrap:wrap;min-height:50px;height:auto}
-}
-
-@media(max-height:770px) and (min-width:981px){
- #insights .rs-frame{padding-block:9px 8px}
- #insights .rs-tools{margin-bottom:.29em}
- #insights .rs-next{padding-top:.1em}
- #insights .rs-body{font-size:clamp(15px,1.48cqw,18px)}
-}
-
-/* Shared one-page argument. Both sides stay visible while the animation runs. */
-.rs-body,.gain-heading{
- --ink:#142d50;--blue:#234fba;--teal:#007662;--text:#374e6f;--rule:#c8d7e9;
- --math:"STIX Two Math","Cambria Math","Times New Roman",serif;
- --face:DM,var(--sans);--paper:#fff;color:var(--ink);
-}
-#research-map :is(.rs-body,.gain-heading){--face:var(--acad-body-font);--sans:var(--acad-body-font)}
-#insights{background:#fff}
-.gain-heading{display:flex;align-items:center;justify-content:space-between;gap:.8em}
-.gain-heading [hidden],.rs-body [hidden]{display:none!important}
-#research-map .gain-heading h2{margin:0;flex:1;color:var(--ink)}
-#research-map .gain-heading{font-size:27px}
-#research-map.ph-reader .gain-heading{font-size:14px}
-.gain-controls{display:flex;align-items:center;gap:.45em;flex:none;font:570 1em/1.2 var(--face)}
-#insights .gain-controls{font-size:clamp(14px,1.32cqw,17px)}
-.gain-heading .gain-controls button{display:inline-flex;align-items:center;justify-content:center;gap:.37em;font:inherit;letter-spacing:0;cursor:pointer;padding:.41em .47em;border:0;color:#3c597d;background:transparent;border-radius:.38em;white-space:nowrap;margin:0}
-.gain-heading .gain-controls button:hover{color:var(--blue);background:#eef4ff}
-.gain-heading .gain-controls svg{width:1.2em;height:1.2em}
-.gain-heading .gain-controls .gain-play{color:var(--blue);background:#eff4ff}
-.gain-play svg{fill:currentColor}
-.gain-play:not([data-playing]) .pause-icon,.gain-play[data-playing] .play-icon{display:none}
-.rs-body{
- position:relative;isolation:isolate;width:100%;display:grid;grid-template-columns:36% minmax(0,1fr);
- column-gap:4.8%;grid-template-areas:"goal loop" "budget chart";
- font:460 clamp(15px,1.49cqw,19px)/1.48 var(--face);letter-spacing:0;
- padding-top:.68em;
-}
-.rs-body :is(p,h3,h4,ol,li,figure,figcaption,small,strong){margin:0;padding:0;border:0;letter-spacing:0;color:inherit;list-style:none}
-.rs-body :is(.op-goal,.op-loop,.op-shift,.obj-chart){min-width:0;position:relative}
-.rs-body p{font:460 1.025em/1.48 var(--face);color:var(--text);text-wrap:pretty}
-.rs-body h3{font:690 1.25em/1.3 var(--face);letter-spacing:-.014em}
-.rs-body h3 small,.rs-body h4 small{font:550 .73em/1.25 var(--face);margin-left:.52em;letter-spacing:-.006em;color:var(--text)}
-.rs-body .op-math{font:400 1.25em/1.25 var(--math);white-space:nowrap;letter-spacing:0;color:var(--ink)}
-.rs-body :is(.op-math,.op-goal p) i{font:italic 1em/1 var(--math)}
-.rs-body .op-math sub{font:italic .65em/0 var(--math);vertical-align:sub;margin-inline:.045em .13em}
-.rs-body .op-goal{grid-area:goal;padding-bottom:1.05em}
-.rs-body .op-goal>p{margin-top:.35em;text-wrap:balance}
-.rs-body .obj-formula{display:flex;width:100%;gap:.34em;align-items:baseline;color:#14376e;font-size:1.45em;line-height:1.28;padding:.47em 0 .52em}
-.obj-formula .obj-max{display:inline-block;font-size:.87em;position:relative}
-.rs-body .obj-max sub{font-style:normal;font-size:.83em;position:absolute;top:89%;left:50%;transform:translateX(-50%)}
-.obj-formula .obj-constraint{margin-left:.34em;font-size:.74em}
-.rs-body .op-role{margin-top:.9em}
-.rs-body .op-role h4{display:flex;align-items:baseline;font:690 1.26em/1.28 var(--face);letter-spacing:-.02em;color:var(--hue)}
-.rs-body .op-role h4 small{color:inherit;font-size:.76em}
-.rs-body .op-role h4 .op-math{font-size:1em;margin-left:auto}
-.rs-body .op-role p{margin-top:.24em;text-wrap:balance}
-.rs-body :is(.op-solver,.pre,[data-question="acquire"]){--hue:var(--blue);--soft:#eaf0ff}
-.rs-body :is(.op-training,.post,[data-question="internalize"]){--hue:var(--teal);--soft:#def4ee}
-/* Four decisions feed one measurement. The common baseline is the updated policy. */
-.op-loop{grid-area:loop;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto;align-content:stretch;padding-bottom:1.05em}
-.op-loop:before{content:"";position:absolute;left:-4.1%;top:.1em;bottom:1.4em;border-left:1px solid var(--rule)}
-.op-group{display:grid;grid-row:span 3;grid-template-rows:subgrid;min-width:0}
-.rs-body .op-group h3{color:var(--hue);font-size:1.22em;line-height:1.36}
-.rs-body .op-group h3 small{color:inherit;font-size:.728em;margin-left:.35em}
-.rs-body .op-question{margin-top:.38em;color:var(--ink);font-size:1.02em;font-weight:510;line-height:1.48;padding-right:.3em;text-wrap:balance}
-.rs-body .op-group ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;align-items:start;align-self:center;margin:1.22em 0 .48em}
-.rs-body .cycle-stage{position:relative;text-align:left;min-width:0}
-.rs-body .op-node{display:flex;align-items:center;height:2.07em;margin-bottom:.68em;gap:.62em}
-.rs-body .op-node span{display:grid;place-items:center;width:1.86em;height:1.86em;color:var(--hue);background:var(--soft);border:1.5px solid currentColor;border-radius:50%;font:665 1.08em/1 var(--face);font-variant-numeric:tabular-nums;box-shadow:0 0 0 0 var(--soft)}
-.rs-body .op-node i{display:block;position:relative;margin-right:.78em;height:2px;background:#b7c7de;flex:1}
-.rs-body .op-node i:before{content:"";position:absolute;inset:0;background:var(--hue);transform:scaleX(var(--advance,0));transform-origin:left}
-.rs-body .op-node i:after{content:"";position:absolute;right:0;top:50%;width:.38em;height:.38em;transform:translateY(-50%) rotate(45deg);border:solid #a1b3cb;border-width:2px 2px 0 0}
-.rs-body [data-step="4"] .op-node i{display:none}
-.rs-body .cycle-stage strong{display:block;font:680 1.24em/1.26 var(--face);color:var(--ink)}
-.rs-body .cycle-stage p{font-size:.99em;margin-top:.32em;line-height:1.49;text-wrap:pretty}
-.rs-body .cycle-stage[data-lit] .op-node span{background:var(--hue);border-color:var(--hue);color:#fff}
-.rs-body .cycle-stage[data-current] .op-node span{box-shadow:0 0 0 .32em var(--soft)}
-.rs-body .cycle-stage[data-current] strong{color:var(--hue)}
-.rs-body .cycle-stage[data-passed] .op-node i:after{border-color:var(--hue)}
-.op-return{position:relative;grid-column:1/-1;height:3em;margin:.22em 13% 0 9%;display:grid;justify-items:center;align-items:end}
-.op-return svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.return-line{stroke:#93afbf}
-.return-trace{stroke:var(--teal);stroke-dasharray:1;stroke-dashoffset:var(--trace,1)}
-.op-return:before{content:"";position:absolute;top:.19em;left:.41%;width:.46em;height:.46em;border:solid #86a7b9;border-width:2px 2px 0 0;transform:translateX(-50%) rotate(-45deg)}
-.op-return>span{background:var(--paper);position:relative;z-index:1;padding:0 .82em;font:530 1em/2.17 var(--face);color:#385672}
-.rs-body .op-return .op-math{font-size:1.18em;color:var(--teal);margin-left:.8em}
-.rs-body[data-scene="return"] .op-return>span{color:var(--teal);font-weight:650}
-/* The budget comparison is the second row, with the same score as the objective. */
-.rs-body .op-shift,.rs-body .obj-chart{border-top:1px solid var(--rule);padding-top:.94em}
-.op-shift:before{content:"";height:1px;position:absolute;top:-1px;left:100%;width:14%;background:var(--rule)}
-.op-shift{grid-area:budget}
-.rs-body .op-shift h3{font-size:1.21em}
-.rs-body .op-compare{margin:.38em 0 .7em;font-weight:520;color:var(--ink);text-wrap:balance}
-.rs-body .op-phase{display:grid;grid-template-columns:auto 1fr;column-gap:.74em;align-items:baseline;text-wrap:balance}
-.rs-body .op-phase+.op-phase{margin-top:.64em}
-.rs-body .op-phase strong{font-weight:660;color:var(--hue);white-space:nowrap}
-.rs-body .obj-chart{grid-area:chart;margin:0;display:flex;flex-direction:column;min-height:13.16em}
-.rs-body .obj-chart figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:.35em;font:650 1.04em/1.4 var(--face)}
-.rs-body .obj-chart figcaption .op-math{font-size:1.18em;font-weight:500;margin-left:.17em}
-.rs-body .obj-chart small{font:460 .82em/1.32 var(--face);color:#637691;margin-left:.86em}
-.gain-state{font:590 .93em/1.3 var(--face);white-space:nowrap}
-.gain-state>span{display:none}
-.rs-body[data-best="pre"] .gain-state [data-winner="pre"]{display:inline;color:var(--blue)}
-.rs-body[data-best="post"] .gain-state [data-winner="post"]{display:inline;color:var(--teal)}
-.rs-body[data-best="tie"] .gain-state [data-winner="tie"]{display:inline;color:#455a7a}
-.obj-plot{position:relative;flex:1;min-height:8em;margin:.85em .71em .28em .5em;border:solid #8297b1;border-width:0 0 1.7px 1.7px;isolation:isolate;--position:50%;--pre:50.54%;--post:50.54%}
-.obj-plot:before,.obj-plot:after{content:"";position:absolute;width:.43em;height:.43em;border:solid #8297b1;border-width:1.7px 1.7px 0 0}
-.obj-plot:before{top:.02em;left:-1px;transform:translateX(-50%) rotate(-45deg)}
-.obj-plot:after{bottom:-1px;right:0;transform:translateY(50%) rotate(45deg)}
-.obj-plot svg{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.obj-plot .plot-guide{stroke:#c1cee1;stroke-width:1.4}
-.obj-plot .plot-fill{fill:var(--hue);opacity:.088}
-.obj-plot .obj-line{stroke:var(--hue);stroke-width:3.3;stroke-linecap:round}
-.obj-plot .curve-name{font:660 1.05em/1.25 var(--face);position:absolute;color:var(--hue);text-shadow:0 1px 3px white,0 -1px 2px white;z-index:2;pointer-events:none}
-.obj-plot .curve-name.pre{top:-.05em;left:3%}
-.obj-plot .curve-name.post{top:27%;right:3%}
-.gain-intersection,.gain-pointer i{position:absolute;width:.7em;height:.7em;border:2.2px solid #4a5e77;background:white;border-radius:50%;transform:translate(-50%,-50%);top:50.54%;left:50%}
-.gain-pointer{display:none;position:absolute;inset:0 auto 0 var(--position);border-left:1.6px dashed #516985;pointer-events:none}
-.rs-body[data-best] .gain-pointer{display:block}
-.gain-pointer i{width:.94em;height:.94em;left:-.05em;border:2px solid white;background:var(--hue);box-shadow:0 0 0 1px var(--hue)}
-.gain-pointer .dot-pre{top:var(--pre);--hue:var(--blue)}
-.gain-pointer .dot-post{top:var(--post);--hue:var(--teal)}
-.rs-body[data-best="tie"] .dot-post{--hue:#576d88}
-.obj-x{display:flex;align-items:baseline;justify-content:space-between;gap:1em;font:520 .94em/1.24 var(--face);color:#405778;margin:.17em .32em 0 .43em}
-.obj-x .drag-hint{font-size:.9em;font-weight:480;color:#647990;visibility:hidden}
-.rs-body[data-ready] .drag-hint{visibility:visible}
-.rs-body .gain-slider{position:absolute;z-index:3;inset:0;width:100%;height:100%;padding:0;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
-.obj-plot:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:5px}
-@media (prefers-reduced-motion:no-preference){
- .rs-body .op-node span{transition:background-color .32s,box-shadow .33s ease,color .25s}
- .rs-body .cycle-stage strong{transition:color .28s}
-}
-/* Short and narrow speaking windows use the same figure, stacked in reading order. */
-@container(min-width:810px) and (max-width:980px){
- #insights .rs-body{font-size:clamp(13.6px,1.54cqw,15.3px)}
- .rs-body .op-group h3 small{font-size:.69em}
- .rs-body .op-question{font-size:.96em}
- .rs-body .op-goal .obj-formula{font-size:1.37em}
-}
-@container(max-width:809px){
- #insights .rs-body,#research-map.ph-reader .rs-body{font-size:clamp(13.4px,2.45cqw,15.5px)}
- .rs-body{grid-template-columns:37% 60%;column-gap:3%;grid-template-areas:"goal goal" "loop loop" "budget chart";padding-top:.47em}
- #insights #insight-title{font-size:clamp(20px,3.74cqw,28px)}
- #insights .gain-controls{font-size:13px;gap:.17em}
- .rs-body .op-goal{display:grid;grid-template-columns:1fr 1fr;gap:.17em 1em;padding-bottom:1em;align-items:start}
- .rs-body .op-goal .obj-formula{grid-area:1/2/3/3;align-self:center;padding:.25em 0;justify-content:center;font-size:clamp(15px,3.25cqw,23px);gap:.26em}
- .rs-body .op-goal>p{grid-column:1;margin-top:.06em}
- .rs-body .op-role{margin-top:.49em}
- .rs-body .op-role h4{font-size:1.15em}
- .rs-body .op-role h4 small{font-size:.75em}
- .rs-body .op-role .op-math{font-size:1em}
- .rs-body .op-goal h3,.rs-body .op-group h3{font-size:1.14em}
- .rs-body .op-goal p{font-size:.995em;line-height:1.39}
- .rs-body .op-loop{padding-top:.88em;border-top:1px solid var(--rule);padding-bottom:.67em}
- .rs-body .op-loop:before,.rs-body .op-shift:before{display:none}
- .rs-body .op-group h3 small{font-size:.73em}
- .rs-body .op-question{font-size:.994em;margin-top:.27em;line-height:1.35}
- .rs-body .op-group ol{margin:.85em 0 .08em}
- .rs-body .op-node{height:1.86em;margin-bottom:.47em;font-size:.9em}
- .rs-body .cycle-stage strong{font-size:1.15em}
- .rs-body .cycle-stage p{margin-top:.19em;line-height:1.34}
- .rs-body .op-return{margin-top:.12em;height:2.55em}
- .rs-body .op-shift,.rs-body .obj-chart{padding-top:.7em}
- .rs-body .op-shift h3{font-size:1.09em}
- .rs-body .op-shift p{font-size:.96em;line-height:1.42}
- .rs-body .op-compare{margin-bottom:.45em;text-wrap:pretty}
- .rs-body .op-phase{column-gap:.4em;display:block;text-wrap:pretty}
- .rs-body .op-phase strong{margin-right:.48em}
- .rs-body .op-phase+.op-phase{margin-top:.43em}
- .rs-body .obj-chart{min-height:12.4em}
- .rs-body .obj-chart figcaption{font-size:.96em;display:block;position:relative}
- .rs-body .obj-chart .gain-state{position:absolute;top:2.05em;left:.5em;z-index:2;font-size:.91em}
- .rs-body .obj-plot .curve-name{font-size:.98em}
- .rs-body .obj-plot .curve-name.post{top:32%}
- .rs-body .obj-x{font-size:.92em}
- html[lang=en] .rs-body .op-role h4 small{display:none}
- html[lang=en] .rs-body .op-group h3{font-size:1.02em}
- html[lang=en] .rs-body .cycle-stage p{font-size:.91em}
-}
-@container(max-width:509px){
- .rs-body{display:block}
- #insights #insight-title{font-size:clamp(19px,5.5cqw,23px);line-height:1.32}
- .gain-heading{align-items:flex-start;gap:.25em}
- .gain-heading .gain-controls button{padding:.36em}
- .gain-heading .gain-controls button>span{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
- .gain-heading .gain-controls button svg{height:1.31em;width:1.31em}
- .rs-body .op-goal{display:block;margin-top:.32em}
- .rs-body .op-goal>p{margin-top:.27em}
- .rs-body .op-goal .obj-formula{font-size:clamp(16px,5.32cqw,22px);padding:.5em 0 .72em}
- .rs-body .op-role{margin-top:.64em}
- .rs-body .op-loop{display:block}
- .rs-body .op-group{display:block}
- .rs-body .op-group+.op-group{margin-top:1.05em}
- .rs-body .op-question{margin-top:.24em}
- .rs-body .op-group ol{margin-top:.68em;gap:1em}
- .rs-body .cycle-stage{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.3em .57em}
- .rs-body .op-node{margin:0}
- .rs-body .op-node i{display:none}
- .rs-body .cycle-stage p{grid-column:1/-1;font-size:1em;text-wrap:balance}
- .rs-body .cycle-stage p br{display:none}
- html[lang=en] .rs-body .cycle-stage p br{display:block}
- .rs-body .op-return{margin:.43em 0 0}
- .rs-body .op-return>span{font-size:.92em}
- .rs-body .op-shift{padding:.84em 0 .44em}
- .rs-body .op-shift p{font-size:1em}
- .rs-body .obj-chart{border-top:none;margin-top:.21em;min-height:14em}
-}
-@media print{
- .gain-heading .gain-controls,.rs-body .gain-pointer,.rs-body .gain-state,.rs-body .drag-hint,.rs-body .gain-slider,.rs-body .return-trace{display:none!important}
- #insights{break-before:page;break-inside:avoid}
- .rs-body{print-color-adjust:exact;break-inside:avoid}
- .rs-body .cycle-stage .op-node span{box-shadow:none!important}
-}
-
-.rs-body .gain-state{font-variant-numeric:tabular-nums}
-.rs-body[data-best="pre"] .op-phase.pre strong,.rs-body[data-best="post"] .op-phase.post strong{text-decoration:underline;text-underline-offset:.27em;text-decoration-thickness:.11em}
-@container(min-width:810px){
- .rs-body .op-shift p{font-size:1em;line-height:1.43}
- .rs-body .op-role p{font-size:1em}
- .rs-body .op-return{margin-inline:7.5% 12.5%}
-}
-
-.rs-body .obj-chart .curve-name small{display:inline;font:535 .84em/1.3 var(--face);color:inherit;margin-left:.66em}
-.rs-body .obj-plot .curve-name.post{top:24%}
-@container(max-width:809px){
- .rs-body .obj-chart .curve-name small{font-size:.79em;margin-left:.46em}
- .rs-body .obj-chart .curve-name.post{top:25%}
- .rs-body .curve-source{display:none}
- .rs-body .obj-plot{margin-top:1.9em}
- .rs-body .obj-chart .curve-name.pre{top:0}
-}
-
-@container(max-width:809px){
- html[lang=en] .rs-body .op-question{font-size:.955em}
- .rs-body .op-group ol{margin-top:.75em}
- .rs-body .op-shift .op-phase{line-height:1.39}
- .rs-body .obj-plot .curve-name.post{top:25%}
-}
-@container(min-width:810px){
- html[lang=en] .rs-body .obj-chart .curve-name.post{top:21%}
-}
-
-:root{--head:54px;--inset:0px;--gap:clamp(20px,3vw,28px);--pad:clamp(16px,4.8vw,46px);--sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft Yahei',system-ui,sans-serif;--serif:Georgia,serif;scroll-behavior:auto}
-.topbar{position:sticky;top:0;background:white;z-index:8;border-bottom:1px solid #d3deed}
-.topbar nav{display:flex;align-items:stretch;gap:clamp(12px,4vw,36px);height:var(--head);font-size:clamp(.9rem,3.7vw,1.04rem);max-width:calc(940px + 2 * var(--pad));margin:auto;padding-inline:var(--pad);white-space:nowrap}
-.topbar a{display:flex;align-items:center;color:#475c7d;font-weight:560;border-bottom:3px solid transparent;padding-top:3px}
-.topbar .selected{color:#234fba;border-color:currentColor;font-weight:680}
-#lang{margin-left:auto;min-width:36px;font-weight:600;color:#28446b}
-#multistage,#insights{padding:clamp(22px,4.6vh,46px) var(--pad) max(40px,env(safe-area-inset-bottom));margin:auto;border:0}
-#multistage{max-width:calc(940px + 2 * var(--pad));font-size:clamp(1rem,1.65vw,1.125rem);line-height:1.66}
-#insights{max-width:calc(1240px + 2 * var(--pad))}
-#insights .rs-frame{padding:0;min-height:0}
-#multistage h1{font-size:clamp(1.55rem,4.2vw,2.12rem);font-weight:700;color:#142e51;line-height:1.3;letter-spacing:-.02em;margin-bottom:.55em}
-.ms-formula{margin-top:.8em}
-.ms-formula .ms-constraints{column-gap:.94em}
-.ms-example .ms-first,.ms-example .ms-best{font-weight:750}
-.ms-example caption{font-size:.9em}
-.ms-example th,.ms-example td{padding-block:.54em}
-.ms-example td{font-size:1.1em}
-.ms-example th{font-size:max(.88em,14px)}
-.ms-pair h3{font-size:1.13em}
-@media(max-width:600px){
- #insights .rs-body{font-size:1rem}
- #insights #insight-title{font-size:clamp(1.23rem,5.6vw,1.53rem);text-wrap:pretty}
- .rs-body .op-group h3 small{font-size:.74em}
- .rs-body .op-goal .obj-formula{font-size:clamp(16px,5.15vw,22px)}
- .rs-body .op-role h4{gap:.24em;flex-wrap:wrap}
- .rs-body .op-return>span{font-size:clamp(13px,3.73vw,16px)}
- .rs-body .op-group ol{margin-bottom:1.05em}
- .rs-body .op-group+.op-group,.rs-body .op-role{margin-top:1.1em}
- .rs-body .op-goal,.rs-body .op-loop{padding-bottom:1.25em}
- .rs-body .op-loop,.rs-body .op-shift{padding-top:1.25em}
- .rs-body .obj-chart figcaption,.rs-body .obj-chart .curve-name{font-size:.9em}
- .ms-formula{font-size:clamp(20px,5.25vw,24px)}
- .ms-body .ms-example th{padding-inline:3px}
- .ms-example thead th{width:25%}
- html[lang=en] .ms-example th{font-size:13px}
- .rs-body .op-group .cycle-stage p{line-height:1.5}
-}
-@media(max-width:369px){
- .topbar nav{gap:12px;font-size:.84rem}
- .ms-formula{font-size:19px}
- #insights .rs-body .op-return>span{font-size:12px}
- .rs-body .obj-chart .gain-state,.rs-body .obj-chart .curve-name{font-size:.8em}
- .rs-body .op-role h4{font-size:1em}
-}
-
-</style>
+<title>Jingfan Chen · Learning to Act in Digital and Physical Worlds</title>
+<meta name="description" content="陈竞帆 · 智能体在数字与物理世界中的后训练与评测。Jingfan Chen, The Hong Kong Polytechnic University.">
+<link rel="stylesheet" href="research-hub/home.css?v=interview-v2"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
 </head>
-<body>
-<header class="topbar"><nav aria-label="研究思路">
-<a class="selected" aria-current="page" href="#multistage"><span lang="zh-Hans">多阶段推导</span><span lang="en">Training in stages</span></a>
-<a href="#insights"><span lang="zh-Hans">训练流程与曲线</span><span lang="en">Workflow and gains</span></a>
-<button id="lang" type="button" aria-label="Switch to English"><span lang="zh-Hans">EN</span><span lang="en">中</span></button>
+<body id="top" data-mode="web">
+<header><nav class="page">
+ <a class="brand" href="#top"><svg class="mark" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#416ee3"/><path d="M7 22.2c4-4.5 7.2-5.5 11-3.5s6.8 2.2 11-2.2M7 27c4.1-4.5 7.3-5.4 11-3.5 4.1 2.1 7 2.2 11-2.1" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/><circle cx="14" cy="11" r="3.5" fill="#ffbf77"/></svg><span>Jingfan Chen</span></a>
+ <div class="chapters"><a href="#digital">Digital World</a><a href="#physical">Physical World</a><a href="#survey">Survey</a><a href="#benchmark">Benchmark</a></div>
+ <div class="tools"><a id="back-overview" href="#top" hidden><svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg><span lang="zh-Hans">返回总览</span><span lang="en">Back to overview</span></a><button type="button" id="lang" aria-label="Switch to English"><svg class="ic ic-globe" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18"/></svg><span lang="zh-Hans">EN</span><span lang="en">中文</span></button>
+ <button type="button" id="directory" aria-haspopup="dialog"><svg class="ic ic-list" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h12M9 12h12M9 19h12M3 5h.6M3 12h.6M3 19h.6" stroke-width="2.2"/></svg><span lang="zh-Hans">目录</span><span lang="en">Index</span></button></div>
 </nav></header>
 <main>
-<article id="multistage">
-<h1><span lang="zh-Hans">为什么分阶段训练？</span><span lang="en">Why train in stages?</span></h1>
-<div class="ms-body">
-      <p><span lang="zh-Hans">用 <i>J</i>(<i>θ</i>) 表示 Solver 在目标任务上的平均得分。把训练方案 <i>I</i> 分成 <i>T</i> 轮，每轮可以沿用或更换方法。目标是在总预算 <i>B</i> 内，让最终得分提升最多。</span><span lang="en">Let <i>J</i>(<i>θ</i>) be the Solver’s mean score on the target tasks. Over <i>T</i> rounds, we can keep or change the training method. With a total budget <i>B</i>, we aim to maximize the final gain in this score.</span></p>
-      <div class="ms-formula" role="math" aria-label="Maximize the final score minus the initial score over training methods and budgets, subject to the model updates and the total budget.">
-       <span class="ms-max"><span>max<small>{<i>I</i><sub>t</sub>, <i>b</i><sub>t</sub>}</small></span>
-        <span>[<i>J</i>(<i>θ</i><sub>T</sub>) − <i>J</i>(<i>θ</i><sub>0</sub>)]</span></span>
-       <span class="ms-constraints"><span>s.t.　<i>θ</i><sub>t+1</sub> = <i>I</i><sub>t</sub>(<i>θ</i><sub>t</sub> ; <i>b</i><sub>t</sub>)</span>
-        <span>∑<sub>t</sub> <i>b</i><sub>t</sub> ≤ <i>B</i></span></span>
-      </div>
-      <div class="ms-pair">
-       <div><h3><span lang="zh-Hans">一轮内，怎样改进 Solver？</span><span lang="en">How does one round improve the Solver?</span></h3>
-        <p><span lang="zh-Hans">第 <i>t</i> 轮，Improver 用预算 <i>b</i><sub>t</sub> 执行方案 <i>I</i><sub>t</sub>。<b>提案和评估</b>提供反馈，<b>归因</b>确定哪些行为值得强化，<b>内化</b>则更新模型参数。</span><span lang="en">The Improver spends <i>b</i><sub>t</sub> on method <i>I</i><sub>t</sub>. It proposes and evaluates actions, assigns credit, then updates the Solver’s parameters.</span></p>
-       </div>
-       <div><h3><span lang="zh-Hans">跨轮次，为什么会换方案？</span><span lang="en">Why might the method change?</span></h3>
-        <p><span lang="zh-Hans">更新后的 Solver 是下一轮的起点。预训练能补足多项任务所需的基础知识。掌握这些知识后，针对剩余错误的后训练可能更有效。</span><span lang="en">The updated Solver starts the next round. Broad data may help most while basic skills are missing. Once those skills are in place, examples and feedback on specific errors may help more.</span></p>
-       </div>
-      </div>
-      <div class="ms-example">
-       <h3><span lang="zh-Hans">首轮领先的方案，最终也会领先吗？</span><span lang="en">Does a higher first score mean a better finish?</span></h3>
-       <table>
-        <caption><span lang="zh-Hans">假设数据，初始得分为 50 分，两轮投入相同。</span><span lang="en">Hypothetical scores, starting at 50 with equal spending per round.</span></caption>
-        <thead><tr>
-         <th scope="col"><span lang="zh-Hans">首轮方案</span><span lang="en">Round 1</span></th><th scope="col"><span lang="zh-Hans">首轮得分</span><span lang="en">Score after round 1</span></th>
-         <th scope="col"><span lang="zh-Hans">第二轮做预训练</span><span lang="en">Then pre-train</span></th><th scope="col"><span lang="zh-Hans">第二轮做后训练</span><span lang="en">Then post-train</span></th>
-        </tr></thead>
-        <tbody>
-         <tr><th scope="row"><span lang="zh-Hans">预训练</span><span lang="en">Pre-train</span></th><td>54</td><td>57</td><td class="ms-best">68</td></tr>
-         <tr><th scope="row"><span lang="zh-Hans">后训练</span><span lang="en">Post-train</span></th><td class="ms-first">56</td><td>58</td><td>59</td></tr>
-        </tbody>
-       </table>
-       <p><span lang="zh-Hans">首轮后训练领先 <b>2 分</b>。第二轮都做后训练，预训练组多得 <b>14 分</b>，后训练组只多得 <b>3 分</b>。</span><span lang="en">Post-training leads by <b>2 points</b> after one round. With post-training in round two, the model that pre-trained first gains <b>14 points</b>, while the other gains <b>3</b>.</span></p>
-      </div>
-      <p class="ms-conclusion"><span lang="zh-Hans"><b>曲线交点</b>只表示从同一模型出发、投入相同预算时，两种方法的当期收益相等。要判断分阶段训练是否更好，还要在同一评测标准下比较分阶段、单一方法和混合训练的最终得分。</span><span lang="en"><b>At the crossover</b>, the same extra budget buys the same immediate gain from the same Solver. To decide when or whether to switch, compare final scores across schedules, including mixtures.</span></p>
+ <section class="page hero" id="intro" aria-label="Research overview">
+  <h1>Learning to Act in <em><span class="digital-word">Digital</span> and <span class="physical-word">Physical</span> Worlds</em></h1>
+  <div class="teaser" id="overview">
+       <h2 class="joint entry-joint"><span class="arm"><svg aria-hidden="true" viewBox="0 0 240 58" preserveAspectRatio="none" fill="none">
+          <path d="M240 32H48Q8 32 8 52" vector-effect="non-scaling-stroke"/>
+          <path class="from-world" d="M240 23H48Q8 23 8 6" vector-effect="non-scaling-stroke"/>
+        </svg></span><span lang="zh-Hans">智能体如何从交互中学会行动？</span><span lang="en">How do agents learn to act through interaction?</span><span class="arm"><svg aria-hidden="true" viewBox="0 0 240 58" preserveAspectRatio="none" fill="none">
+          <path d="M240 32H48Q8 32 8 52" vector-effect="non-scaling-stroke"/>
+          <path class="from-world" d="M240 23H48Q8 23 8 6" vector-effect="non-scaling-stroke"/>
+        </svg></span></h2>
+       <div class="worlds"><section class="map-part map-digital" aria-labelledby="map-title-0">
+           <div class="sketch" aria-hidden="true"><svg viewBox="0 0 224 196" fill="none" width="224" height="196">
+<defs>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fbfdff"/><stop offset="1" stop-color="#c6dfff"/></linearGradient>
+ <linearGradient id="dframe"><stop stop-color="#709dff"/><stop offset="1" stop-color="#315ecc"/></linearGradient>
+</defs>
+<ellipse cx="114" cy="176" rx="92" ry="6" fill="#173570" fill-opacity=".09"/>
+<g stroke="#192f5d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+ <path fill="#95afe1" d="M85 139h43l6 28 17 4v4H63v-4l17-4Z"/>
+ <path fill="#e2edff" stroke-width="1.6" d="M85 143h37l5 24H80Z"/>
+ <path d="M80 167h53" stroke-width="1.6"/>
+ <rect x="13" y="27" width="185" height="119" rx="10" fill="#5577bd"/>
+ <rect x="10" y="23" width="184" height="119" rx="10" fill="#ffffff"/>
+ <path d="M10 44V33a10 10 0 0 1 10-10h164a10 10 0 0 1 10 10v11Z" fill="url(#dframe)"/>
+ <path d="M10 44h184" stroke-width="1.4"/>
+ <g stroke="none" fill="#ffffff"><circle cx="23" cy="34" r="3.2"/><circle cx="34" cy="34" r="3.2"/><circle cx="45" cy="34" r="3.2"/></g>
+ <rect x="24" y="56" width="146" height="18" rx="9" fill="#f1f6ff" stroke="#aabde6" stroke-width="1.4"/>
+ <g stroke-width="1.7" fill="none"><circle cx="35" cy="64" r="4"/><path d="m38 67 3 3"/></g>
+ <path d="M51 65h45" stroke-width="3" stroke="#95afdc"/>
+ <rect x="24" y="87" width="44" height="39" rx="4" fill="#d5e5ff" stroke="none"/>
+ <path d="m25 118 12-16 8 8 7-5 15 18H25Z" fill="#638eea" stroke="none"/>
+ <circle cx="54" cy="97" r="5.3" fill="#ffad67" stroke="none"/>
+ <path d="M79 91h57" stroke-width="4"/><path d="M79 104h39m-39 11h52m-52 10h33" stroke="#b5c6e5" stroke-width="4"/>
+ <g transform="translate(152 101)">
+   <path d="m25 26 10 10" stroke-width="8"/>
+   <rect x="43" y="-7" width="42" height="14" rx="6" transform="rotate(45)" fill="#ffad6a" stroke-width="3"/>
+   <circle r="40" fill="#699cff" stroke-width="3"/><circle r="34" fill="url(#glass)" stroke-width="1.8"/>
+   <path d="M-27-5q3-16 18-21" stroke="#fff" stroke-width="4" fill="none"/>
+   <g class="touch"><circle r="19" stroke="#4e7ad6" stroke-width="1.6" stroke-dasharray="3 5" fill="none"/><circle r="10" fill="#8db0ff" stroke="none"/></g>
+   <path class="pointer" d="M-4-6 23 5l-11 4 8 14-6 3-8-14-8 9Z" fill="#182e5b" stroke="#fff" stroke-width="2"/>
+ </g>
+</g></svg></div>
+           <div class="part-text">
+            <h3 id="map-title-0"><span class="seq">01</span>Digital World<small><span lang="zh-Hans">后训练</span><span lang="en">Post-training</span></small></h3>
+            <p><span lang="zh-Hans">依据界面与检索结果选择下一步行动。</span><span lang="en">Use evidence from screens and search results to choose the next action.</span></p>
+            <div class="work-links"><div class="cua-group" role="group" aria-label="Computer Use Agent"><span class="cua" title="Computer Use Agent">CUA</span><a data-project="autogui" class="work-link" data-cn="CUA · SFT 数据构造管线 · 现有数据多标注控件的位置，很少描述点击后的变化。 我们依据界面变化，自动生成并核验了 70.4 万条控件功能标注。" data-en="CUA · SFT data pipeline · Most GUI datasets label where a control is but rarely explain what it does. We compared screens before and after interactions to generate and verify 704,000 descriptions of control functions." href="#autogui">AutoGUI<svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a><a data-project="uipro" class="work-link" data-cn="CUA · Mid-training → SFT · 同一操作的标注格式各异，阻碍了跨数据集联合训练。 我们先用 2,060 万条样本训练模型理解界面，再统一多源示范的动作格式，微调模型预测下一步操作。" data-en="CUA · Mid-training → SFT · Different datasets encode the same action in incompatible ways, making joint training difficult. We trained on 20.6 million GUI examples, then standardized actions per platform to fine-tune the model on demonstrations from multiple sources." href="#uipro">UIPro<svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a><a data-project="foveaui-v2" class="work-link" data-cn="CUA · SFT → 多轮 RL · 高清截图占用大量视觉 token，缩小后又容易漏掉小控件。 我们整合十个来源的多尺度数据，训练模型先看低清全图，定位困难时再放大局部。" data-en="CUA · SFT → Multi-turn RL · High-resolution screenshots consume many visual tokens, but downsampling can obscure small controls. We used multi-scale data from ten sources to teach the model to start with a low-resolution view and zoom in only when needed." href="#foveaui-v2">FoveaUI<svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a></div><div class="setting-row"><span class="setting">Deep Research</span><a data-project="dr-scaling" class="work-link" data-cn="Deep Research · SFT 冷启动 · 同一道难题的多次搜索都失败时，模型无法从奖励中分辨哪条路径更好。 我们按证据质量筛选出 341 条搜索示范进行监督微调，研究这种冷启动对后续强化学习的影响。" data-en="Deep Research · SFT warm start · When every attempt fails, the reward cannot tell the model which search path was more promising. We selected 341 search demonstrations based on evidence quality to study how supervised fine-tuning affects later reinforcement learning." href="#dr-scaling">DR-scaling<svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a></div><div class="setting-row"><span class="setting">Multimodal Reasoning</span><a data-project="warmup-and-merge" class="work-link" data-cn="Multimodal Reasoning · RL · GRPO · 只看答案正误会漏掉读图错误，但全程逐步评分又会增加训练成本。 我们只在预热阶段为感知和推理步骤打分，合并低秩权重更新后仅按最终答案给奖励。" data-en="Multimodal Reasoning · RL · GRPO · Answer rewards can miss visual errors, while scoring every step throughout training is costly. We score perception and reasoning during warm-up, merge the low-rank weight updates, then train with final-answer rewards alone." href="#warmup-and-merge">Warm-up and Merge<svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a></div></div>
+           </div>
+         </section><section class="map-part map-physical" aria-labelledby="map-title-1">
+           <div class="sketch" aria-hidden="true"><svg viewBox="0 0 224 196" fill="none" width="224" height="196">
+<defs>
+ <linearGradient id="shell" x1="0" x2="1" y1="0" y2=".3"><stop stop-color="#fffdf9"/><stop offset=".64" stop-color="#ffe6cd"/><stop offset=".65" stop-color="#ffbb88"/><stop offset="1" stop-color="#e88350"/></linearGradient>
+ <linearGradient id="clay" x1="0" x2=".7" y1="0" y2=".8"><stop stop-color="#ffca8e"/><stop offset="1" stop-color="#f37a42"/></linearGradient>
+ <g id="joint" stroke="#1d3254" stroke-width="2.7"><circle r="20" fill="url(#shell)"/><circle r="13.4" fill="#223a5c"/><circle r="8.7" fill="#ff9961" stroke-width="1.8"/><circle r="3.8" fill="#fffefa" stroke="none"/></g>
+</defs>
+<ellipse cx="111" cy="176" rx="102" ry="7" fill="#a24018" fill-opacity=".13"/>
+<g stroke="#1b3150" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+ <g fill="none" stroke="#c65930" stroke-width="2">
+  <path class="arc" d="M55 132 C58 81 116 106 106 155" stroke-dasharray="4 6"/>
+  <path d="m101 147 5 9 7-7" stroke-width="2.2"/>
+ </g>
+ <path d="M70 165q4 12 36 12t36-12" fill="#a5bbde" stroke-width="2"/>
+ <ellipse cx="106" cy="165" rx="36" ry="6" fill="white" stroke-width="2"/>
+ <ellipse cx="106" cy="165" rx="24" ry="2.8" fill="#dde9f8" stroke="none"/>
+ <path d="M151 169v-14q0-6 11-9l4-14h25l5 14q10 2 10 9v14Z" fill="url(#shell)"/>
+ <path d="M145 170q0-5 6-5h55q6 0 6 5v5h-67Z" fill="#22375a"/>
+ <path d="M152 153h52" stroke-width="1.7"/><circle cx="162" cy="159" r="2.6" fill="#ee703b" stroke="none"/>
+ <path d="m183 118-55-83q-7-12-20-7-15 5-7 22l60 88Z" fill="#36496a"/>
+ <path d="M159 128 99 46l25-21 70 87Z" fill="url(#shell)"/>
+ <path d="m132 59 38 48" stroke="#b0441b" stroke-width="4"/>
+ <use href="#joint" transform="translate(176 126) scale(1.11)"/>
+ <path d="m123 48-61 28-14-22 58-36Z" fill="url(#shell)"/>
+ <path d="m67 51 27-15" stroke="#de7137" stroke-width="4"/>
+ <path d="M28 88l-5 8v16l7 4 2-4-4-5v-8l10-11M56 88l10 11v8l-4 5 2 4 7-4V96l-5-8" fill="#435d7e" stroke-width="1.9"/>
+ <path d="M34 76h26l6 13H29Z" fill="#ff9f6b"/>
+ <rect x="30" y="50" width="35" height="32" rx="12" fill="url(#shell)"/>
+ <use href="#joint" transform="translate(47 65) scale(.65)"/>
+ <use href="#joint" transform="translate(115 35)"/>
+ <g class="vessel">
+  <path d="M30 108q2 16 12 18h10q10-2 12-18Z" fill="url(#clay)" stroke-width="2"/>
+  <ellipse cx="47" cy="108" rx="17" ry="3.5" fill="#fff2d4" stroke-width="1.9"/>
+  <path d="M36 112q1 6 6 9" stroke="white" stroke-width="2"/>
+ </g>
+</g></svg></div>
+           <div class="part-text">
+            <h3 id="map-title-1"><span class="seq">02</span>Physical World<small><span lang="zh-Hans">后训练</span><span lang="en">Post-training</span></small></h3>
+            <p><span lang="zh-Hans">规划机械臂运动，检验视频的物理一致性。</span><span lang="en">Plan robot trajectories and check the physics of generated videos.</span></p>
+            <div class="work-links"><div class="setting-row"><span class="setting" title="Robot-Use Agent">RUA</span><a data-project="rua" class="work-link" data-cn="RUA · SFT · 机械臂换视角时，夹爪随相机一起移动，原有轨迹可能失效。 我们用 Tri-Bézier 将示范转成观察与运动程序，训练模型从夹爪的新位置重新规划路径。" data-en="RUA · SFT · Moving the wrist camera changes the gripper pose, so the original trajectory may no longer work. We use Tri-Bézier to turn demonstrations into observation and motion programs that teach the robot to replan from the new gripper pose." href="#rua">Tri-Bézier<svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a><small><span lang="zh-Hans">机器人操作</span><span lang="en">Robot manipulation</span></small></div><div class="setting-row"><span class="setting" title="Recursive Self-Improvement">RSI</span><a data-project="physrsi" class="work-link" data-cn="RSI · 更精细的运动控制会引入新的物理错误，现有规则难以检出。 我们让智能体根据失败案例共同改进运动控制程序和诊断工具。" data-en="RSI · As motion controls become more precise, fixed checks can miss new physical errors. The agent uses failures to revise motion controls and diagnostic tools together." href="#physrsi">PhysRSI<svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a><small><span lang="zh-Hans">物理视频生成</span><span lang="en">Physical video generation</span></small></div></div>
+           </div>
+         </section></div>
+       <h2 class="joint joint-both"><span class="arm"><svg aria-hidden="true" viewBox="0 0 240 58" preserveAspectRatio="none" fill="none">
+          <path d="M240 32H48Q8 32 8 52" vector-effect="non-scaling-stroke"/>
+          <path class="from-world" d="M240 23H48Q8 23 8 6" vector-effect="non-scaling-stroke"/>
+        </svg></span><span lang="zh-Hans">在两类场景中，如何验证改进、定位错误？</span><span lang="en">How do we verify gains and identify failures?</span><span class="arm"><svg aria-hidden="true" viewBox="0 0 240 58" preserveAspectRatio="none" fill="none">
+          <path d="M240 32H48Q8 32 8 52" vector-effect="non-scaling-stroke"/>
+          <path class="from-world" d="M240 23H48Q8 23 8 6" vector-effect="non-scaling-stroke"/>
+        </svg></span></h2>
+       <div class="inquiries"><section class="map-part map-survey" aria-labelledby="map-title-2">
+           <div class="sketch" aria-hidden="true"><svg viewBox="0 0 160 160" fill="none" width="160" height="160">
+<g stroke="#332950" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+ <path d="M26 58a55 55 0 0 1 91-23l8 8M125 25v18h-18" stroke="#805acb" stroke-width="5.5"/>
+ <path d="M134 102a55 55 0 0 1-91 23l-8-8m0 18v-18h18" stroke="#805acb" stroke-width="5.5"/>
+ <rect x="38" y="58" width="96" height="57" rx="8" fill="#b7a6ea"/>
+ <rect x="30" y="51" width="96" height="57" rx="8" fill="#fff"/>
+ <path d="m59 68-13 11 13 11m38-22 13 11-13 11M84 63 72 95" stroke-width="4.6"/>
+ <circle cx="26" cy="98" r="8" fill="#ffb776"/><circle cx="134" cy="62" r="8" fill="#ffb776"/>
+</g></svg></div>
+           <div class="part-text">
+            <h3 id="map-title-2"><span class="seq">03</span>Survey<small><span lang="zh-Hans">递归自改进</span><span lang="en">Self-improvement</span></small></h3>
+            <p><span lang="zh-Hans">追踪系统如何修订并复用改进程序。</span><span lang="en">Trace how a system revises its improvement procedure and uses it in the next round.</span></p>
+            <div class="work-links"><div><a data-project="code-centric-rsi" class="work-link" data-cn="Survey · 研究综述 · 求解器的表现提升，并不能证明系统也改进了自己的学习方法。 我们从提案、候选评估、归因和内化四个环节，分析系统如何修改学习方法并在后续迭代中复用。" data-en="Survey · A better solver alone does not show that the system improved how it learns. We trace revisions through proposal, candidate evaluation, attribution and internalization to check whether later iterations use the revised procedure." href="#code-centric-rsi">Code-Centric RSI<svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a></div></div>
+           </div>
+         </section><section class="map-part map-benchmark" aria-labelledby="map-title-3">
+           <div class="sketch" aria-hidden="true"><svg viewBox="0 0 160 160" fill="none" width="160" height="160">
+<g stroke-linejoin="round" stroke-linecap="round" stroke="#1b3150" stroke-width="3.2">
+ <path d="M80 35v82m-17 0h34l8 9H55Z" fill="#b2dcd4"/>
+ <path d="M21 54h118" stroke-width="5"/>
+ <path d="M36 54 13 97h46ZM124 54l-23 43h46Z" fill="none" stroke-width="2.7"/>
+ <path d="M10 96h52q-3 16-26 16T10 96Z" fill="#5dc2ae"/>
+ <path d="M98 96h52q-3 16-26 16T98 96Z" fill="#ffaf6a"/>
+ <rect x="45" y="124" width="70" height="8" rx="3" fill="#a7dfd8"/>
+ <circle cx="80" cy="54" r="11" fill="#fff"/><circle cx="80" cy="54" r="5" stroke="none" fill="#008a76"/>
+ <path d="m74 30 6-9 6 9-6 8Z" fill="#3db9a1" stroke-width="2.5"/>
+</g></svg></div>
+           <div class="part-text">
+            <h3 id="map-title-3"><span class="seq">04</span>Benchmark<small><span lang="zh-Hans">错误归因</span><span lang="en">Error attribution</span></small></h3>
+            <p><span lang="zh-Hans">分别检验智能体决策与世界模型响应。</span><span lang="en">Test the agent’s decisions separately from the world model’s responses.</span></p>
+            <div class="work-links"><div><a data-project="dual-bench" class="work-link" data-cn="Evaluation · 基准评测 · 仅看任务成败，很难区分智能体选错了动作，还是世界模型给错了反馈。 我们设计了两组受控评测，用 1,088 道题检验动作选择，用 400 个案例检验环境状态更新。" data-en="Evaluation · Benchmark · Task outcomes alone cannot distinguish a poor decision from an incorrect world model response. We designed two controlled tests with 1,088 tasks for action selection and 400 cases for state updates." href="#dual-bench">Dual Bench<svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a></div></div>
+           </div>
+         </section></div>
      </div>
-    
-</article>
-<section id="insights" aria-labelledby="insight-title" hidden>
-<div class="rs-frame">
-<div class="gain-heading"><h1 id="insight-title"><span lang="zh-Hans">固定预算下，如何最大化能力增益？</span><span lang="en">How can a fixed budget yield the most improvement?</span></h1><div class="gain-controls" hidden>
+  <div class="talk-meta">
+    <p class="byline"><a href="https://cjfcsjt.github.io/" target="_blank" rel="noopener"><span lang="zh-Hans">陈竞帆　Jingfan Chen</span><span lang="en">Jingfan Chen</span><svg class="ic ic-out" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><span><span lang="zh-Hans">香港理工大学计算机系博士生</span><span lang="en">PhD Candidate in Computing, PolyU</span></span></p>
+    <div class="actions">
+     
+     <a class="browse" href="#digital"><span lang="zh-Hans">浏览项目</span><span lang="en">Projects</span><svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+     <a class="start" href="#insights"><span lang="zh-Hans">研究思路</span><span lang="en">Research insights</span><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+    </div>
+  </div>
+ </section>
+ <section id="insights" aria-labelledby="insight-title">
+    <div class="page rs-frame">
+     <div class="rs-tools"><div class="kicker"><span lang="zh-Hans">研究思路</span><span lang="en">Research insights</span></div>
+      </div>
+     <div class="gain-heading"><h2 id="insight-title"><span lang="zh-Hans">固定预算下，如何最大化能力增益？</span><span lang="en">How can a fixed budget yield the most improvement?</span></h2><div class="gain-controls" hidden>
      <button type="button" class="gain-play" aria-controls="rs-improver">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause-icon" d="M6 4h2v12H6zM12 4h2v12h-2z"/><path class="play-icon" d="M5 3L17 10L5 17z"/></svg>
       <span class="pause-icon"><span lang="zh-Hans">暂停</span><span lang="en">Pause</span></span><span class="play-icon"><span lang="zh-Hans">播放</span><span lang="en">Play</span></span></button>
@@ -439,7 +166,7 @@ html[lang=en] #insight-title{font:610 clamp(28px,3.5cqw,46px)/1.07 var(--serif);
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v5h5M3.5 8a7 7 0 1 1 .5 6"/></svg>
       <span lang="zh-Hans">重播</span><span lang="en">Replay</span></button>
     </div></div>
-<div class="rs-body" id="rs-improver">
+     <div class="rs-body" id="rs-improver">
       <div class="op-goal">
       <h3><span lang="zh-Hans">统一目标</span><span lang="en">Objective</span><small><span lang="zh-Hans">Objective</span><span lang="en"></span></small></h3>
       <p><span lang="zh-Hans">在训练预算 <i>B</i> 内，最大化平均得分增量。</span><span lang="en">Maximize score gain within training budget <i>B</i>.</span></p>
@@ -524,191 +251,156 @@ html[lang=en] #insight-title{font:610 clamp(28px,3.5cqw,46px)/1.07 var(--serif);
       <div class="obj-x"><span class="drag-hint"><span lang="zh-Hans">拖动比较</span><span lang="en">Drag to compare</span></span><span><span lang="zh-Hans">Solver 能力</span><span lang="en">Solver capability</span></span></div>
     </figure>
     </div><!-- end-improver -->
-</div>
-</section>
+    </div>
+    <section id="multistage" class="page" aria-labelledby="ms-title">
+     <h2 id="ms-title"><span lang="zh-Hans">为什么分阶段训练？</span><span lang="en">Why train in stages?</span></h2>
+     <div class="ms-body">
+      <p><span lang="zh-Hans">曲线比较的是下一笔预算能换来多少分。要决定整个训练计划，还得看本轮训练如何影响后续学习。把训练方案 <i>I</i> 展开为 <i>T</i> 轮，在总预算 <i>B</i> 内最大化最终得分增量。</span><span lang="en">The curves compare immediate gains. Planning the full schedule also requires considering how each update affects later learning. Over <i>T</i> rounds, maximize the final score gain within budget <i>B</i>.</span></p>
+      <div class="ms-formula" role="math" aria-label="Maximize the final score minus the initial score over training methods and budgets, subject to the model updates and the total budget.">
+       <span class="ms-max"><span>max<small>{<i>I</i><sub>t</sub>, <i>b</i><sub>t</sub>}</small></span>
+        <span>[<i>J</i>(<i>θ</i><sub>T</sub>) − <i>J</i>(<i>θ</i><sub>0</sub>)]</span></span>
+       <span class="ms-constraints"><span>s.t.　<i>θ</i><sub>t+1</sub> = <i>I</i><sub>t</sub>(<i>θ</i><sub>t</sub> ; <i>b</i><sub>t</sub>)</span>
+        <span>∑<sub>t</sub> <i>b</i><sub>t</sub> ≤ <i>B</i></span></span>
+      </div>
+      <div class="ms-pair">
+       <div><h3><span lang="zh-Hans">一轮内，怎样改进 Solver？</span><span lang="en">How does one round improve the Solver?</span></h3>
+        <p><span lang="zh-Hans">第 <i>t</i> 轮，Improver 用预算 <i>b</i><sub>t</sub> 执行方案 <i>I</i><sub>t</sub>。<b>提案和评估</b>提供反馈，<b>归因</b>确定哪些行为值得强化，<b>内化</b>则更新模型参数。</span><span lang="en">The Improver spends <i>b</i><sub>t</sub> on method <i>I</i><sub>t</sub>. It proposes and evaluates actions, assigns credit, then updates the Solver’s parameters.</span></p>
+       </div>
+       <div><h3><span lang="zh-Hans">跨轮次，为什么会换方案？</span><span lang="en">Why might the method change?</span></h3>
+        <p><span lang="zh-Hans">更新后的 Solver 是下一轮的起点。预训练能补足多项任务所需的基础知识。掌握这些知识后，针对剩余错误的后训练可能更有效。</span><span lang="en">The updated Solver starts the next round. Broad data may help most while basic skills are missing. Once those skills are in place, examples and feedback on specific errors may help more.</span></p>
+       </div>
+      </div>
+      <div class="ms-example">
+       <h3><span lang="zh-Hans">首轮领先的方案，最终也会领先吗？</span><span lang="en">Does a higher first score mean a better finish?</span></h3>
+       <table>
+        <caption><span lang="zh-Hans">假设数据，初始得分为 50 分，两轮投入相同。</span><span lang="en">Hypothetical scores, starting at 50 with equal spending per round.</span></caption>
+        <thead><tr>
+         <th scope="col"><span lang="zh-Hans">首轮方案</span><span lang="en">Round 1</span></th><th scope="col"><span lang="zh-Hans">首轮得分</span><span lang="en">Score after round 1</span></th>
+         <th scope="col"><span lang="zh-Hans">第二轮做预训练</span><span lang="en">Then pre-train</span></th><th scope="col"><span lang="zh-Hans">第二轮做后训练</span><span lang="en">Then post-train</span></th>
+        </tr></thead>
+        <tbody>
+         <tr><th scope="row"><span lang="zh-Hans">预训练</span><span lang="en">Pre-train</span></th><td>54</td><td>57</td><td class="ms-best">68</td></tr>
+         <tr><th scope="row"><span lang="zh-Hans">后训练</span><span lang="en">Post-train</span></th><td class="ms-first">56</td><td>58</td><td>59</td></tr>
+        </tbody>
+       </table>
+       <p><span lang="zh-Hans">首轮后训练领先 <b>2 分</b>。第二轮都做后训练，预训练组多得 <b>14 分</b>，后训练组只多得 <b>3 分</b>。</span><span lang="en">Post-training leads by <b>2 points</b> after one round. With post-training in round two, the model that pre-trained first gains <b>14 points</b>, while the other gains <b>3</b>.</span></p>
+      </div>
+      <p class="ms-conclusion"><span lang="zh-Hans"><b>曲线交点</b>只表示从同一模型出发、投入相同预算时，两种方法的当期收益相等。要判断分阶段训练是否更好，还要在同一评测标准下比较分阶段、单一方法和混合训练的最终得分。</span><span lang="en"><b>At the crossover</b>, the same extra budget buys the same immediate gain from the same Solver. To decide when or whether to switch, compare final scores across schedules, including mixtures.</span></p>
+     </div>
+    </section>
+    <div class="page rs-next"><a href="#digital">01　Digital World <svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a></div>
+    </section>
+ <section id="digital" class="chapter chap0">
+        <div class="page shelf"><div class="section-label"><span class="part">01</span><h2>Digital World</h2><h3><span lang="zh-Hans">数字世界后训练</span><span lang="en">Post-training in digital environments</span></h3></div><div class="projects"><article class="entry" tabindex="-1" id="autogui" data-p="3" aria-labelledby="name-autogui">
+    <div class="work-card">
+      <div class="entry-text">
+       <div class="entry-name"><h3 id="name-autogui">AutoGUI</h3><div class="meta"><span><span lang="zh-Hans">控件功能标注</span><span lang="en">Function annotation</span></span><span class="role"><span lang="zh-Hans">共同一作</span><span lang="en">Equal contribution</span></span></div></div>
+       <div class="project-labels"><span class="tag cua" title="Computer Use Agent">CUA</span><span class="tag stage"><span lang="zh-Hans">SFT 数据构造管线</span><span lang="en">SFT data pipeline</span></span><a class="tag venue-link" target="_blank" rel="noopener noreferrer" href="https://aclanthology.org/2025.acl-long.510/">ACL 2025<svg class="ic ic-out" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="tag credit-link" data-project="autogui" href="autogui/index.html?talk=1#adoption"><span lang="zh-Hans">用于训练字节跳动 UI-TARS、小米 HyperVL 等</span><span lang="en">Used to train ByteDance UI-TARS, Xiaomi HyperVL and others</span><svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a></div>
+       <dl class="brief">
+        <div class="why"><dt><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></dt><dd><span lang="zh-Hans">现有数据多标注控件的位置，很少描述点击后的变化。</span><span lang="en">Most GUI datasets label where a control is but rarely explain what it does.</span></dd></div>
+        <div class="how"><dt><span lang="zh-Hans">方法</span><span lang="en">Approach</span></dt><dd><span lang="zh-Hans">我们依据界面变化，自动生成并核验了 <b>70.4 万条控件功能标注</b>。</span><span lang="en">We compared screens before and after interactions to generate and verify <b>704,000 descriptions of control functions</b>.</span></dd></div>
+       </dl>
+       <a class="go" data-project="autogui" href="autogui/index.html?talk=1"><span lang="zh-Hans">进入项目页</span><span lang="en">View project</span><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      </div>
+    </div></article><article class="entry" tabindex="-1" id="uipro" data-p="4" aria-labelledby="name-uipro">
+    <div class="work-card">
+      <div class="entry-text">
+       <div class="entry-name"><h3 id="name-uipro">UIPro</h3><div class="meta"><span><span lang="zh-Hans">动作预测</span><span lang="en">Action prediction</span></span><span class="role"><span lang="zh-Hans">共同一作</span><span lang="en">Equal contribution</span></span></div></div>
+       <div class="project-labels"><span class="tag cua" title="Computer Use Agent">CUA</span><span class="tag stage"><span lang="zh-Hans">Mid-training → SFT</span><span lang="en">Mid-training → SFT</span></span><a class="tag venue-link" target="_blank" rel="noopener noreferrer" href="https://openaccess.thecvf.com/content/ICCV2025/papers/Li_UIPro_Unleashing_Superior_Interaction_Capability_For_GUI_Agents_ICCV_2025_paper.pdf">ICCV 2025<svg class="ic ic-out" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+       <dl class="brief">
+        <div class="why"><dt><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></dt><dd><span lang="zh-Hans">同一操作的标注格式各异，阻碍了跨数据集联合训练。</span><span lang="en">Different datasets encode the same action in incompatible ways, making joint training difficult.</span></dd></div>
+        <div class="how"><dt><span lang="zh-Hans">方法</span><span lang="en">Approach</span></dt><dd><span lang="zh-Hans">我们先用 <b>2,060 万条样本</b>训练模型理解界面，再统一多源示范的动作格式，微调模型预测下一步操作。</span><span lang="en">We trained on <b>20.6 million GUI examples</b>, then standardized actions per platform to fine-tune the model on demonstrations from multiple sources.</span></dd></div>
+       </dl>
+       <a class="go" data-project="uipro" href="uipro/index.html?talk=1"><span lang="zh-Hans">进入项目页</span><span lang="en">View project</span><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      </div>
+    </div></article><article class="entry" tabindex="-1" id="foveaui-v2" data-p="5" aria-labelledby="name-foveaui-v2">
+    <div class="work-card">
+      <div class="entry-text">
+       <div class="entry-name"><h3 id="name-foveaui-v2">FoveaUI</h3><div class="meta"><span><span lang="zh-Hans">按需放大</span><span lang="en">Adaptive zoom</span></span><span class="role"><span lang="zh-Hans">第一作者</span><span lang="en">First author</span></span></div></div>
+       <div class="project-labels"><span class="tag cua" title="Computer Use Agent">CUA</span><span class="tag stage"><span lang="zh-Hans">SFT → 多轮 RL</span><span lang="en">SFT → Multi-turn RL</span></span><a class="tag venue-link" target="_blank" rel="noopener noreferrer" href="https://2026.acmmm.org/site/ACMMM2026_Full_Programme.pdf#page=87">ACM MM 2026<svg class="ic ic-out" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+       <dl class="brief">
+        <div class="why"><dt><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></dt><dd><span lang="zh-Hans">高清截图占用大量视觉 token，缩小后又容易漏掉小控件。</span><span lang="en">High-resolution screenshots consume many visual tokens, but downsampling can obscure small controls.</span></dd></div>
+        <div class="how"><dt><span lang="zh-Hans">方法</span><span lang="en">Approach</span></dt><dd><span lang="zh-Hans">我们整合十个来源的多尺度数据，训练模型先看低清全图，定位困难时再<b>放大局部</b>。</span><span lang="en">We used multi-scale data from ten sources to teach the model to start with a low-resolution view and <b>zoom in only when needed</b>.</span></dd></div>
+       </dl>
+       <a class="go" data-project="foveaui-v2" href="foveaui-v2/index.html?talk=1"><span lang="zh-Hans">进入项目页</span><span lang="en">View project</span><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      </div>
+    </div></article><article class="entry" tabindex="-1" id="dr-scaling" data-p="6" aria-labelledby="name-dr-scaling">
+    <div class="work-card">
+      <div class="entry-text">
+       <div class="entry-name"><h3 id="name-dr-scaling">DR-scaling</h3><div class="meta"><span><span lang="zh-Hans">搜索策略</span><span lang="en">Search policies</span></span></div></div>
+       <div class="project-labels"><span class="tag setting">Deep Research</span><span class="tag stage"><span lang="zh-Hans">SFT 冷启动</span><span lang="en">SFT warm start</span></span><span class="tag progress"><span lang="zh-Hans">后续 RL 待验证</span><span lang="en">RL follow-up planned</span></span></div>
+       <dl class="brief">
+        <div class="why"><dt><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></dt><dd><span lang="zh-Hans">同一道难题的多次搜索都失败时，模型无法从奖励中分辨哪条路径更好。</span><span lang="en">When every attempt fails, the reward cannot tell the model which search path was more promising.</span></dd></div>
+        <div class="how"><dt><span lang="zh-Hans">方法</span><span lang="en">Approach</span></dt><dd><span lang="zh-Hans">我们根据证据质量筛选<b>搜索示范</b>并进行监督微调，研究这种冷启动对后续强化学习的影响。</span><span lang="en">We selected <b>search demonstrations</b> based on evidence quality to study how supervised fine-tuning affects later reinforcement learning.</span></dd></div>
+       </dl>
+       <a class="go" data-project="dr-scaling" href="dr-scaling/index.html?talk=1"><span lang="zh-Hans">进入项目页</span><span lang="en">View project</span><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      </div>
+    </div></article><article class="entry" tabindex="-1" id="warmup-and-merge" data-p="7" aria-labelledby="name-warmup-and-merge">
+    <div class="work-card">
+      <div class="entry-text">
+       <div class="entry-name"><h3 id="name-warmup-and-merge">Warm-up and Merge</h3><div class="meta"><span><span lang="zh-Hans">过程监督</span><span lang="en">Process supervision</span></span><span class="role"><span lang="zh-Hans">第一作者</span><span lang="en">First author</span></span></div></div>
+       <div class="project-labels"><span class="tag setting">Multimodal Reasoning</span><span class="tag stage"><span lang="zh-Hans">RL · GRPO</span><span lang="en">RL · GRPO</span></span><a class="tag venue-link" target="_blank" rel="noopener noreferrer" href="https://aclanthology.org/2026.emnlp-main.2148/">EMNLP 2026<svg class="ic ic-out" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+       <dl class="brief">
+        <div class="why"><dt><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></dt><dd><span lang="zh-Hans">只看答案正误会漏掉读图错误，但全程逐步评分又会增加训练成本。</span><span lang="en">Answer rewards can miss visual errors, while scoring every step throughout training is costly.</span></dd></div>
+        <div class="how"><dt><span lang="zh-Hans">方法</span><span lang="en">Approach</span></dt><dd><span lang="zh-Hans">我们只在预热阶段为感知和推理步骤打分，<b>合并低秩权重更新</b>后仅按最终答案给奖励。</span><span lang="en">We score perception and reasoning during warm-up, <b>merge the low-rank weight updates</b>, then train with final-answer rewards alone.</span></dd></div>
+       </dl>
+       <a class="go" data-project="warmup-and-merge" href="warmup-and-merge/index.html?talk=1"><span lang="zh-Hans">进入项目页</span><span lang="en">View project</span><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      </div>
+    </div></article></div></div></section><section id="physical" class="chapter chap1"><div class="physical-break"><img src="physrsi/assets/posters/beach.jpg" loading="lazy" alt=""><div class="page"><div class="section-label"><span class="part">02</span><h2>Physical World</h2><h3><span lang="zh-Hans">物理世界后训练</span><span lang="en">Post-training in physical environments</span></h3></div><p><span lang="zh-Hans">操作会改变观察到的场景，也会改变下一步行动的起点。</span><span lang="en">An action changes both the scene and the starting point for the next decision.</span></p></div></div>
+        <div class="page shelf"><div class="section-label smalllabel"><span class="part">02</span><h2>Physical World</h2><h3><span lang="zh-Hans">物理世界后训练</span><span lang="en">Post-training in physical environments</span></h3></div><div class="projects"><article class="entry" tabindex="-1" id="rua" data-p="9" aria-labelledby="name-rua">
+    <div class="work-card">
+      <div class="entry-text">
+       <div class="entry-name"><h3 id="name-rua">Tri-Bézier</h3><div class="meta"><span><span lang="zh-Hans">机器人轨迹规划</span><span lang="en">Robot trajectory planning</span></span></div></div>
+       <div class="project-labels"><span class="tag setting" title="Robot-Use Agent">RUA</span><span class="tag stage"><span lang="zh-Hans">SFT</span><span lang="en">SFT</span></span><span class="tag progress"><span lang="zh-Hans">在研</span><span lang="en">In progress</span></span></div>
+       <dl class="brief">
+        <div class="why"><dt><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></dt><dd><span lang="zh-Hans">机械臂换视角时，夹爪随相机一起移动，原有轨迹可能失效。</span><span lang="en">Moving the wrist camera changes the gripper pose, so the original trajectory may no longer work.</span></dd></div>
+        <div class="how"><dt><span lang="zh-Hans">方法</span><span lang="en">Approach</span></dt><dd><span lang="zh-Hans">我们用 <b>Tri-Bézier</b> 将示范转成观察与运动程序，训练模型从夹爪的新位置重新规划路径。</span><span lang="en">We use <b>Tri-Bézier</b> to turn demonstrations into observation and motion programs that teach the robot to replan from the new gripper pose.</span></dd></div>
+       </dl>
+       <a class="go" data-project="rua" href="rua/index.html?talk=1"><span lang="zh-Hans">进入项目页</span><span lang="en">View project</span><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      </div>
+    </div></article><article class="entry" tabindex="-1" id="physrsi" data-p="10" aria-labelledby="name-physrsi">
+    <div class="work-card">
+      <div class="entry-text">
+       <div class="entry-name"><h3 id="name-physrsi">PhysRSI</h3><div class="meta"><span><span lang="zh-Hans">物理视频生成 · 程序自改进</span><span lang="en">Physical video generation · Self-improvement</span></span><span class="role"><span lang="zh-Hans">第一作者</span><span lang="en">First author</span></span></div></div>
+       <div class="project-labels"><span class="tag stage"><span lang="zh-Hans">RSI</span><span lang="en">RSI</span></span></div>
+       <dl class="brief">
+        <div class="why"><dt><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></dt><dd><span lang="zh-Hans">更精细的运动控制会引入新的物理错误，现有规则难以检出。</span><span lang="en">As motion controls become more precise, fixed checks can miss new physical errors.</span></dd></div>
+        <div class="how"><dt><span lang="zh-Hans">方法</span><span lang="en">Approach</span></dt><dd><span lang="zh-Hans">我们让智能体根据失败案例<b>共同改进运动控制程序和诊断工具</b>。</span><span lang="en">The agent uses failures to <b>revise motion controls and diagnostic tools together</b>.</span></dd></div>
+       </dl>
+       <a class="go" data-project="physrsi" href="physrsi/index.html?talk=1"><span lang="zh-Hans">进入项目页</span><span lang="en">View project</span><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      </div>
+    </div></article></div></div></section><section id="survey" class="chapter chap2">
+        <div class="page shelf"><div class="section-label"><span class="part">03</span><h2>Survey</h2><h3><span lang="zh-Hans">递归自改进综述</span><span lang="en">Recursive self-improvement</span></h3></div><div class="projects"><article class="entry" tabindex="-1" id="code-centric-rsi" data-p="11" aria-labelledby="name-code-centric-rsi">
+    <div class="work-card">
+      <div class="entry-text">
+       <div class="entry-name"><h3 id="name-code-centric-rsi">Code-Centric RSI</h3><div class="meta"><span><span lang="zh-Hans">递归自改进 · 机制分析</span><span lang="en">Recursive self-improvement · Mechanisms</span></span><span class="role"><span lang="zh-Hans">共同一作</span><span lang="en">Equal contribution</span></span></div></div>
+       <div class="project-labels"><span class="tag stage"><span lang="zh-Hans">Survey · 研究综述</span><span lang="en">Survey</span></span><span class="tag progress"><span lang="zh-Hans">撰写中</span><span lang="en">In preparation</span></span></div>
+       <dl class="brief">
+        <div class="why"><dt><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></dt><dd><span lang="zh-Hans">求解器的表现提升，并不能证明系统也改进了自己的学习方法。</span><span lang="en">A better solver alone does not show that the system improved how it learns.</span></dd></div>
+        <div class="how"><dt><span lang="zh-Hans">框架</span><span lang="en">Framework</span></dt><dd><span lang="zh-Hans">我们从<b>提案、候选评估、归因和内化</b>四个环节，分析系统如何修改学习方法并在后续迭代中复用。</span><span lang="en">We trace revisions through <b>proposal, candidate evaluation, attribution and internalization</b> to check whether later iterations use the revised procedure.</span></dd></div>
+       </dl>
+       <a class="go" data-project="code-centric-rsi" href="code-centric-rsi/index.html?talk=1&amp;lang=zh"><span lang="zh-Hans">进入项目页</span><span lang="en">View project</span><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      </div>
+    </div></article></div></div></section><section id="benchmark" class="chapter chap3">
+        <div class="page shelf"><div class="section-label"><span class="part">04</span><h2>Benchmark</h2><h3><span lang="zh-Hans">智能体与世界模型评测</span><span lang="en">Evaluating agents and world models</span></h3></div><div class="projects"><article class="entry" tabindex="-1" id="dual-bench" data-p="12" aria-labelledby="name-dual-bench">
+    <div class="work-card">
+      <div class="entry-text">
+       <div class="entry-name"><h3 id="name-dual-bench">Dual Bench</h3><div class="meta"><span><span lang="zh-Hans">智能体与世界模型 · 错误归因</span><span lang="en">Agents and world models · Error attribution</span></span><span class="role"><span lang="zh-Hans">核心贡献者</span><span lang="en">Core contributor</span></span></div></div>
+       <div class="project-labels"><span class="tag stage"><span lang="zh-Hans">Evaluation · 基准评测</span><span lang="en">Evaluation · Benchmark</span></span><a class="tag venue-link" target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2610.31066">arXiv 2026<svg class="ic ic-out" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+       <dl class="brief">
+        <div class="why"><dt><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></dt><dd><span lang="zh-Hans">仅看任务成败，很难区分智能体选错了动作，还是世界模型给错了反馈。</span><span lang="en">Task outcomes alone cannot distinguish a poor decision from an incorrect world model response.</span></dd></div>
+        <div class="how"><dt><span lang="zh-Hans">评测</span><span lang="en">Test</span></dt><dd><span lang="zh-Hans">我们设计了两组受控评测，用 <b>1,088 道题</b>检验动作选择，用 <b>400 个案例</b>检验环境状态更新。</span><span lang="en">We designed two controlled tests with <b>1,088 tasks</b> for action selection and <b>400 cases</b> for state updates.</span></dd></div>
+       </dl>
+       <a class="go" data-project="dual-bench" href="dual-bench/index.html?talk=1"><span lang="zh-Hans">进入项目页</span><span lang="en">View project</span><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      </div>
+    </div></article></div></div></section>
+ <section id="discussion"><div class="page shelf"><div class="section-label"><div class="kicker">Q&amp;A</div><h2><span lang="zh-Hans">讨论</span><span lang="en">Discussion</span></h2></div><div class="qa"><a data-project="dr-scaling" href="dr-scaling/index.html?talk=1"><strong>DR-scaling</strong><span><span lang="zh-Hans">固定工具与训练预算，检验少量示范是否影响模型探索不同搜索路径的能力。</span><span lang="en">Test how demonstrations affect exploration under the same tools and training budget.</span></span><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><a data-project="rua" href="rua/index.html?talk=1"><strong>Tri-Bézier</strong><span><span lang="zh-Hans">比较恢复示范和终局奖励对机械臂自主纠错的作用。</span><span lang="en">Compare recovery demonstrations and outcome rewards for learning from failed actions.</span></span><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><a data-project="physrsi" href="physrsi/index.html?talk=1"><strong>PhysRSI</strong><span><span lang="zh-Hans">在新任务上检验自动生成的诊断程序能否发现原有工具漏掉的物理错误。</span><span lang="en">Test new diagnostics on unseen tasks for physical errors that earlier tests missed.</span></span><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div></div></section>
 </main>
-<script>
-(() => {
- const language = document.querySelector('#lang');
- const panels = [document.getElementById('multistage'), document.getElementById('insights')];
- const links = document.querySelectorAll('.topbar a');
- function showPanel(){
-   const current = location.hash === '#insights' ? 1 : 0;
-   panels.forEach((page,index) => {
-     page.hidden = current !== index;
-     links[index].classList.toggle('selected',index===current);
-     if(current===index) links[index].setAttribute('aria-current','page');
-     else links[index].removeAttribute('aria-current');
-   });
-   window.scrollTo({top:0,behavior:'instant'});
- }
- language.addEventListener('click',()=>{
-   const en=document.documentElement.lang!=='en';
-   document.documentElement.lang=en?'en':'zh-Hans';
-   language.setAttribute('aria-label', en?'切换至中文':'Switch to English');
-   window.scrollTo({top:0,behavior:'instant'});
- });
- window.addEventListener('hashchange',showPanel);
- showPanel();
-})();
-
-</script>
-<script>
-// A single timeline for the policy update and the comparison at a fixed starting policy.
-;(() => {
-  const panel = document.getElementById('rs-improver');
-  if (!panel) return;
-  const slide = panel.closest('#research-map');
-  const derivation = document.getElementById('training-derivation');
-  const host = slide || panel.closest('#insights');
-  const controls = host.querySelector('.gain-controls');
-  const play = controls.querySelector('.gain-play');
-  const restart = controls.querySelector('.gain-restart');
-  const stages = Array.from(panel.querySelectorAll('.cycle-stage'));
-  const plot = panel.querySelector('.obj-plot');
-  const slider = plot.querySelector('.gain-slider');
-  const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const language = () => !slide && document.documentElement.lang === 'en';
-  const clamp = n => Math.max(0, Math.min(1, n));
-  const smooth = x => x * x * (3 - 2*x);
-  const stepDuration = 1950, returnStart = stepDuration*4, graphStart = returnStart+2400;
-  const half = 4550, hold = 1700, finish = graphStart+2*half+hold;
-  let elapsed = media.matches ? finish : 0;
-  let intent = !media.matches, active = false, lastTime = null, raf = 0, manual = false;
-
-  function traceGraph(t, force = false) {
-    // The x control points in both SVG cubics are evenly spaced, so t=x/width.
-    const y = smooth(t);
-    const status = Math.abs(t-.5) < .016 ? 'tie' : t < .5 ? 'pre' : 'post';
-    if (panel.dataset.best !== status || force) {
-      panel.dataset.best = status;
-      const label = panel.querySelector('[data-winner="'+status+'"]');
-      const translated = label.querySelector(language() ? '[lang="en"]' : '[lang="zh-Hans"]');
-      slider.setAttribute('aria-valuetext', (translated || label).textContent);
-    }
-    plot.style.setProperty('--position', 100*t+'%');
-    plot.style.setProperty('--pre', 100*(34 + 120*y)/186+'%');
-    plot.style.setProperty('--post', 100*(82 + 24*y)/186+'%');
-    const val = String(Math.round(t*1000));
-    if (slider.value !== val) slider.value = val;
-  }
-  function render() {
-    const n = elapsed / stepDuration;
-    const showing = elapsed >= graphStart;
-    const scene = showing ? 'compare' : elapsed >= returnStart ? 'return' : 'flow';
-    if (scene !== panel.dataset.scene) panel.dataset.scene = scene;
-    stages.forEach((step, i) => {
-      step.toggleAttribute('data-lit',n>=i);
-      step.toggleAttribute('data-current',n>=i && n<i+1);
-      step.toggleAttribute('data-passed',n>=i+1);
-      step.style.setProperty('--advance',smooth(clamp((n-i-.36)/.64)));
-    });
-    panel.style.setProperty('--trace', 1-smooth(clamp((elapsed-returnStart)/1700)));
-    if (showing) {
-      const d = elapsed-graphStart;
-      const t = d < half ? .09+.41*smooth(clamp(d/half)) :
-                .5+.41*smooth(clamp((d-half-hold)/half));
-      traceGraph(t);
-    } else if (panel.dataset.best) {
-      delete panel.dataset.best;
-      slider.value = '500';
-      slider.removeAttribute('aria-valuetext');
-    }
-  }
-  function visible() {
-    return active && !document.hidden && !derivation?.open && (!slide || (slide.classList.contains('active') &&
-      !document.getElementById('rationale').hidden && !document.body.classList.contains('grid-open')));
-  }
-  function tick(now) {
-    raf = 0;
-    if (!intent || !visible()) return;
-    if (lastTime !== null) elapsed = Math.min(finish,elapsed + Math.max(0,now-lastTime));
-    lastTime = now;
-    render();
-    if (elapsed >= finish) {intent=false;sync();return}
-    raf = requestAnimationFrame(tick);
-  }
-  function sync() {
-    const run = intent && visible();
-    play.toggleAttribute('data-playing',run);
-    if (run && !raf) {lastTime = null;raf = requestAnimationFrame(tick)}
-    if (!run && raf) {cancelAnimationFrame(raf);raf=0;lastTime=null}
-  }
-  function startOver() {
-    elapsed=0;lastTime=null;intent=true;manual=false;render();sync();
-  }
-  play.addEventListener('click', () => {
-    if (!intent && elapsed >= finish) return startOver();
-    intent=!intent; manual=!intent;
-    sync();
-  });
-  restart.addEventListener('click',startOver);
-  function scrub() {
-    const t = Number(slider.value)/1000;
-    intent=false; manual=true; sync();
-    // Positions outside the automatic sweep still allow manual comparison.
-    const f = clamp(t <= .5 ? (t-.09)/.41 : (t-.50)/.41);
-    const inverse = .5-Math.sin(Math.asin(1-2*f)/3);
-    elapsed=graphStart+(t>.5 ? half+hold : 0)+half*inverse;
-    render(); traceGraph(t);
-  }
-  slider.addEventListener('input',scrub);
-  slider.addEventListener('keydown', e=>{
-    if (/^(Arrow|Home|End|Page)/.test(e.key)) e.stopPropagation();
-  });
-  // Coordinates use the rendered box, including the slide player's CSS scale.
-  // Native range input remains available for keyboard and accessibility actions.
-  function seekPointer(event) {
-    const r = slider.getBoundingClientRect();
-    if (r.width<1) return;
-    slider.value = String(Math.round(1000*clamp((event.clientX-r.left)/r.width)));
-    scrub();
-  }
-  slider.addEventListener('pointerdown',event=>{
-    if(!event.isPrimary || event.button!==0) return;
-    event.preventDefault();
-    slider.focus({preventScroll:true});
-    slider.setPointerCapture(event.pointerId);
-    seekPointer(event);
-  });
-  slider.addEventListener('pointermove',event=>{
-    if(slider.hasPointerCapture(event.pointerId)) seekPointer(event);
-  });
-  slider.addEventListener('pointerup',event=>{
-    if(slider.hasPointerCapture(event.pointerId)) {
-      seekPointer(event);
-      slider.releasePointerCapture(event.pointerId);
-    }
-  });
-  function localize() {
-    slider.setAttribute('aria-label',language()?'Solver capability':'Solver 能力');
-    if (panel.dataset.best) traceGraph(Number(slider.value)/1000,true);
-  }
-  const observer = new IntersectionObserver(entries=>{
-    const entry=entries[entries.length-1];
-    active=entry.isIntersecting && entry.intersectionRatio >= .2;
-    sync();
-  },{threshold:[0,.2]});
-  observer.observe(panel);
-  document.addEventListener('visibilitychange',sync);
-  if(derivation) new MutationObserver(sync).observe(derivation,{attributes:true,attributeFilter:['open']});
-  if(slide){
-    const layout=new MutationObserver(()=>{
-      if(!slide.classList.contains('active') && !manual && !media.matches){
-        intent=true;elapsed=0;render();
-      }
-      sync();
-    });
-    layout.observe(slide,{attributes:true,attributeFilter:['class']});
-    layout.observe(document.getElementById('rationale'),{attributes:true,attributeFilter:['hidden']});
-    layout.observe(document.body,{attributes:true,attributeFilter:['class']});
-  } else {
-    new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  }
-  media.addEventListener('change',()=>{if(media.matches){intent=false;manual=true;elapsed=finish;render();sync();}});
-  controls.hidden=false; slider.hidden=false; panel.dataset.ready='';
-  localize(); render(); sync();
-})();
-
-</script>
+<footer><div class="page">
+ <div><a class="footname" href="https://cjfcsjt.github.io/" target="_blank" rel="noopener">Jingfan Chen <svg class="ic ic-out" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><p><span lang="zh-Hans">香港理工大学计算机系　·　博士生</span><span lang="en">Department of Computing, PolyU · PhD candidate</span></p></div>
+ <div class="endlinks"><a href="mailto:jingfan.chen@connect.polyu.hk"><svg class="ic ic-mail" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>jingfan.chen@connect.polyu.hk</a>
+ <a href="#top"><span lang="zh-Hans">回到顶部</span><span lang="en">Back to top</span> ↑</a></div>
+</div></footer>
+<script src="research-hub/guide.js?v=interview-v2" data-mode="web" data-key="home"></script>
+<script src="research-hub/home.js?v=interview-v2"></script>
 </body></html>

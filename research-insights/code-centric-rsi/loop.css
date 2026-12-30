@@ -1,0 +1,98 @@
+/* Four-stage replay. Keep the illustration and the changing explanation together. */
+#stages h2{margin-bottom:10px}
+#stages .loop-intro{
+  margin:0 auto 23px;text-align:center;text-wrap:balance;
+  color:var(--body);font:420 19px/1.45 var(--serif)
+}
+html[lang=zh] #stages .loop-intro{font:400 16px/1.6 'DM Sans',sans-serif}
+#loop{
+  --warning:#b54813;--ochre:#ac6a06;--faint:color-mix(in srgb,var(--wash) 68%,var(--page));
+  display:grid;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);
+  column-gap:clamp(22px,3vw,36px);align-items:center;row-gap:18px;
+  padding-bottom:12px;break-inside:avoid
+}
+[data-theme=dark] #loop{--warning:#ff9e70;--ochre:#ffc574}
+.loop-nav{
+  grid-column:1/-1;display:grid;grid-template-columns:1fr 1.6fr 1.1fr 1.25fr;
+  align-items:stretch;border-block:1px solid var(--line);gap:24px
+}
+.loop-nav button{
+  display:flex;justify-content:center;align-items:center;position:relative;gap:8px;
+  font:540 16px/1.24 'DM Sans',sans-serif;color:var(--muted);padding:13px 0;touch-action:manipulation
+}
+.loop-nav button b{font-weight:inherit}
+.loop-nav button span{
+  display:grid;place-items:center;width:24px;height:24px;border:1.25px solid currentColor;
+  border-radius:50%;font-size:13px;flex-shrink:0;font-weight:650
+}
+.loop-nav button:hover,.loop-nav button[aria-pressed=true]{color:var(--link)}
+.loop-nav button[aria-pressed=true]{font-weight:700}
+.loop-nav button[aria-pressed=true] span{color:var(--page);background:var(--link);border-color:var(--link)}
+.loop-nav button[aria-pressed=true]::after{
+  content:"";position:absolute;bottom:-1px;inset-inline:0;height:2px;background:var(--link)
+}
+.loop-nav button:not(:first-child)::before{
+  content:"";width:8px;height:8px;position:absolute;left:-18px;top:calc(50% - 5px);
+  border:solid var(--muted);border-width:1.4px 1.4px 0 0;transform:rotate(45deg);opacity:.68
+}
+#loop-scene{width:100%;margin:0 auto;min-width:0;max-width:550px}
+#loop-scene .table-label{font-size:13px;font-weight:540}
+#loop-scene .table-head{font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:600}
+#loop figcaption{margin:0;text-align:left;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+#loop .loop-copy{margin-top:6px;min-height:180px}
+#loop h3{font:580 23px/1.2 var(--serif);color:var(--ink);text-wrap:balance;margin-bottom:7px}
+#loop-explanation{color:var(--body);font:415 18px/1.38 var(--serif)}
+html[lang=zh] #loop h3{font:650 19px/1.45 'DM Sans',sans-serif}
+html[lang=zh] #loop-explanation{font:400 16px/1.68 'DM Sans',sans-serif}
+.loop-compare:not([hidden]){display:flex;align-items:center;gap:7px;margin-top:10px}
+.loop-compare button{
+  font:550 13px/1.25 ui-monospace,Menlo,monospace;color:var(--muted);
+  padding:7px 8px;border:1px solid var(--line);border-radius:5px;touch-action:manipulation
+}
+.loop-compare button[aria-pressed=true]{color:var(--link);background:var(--wash);border-color:var(--link);font-weight:700}
+.loop-compare button:hover{color:var(--link);border-color:var(--link)}
+#loop .playback{font:540 13px/1.4 'DM Sans',sans-serif}
+.loop-source{display:flex;align-items:baseline;justify-content:space-between;gap:10px;color:var(--muted);font-size:14px;padding:0 0 17px}
+#stages .stage{grid-template-columns:33px 182px minmax(0,1fr) 20px}
+@media(max-width:960px){
+  .loop-nav{gap:19px}
+  .loop-nav button{font-size:14px;gap:6px}
+  .loop-nav button:not(:first-child)::before{left:-15px}
+  #loop{grid-template-columns:1.45fr 1fr}
+  #loop .loop-copy{min-height:198px}
+  #loop-explanation{font-size:17px}
+  .loop-compare button{font-size:12px;padding:8px 6px}
+}
+@media(max-width:800px){
+  #loop{display:block}
+  #loop-scene{margin:18px auto 8px}
+  #loop figcaption{max-width:540px;margin:auto}
+  #loop .loop-copy{min-height:156px;margin:6px 0 0}
+  #loop .loop-compare button{font-size:13px;min-height:40px}
+  .loop-nav{gap:10px}
+  .loop-nav button{flex-direction:column;font-size:14px;justify-content:start;padding:10px 0}
+  .loop-nav button:not(:first-child)::before{left:-10px;top:18px}
+  #stages .stage{grid-template-columns:26px 1fr 16px}
+  #stages .stage p{grid-row:2;grid-column:2}
+  #stages .stage::after{grid-column:3;grid-row:1}
+}
+@media(max-width:600px){
+  #stages .loop-intro{font-size:17px;margin-bottom:16px}
+  #loop-scene{margin-top:14px}
+  #loop h3{font-size:21px}
+  #loop .loop-copy{min-height:170px}
+  .loop-nav{gap:4px;grid-template-columns:1fr 1.3fr 1.05fr 1.36fr}
+  .loop-nav button{font-size:clamp(11.5px,3.28vw,14px);letter-spacing:-.02em}
+  .loop-nav button:not(:first-child)::before{left:-7px;width:6px;height:6px}
+  html[lang=zh] .loop-nav button{font-size:14px}
+  html[lang=zh] .loop-nav{grid-template-columns:1fr 1.7fr 1fr 1fr}
+  .loop-source{flex-wrap:wrap;justify-content:center;font-size:13px;gap:4px 12px}
+  #loop-scene .table-label{font-size:14px}
+}
+@media(max-width:360px){
+  html[lang=en] .loop-nav{grid-template-columns:1fr 1fr;gap:0 10px}
+  html[lang=en] .loop-nav button{font-size:12px;flex-direction:row;justify-content:flex-start}
+  html[lang=en] .loop-nav button:not(:first-child)::before{display:none}
+  #loop .loop-copy{min-height:190px}
+}
+@media print{#loop .loop-compare{display:none}}

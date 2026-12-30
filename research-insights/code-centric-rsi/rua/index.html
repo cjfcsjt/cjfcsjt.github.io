@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Self-Improving RUA · Frontier Observatory</title>
+  <style>
+    @font-face{font-family:Inter;font-weight:100 1000;font-display:swap;src:url('../fonts/dm-sans.woff2') format('woff2')}
+    @font-face{font-family:Newsreader;font-weight:200 800;font-display:swap;src:url('../fonts/newsreader.woff2') format('woff2')}
+    :root {
+      --bg: #F8F7F4;
+      --bg-grid: rgba(15, 23, 42, 0.042);
+      --surface: #FFFFFF;
+      --surface-soft: #F2F0EA;
+      --surface-elev: rgba(255, 255, 255, 0.94);
+      --nav-bg: rgba(248, 247, 244, 0.86);
+      --ink: #0F172A;
+      --ink-2: #334155;
+      --muted: #64748B;
+      --border: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.20);
+
+      --crimson: #9F1239;
+      --crimson-soft: rgba(159, 18, 57, 0.08);
+      --crimson-border: rgba(159, 18, 57, 0.28);
+      --cobalt: #1D4ED8;
+      --cobalt-soft: rgba(29, 78, 216, 0.08);
+      --teal: #0F766E;
+      --teal-soft: rgba(15, 118, 110, 0.09);
+      --indigo: #5B21B6;
+      --indigo-soft: rgba(91, 33, 182, 0.08);
+      --amber: #B45309;
+      --amber-soft: rgba(217, 119, 6, 0.11);
+      --amber-border: rgba(217, 119, 6, 0.35);
+
+      --serif: "Newsreader", "Iowan Old Style", Georgia, "Times New Roman", serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0B1120;
+      --bg-grid: rgba(148, 163, 184, 0.07);
+      --surface: #111A2E;
+      --surface-soft: #16223A;
+      --surface-elev: rgba(17, 26, 46, 0.96);
+      --nav-bg: rgba(11, 17, 32, 0.86);
+      --ink: #F1F5F9;
+      --ink-2: #CBD5E1;
+      --muted: #94A3B8;
+      --border: rgba(148, 163, 184, 0.15);
+      --border-strong: rgba(148, 163, 184, 0.30);
+
+      --crimson: #FB7185;
+      --crimson-soft: rgba(251, 113, 133, 0.13);
+      --crimson-border: rgba(251, 113, 133, 0.36);
+      --cobalt: #60A5FA;
+      --cobalt-soft: rgba(96, 165, 250, 0.14);
+      --teal: #2DD4BF;
+      --teal-soft: rgba(45, 212, 191, 0.13);
+      --indigo: #A78BFA;
+      --indigo-soft: rgba(167, 139, 250, 0.14);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.40);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+      line-height: 1.55;
+      transition: background-color .22s ease, color .22s ease;
+    }
+
+    a { color: var(--cobalt); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .mono { font-family: var(--mono); }
+
+    /* Constellation Strip */
+    .constellation-strip {
+      background: #0F172A; color: #CBD5E1; font-family: var(--mono); font-size: 11px;
+      padding: 6px 24px; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; align-items: center;
+    }
+    .constellation-strip a { color: #94A3B8; font-weight: 600; transition: color .15s ease; }
+    .constellation-strip a:hover { color: #FFFFFF; text-decoration: none; }
+    .constellation-strip .c-active { color: #FB7185; font-weight: 700; }
+
+    /* Minimal Sticky Top Nav */
+    .topnav {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--nav-bg); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topnav-inner {
+      max-width: 1120px; margin: 0 auto; padding: 0 28px; height: 56px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--ink); text-transform: uppercase;
+    }
+    .brand-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--crimson);
+      box-shadow: 0 0 0 3px var(--crimson-soft);
+    }
+    .nav-links { display: flex; gap: 22px; align-items: center; }
+    .nav-links a {
+      font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--muted);
+      letter-spacing: 0.04em; transition: color .15s ease;
+    }
+    .nav-links a:hover { color: var(--ink); text-decoration: none; }
+    @media (max-width: 820px) { .nav-links { display: none; } }
+    .nav-tools { display: flex; gap: 7px; align-items: center; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+      padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--ink); cursor: pointer; transition: all .15s ease;
+    }
+    .btn:hover { border-color: var(--ink); transform: translateY(-1px); text-decoration: none; }
+    .btn-lg { padding: 11px 20px; font-size: 13.5px; border-radius: 9px; }
+    .btn-crimson { background: var(--crimson); border-color: var(--crimson); color: #FFFFFF; }
+    [data-theme="dark"] .btn-crimson { color: #0B1120; }
+    .btn-crimson:hover { opacity: 0.92; border-color: var(--crimson); }
+    .btn-icon { padding: 6px 10px; font-family: var(--mono); font-size: 11.5px; }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+    /* ============================================================
+       LAYER 0 · BREATHTAKING VISUAL HERO (Minimal Text, Max Impact)
+       ============================================================ */
+    .hero {
+      min-height: min(calc(100vh - 108px), 680px);
+      display: grid; grid-template-columns: 1.02fr 1.08fr; gap: 48px; align-items: center;
+      padding: 40px 0 28px;
+    }
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; max-height: none; padding: 36px 0 28px; gap: 32px; }
+    }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--crimson);
+      background: var(--crimson-soft); border: 1px solid var(--crimson-border);
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-family: var(--serif); font-size: clamp(40px, 4.7vw, 60px); font-weight: 700;
+      line-height: 1.05; letter-spacing: -0.025em; margin: 0 0 18px; color: var(--ink);
+    }
+    .hero h1 em { font-style: italic; color: var(--crimson); font-weight: 600; }
+    .hero-lead {
+      font-size: 16.5px; line-height: 1.6; color: var(--muted);
+      margin: 0 0 28px; max-width: 500px;
+    }
+    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 0; }
+
+    /* Architectural Visual Frame */
+    .hero-visual {
+      position: relative;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.09);
+    }
+    [data-theme="dark"] .hero-visual {
+      background: #141E33;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .hero-visual img {
+      width: 100%; height: auto; display: block; border-radius: 11px;
+      object-fit: cover;
+    }
+    .hero-caption {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 6px 2px; font-family: var(--mono); font-size: 10.5px; color: var(--muted);
+    }
+    .reg-mark {
+      position: absolute; width: 14px; height: 14px; pointer-events: none;
+      border-color: var(--crimson); opacity: 0.65;
+    }
+    .reg-tl { top: -5px; left: -5px; border-top: 2px solid; border-left: 2px solid; }
+    .reg-tr { top: -5px; right: -5px; border-top: 2px solid; border-right: 2px solid; }
+    .reg-bl { bottom: -5px; left: -5px; border-bottom: 2px solid; border-left: 2px solid; }
+    .reg-br { bottom: -5px; right: -5px; border-bottom: 2px solid; border-right: 2px solid; }
+
+    /* Scroll Cue */
+    .scroll-cue {
+      text-align: center; padding-bottom: 20px;
+      font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.08em;
+    }
+
+    /* ============================================================
+       LAYER 1 · 3-PILLAR VISUAL STORYTELLER (3 Seconds to Grasp Why "0")
+       ============================================================ */
+    .pillars-sec { padding: 44px 0 60px; border-top: 1px solid var(--border); }
+    .sec-intro {
+      display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap;
+      gap: 14px; margin-bottom: 24px;
+    }
+    .sec-kicker {
+      font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.09em;
+      text-transform: uppercase; color: var(--crimson); margin-bottom: 5px;
+    }
+    .sec-title {
+      font-family: var(--serif); font-size: clamp(24px, 2.5vw, 32px); font-weight: 700;
+      margin: 0; letter-spacing: -0.015em; line-height: 1.15;
+    }
+    .sec-sub { font-size: 14px; color: var(--muted); max-width: none; margin: 0; }
+
+    .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 860px) { .pillars { grid-template-columns: 1fr; } }
+    .pillar {
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px;
+      padding: 24px 24px 20px; cursor: pointer; transition: all .18s ease;
+      display: flex; flex-direction: column;
+    }
+    .pillar:hover { transform: translateY(-3px); border-color: var(--ink); box-shadow: 0 14px 32px rgba(15, 23, 42, 0.07); }
+    .pillar-step {
+      font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; margin-bottom: 12px;
+    }
+    .pillar-big {
+      font-family: var(--serif); font-size: 34px; font-weight: 700; line-height: 1.05;
+      margin-bottom: 10px; color: var(--ink);
+    }
+    .pillar-desc { font-size: 13.8px; color: var(--muted); line-height: 1.55; margin: 0 0 18px; }
+    .pillar-link {
+      margin-top: auto; font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+
+    /* ============================================================
+       LAYER 2 · INTERACTIVE 2D FRONTIER ATLAS (Quiet Until Interacted)
+       ============================================================ */
+    .atlas-sec { padding: 52px 0 64px; border-top: 1px solid var(--border); }
+    .atlas-shell {
+      display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 18px; align-items: stretch;
+    }
+    @media (max-width: 1060px) { .atlas-shell { grid-template-columns: 1fr; } }
+
+    .atlas-card, .inspector-card {
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px;
+      position: relative; overflow: hidden;
+    }
+    .atlas-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--surface-soft);
+    }
+    .path-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .path-pill {
+      font-family: var(--mono); font-size: 11px; font-weight: 600;
+      padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--ink-2); cursor: pointer; transition: all .15s ease;
+    }
+    .path-pill:hover { border-color: var(--ink); color: var(--ink); }
+    .path-pill.active[data-path="Path 1"] { background: var(--cobalt-soft); border-color: var(--cobalt); color: var(--cobalt); }
+    .path-pill.active[data-path="Path 2"] { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+    .path-pill.active[data-path="Path 3"] { background: var(--crimson-soft); border-color: var(--crimson); color: var(--crimson); }
+
+    .atlas-stage { padding: 12px 14px 8px; position: relative; }
+    #atlasSvg { width: 100%; height: auto; display: block; user-select: none; }
+    .atlas-node { cursor: pointer; transition: opacity .18s ease; }
+    .atlas-node.dimmed { opacity: 0.16; }
+    .atlas-node text { pointer-events: none; }
+    @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+    .trace-line { animation: dashFlow 1.4s linear infinite; }
+    @keyframes frontierPulse { 0%, 100% { stroke-opacity: 0.92; } 50% { stroke-opacity: 0.42; } }
+    .frontier-rect { animation: frontierPulse 3s ease-in-out infinite; cursor: pointer; }
+
+    #atlasTip {
+      position: absolute; pointer-events: none; z-index: 20; display: none;
+      width: 265px; padding: 11px 13px; border-radius: 9px;
+      background: var(--surface-elev); backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong); box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      font-size: 12px; color: var(--ink);
+    }
+
+    .atlas-legend {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      padding: 10px 18px; border-top: 1px solid var(--border); font-size: 11.2px; color: var(--muted);
+    }
+    .legend-items { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+    .leg { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-ring {
+      width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--teal);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .dot-ring::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--teal); }
+    .dot-warn {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--amber-soft);
+      border: 1.8px solid var(--amber); display: inline-block;
+    }
+
+    /* Quiet On-Demand Inspector */
+    .inspector-card { display: flex; flex-direction: column; }
+    .insp-head {
+      padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-soft);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .insp-head-lbl {
+      font-family: var(--mono); font-size: 10.8px; font-weight: 700; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .insp-body { padding: 18px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .insp-idle {
+      margin: auto 0; text-align: center; padding: 12px 4px; color: var(--muted);
+    }
+    .insp-idle-icon {
+      width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 14px;
+      border: 1.5px dashed var(--crimson-border); background: var(--crimson-soft);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--crimson); font-size: 18px;
+    }
+    .insp-idle h3 { font-family: var(--serif); font-size: 18px; color: var(--ink); margin: 0 0 8px; }
+    .insp-idle p { font-size: 12.8px; line-height: 1.55; margin: 0 0 18px; }
+    .insp-title { font-family: var(--serif); font-size: 20px; font-weight: 700; line-height: 1.2; margin: 0; }
+    .insp-fulltitle { font-size: 12.2px; color: var(--ink-2); margin-top: 3px; }
+    .insp-kv {
+      display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; font-size: 11.8px;
+      padding: 10px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border);
+    }
+    .insp-k { font-family: var(--mono); font-size: 10.8px; color: var(--muted); }
+    .insp-v { font-weight: 600; color: var(--ink); text-align: right; }
+    .insp-warn {
+      padding: 9px 11px; border-radius: 8px; background: var(--amber-soft);
+      border-left: 3px solid var(--amber); font-size: 12px; color: var(--ink);
+    }
+    .insp-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+
+    /* ============================================================
+       LAYER 3 · TABBED DEEP DIVE (Progressive Expandable Rows)
+       ============================================================ */
+    .deep-sec { padding: 52px 0 80px; border-top: 1px solid var(--border); }
+    .deck-tabs {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 12px; margin-bottom: 18px;
+    }
+    .tab-bar {
+      display: inline-flex; background: var(--surface-soft); padding: 4px;
+      border-radius: 10px; border: 1px solid var(--border-strong);
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+      padding: 8px 16px; border-radius: 7px; cursor: pointer; transition: all .15s ease;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px rgba(15,23,42,.08); }
+
+    /* Compact Filter Bar */
+    .filter-bar {
+      display: grid; grid-template-columns: 1.75fr auto repeat(4, minmax(108px, 1fr)) auto; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 11px;
+      padding: 11px 13px; margin-bottom: 14px; align-items: center;
+    }
+    @media (max-width: 980px) { .filter-bar { grid-template-columns: 1fr 1fr; } }
+    input[type="search"], select {
+      width: 100%; padding: 8px 11px; font-size: 12.8px; font-family: var(--sans);
+      border: 1px solid var(--border-strong); border-radius: 7px; background: var(--bg); color: var(--ink);
+    }
+
+    /* Expandable Clean Accordion List (Zero Clutter Until Clicked!) */
+    .list-shell {
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden;
+    }
+    .row-item { border-bottom: 1px solid var(--border); }
+    .row-item:last-child { border-bottom: none; }
+    .row-item.highlight { background: var(--crimson-soft); }
+    .row-head {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 14px; align-items: center; padding: 12px 16px; cursor: pointer;
+      transition: background .12s ease;
+    }
+    .row-head:hover { background: var(--surface-soft); }
+    @media (max-width: 860px) { .row-head { grid-template-columns: 1fr auto; } .hide-sm { display: none; } }
+    .row-name { font-weight: 700; font-size: 14px; color: var(--ink); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .row-tags { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; justify-content: flex-end; }
+    .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; margin-top: 2px; }
+    .row-detail {
+      display: none; padding: 0 18px 16px; border-top: 1px dashed var(--border);
+      background: var(--bg); font-size: 13px; color: var(--ink-2);
+    }
+    .row-item.open .row-detail { display: block; padding-top: 14px; }
+    .detail-grid { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+
+    .tag {
+      font-family: var(--mono); font-size: 10.6px; font-weight: 600; padding: 2px 7px;
+      border-radius: 5px; background: var(--surface-soft); color: var(--ink-2); border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .t-fixed { background: var(--cobalt-soft); color: var(--cobalt); border-color: transparent; }
+    .t-repair { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
+    .t-si { background: var(--indigo-soft); color: var(--indigo); border-color: transparent; }
+    .t-rsi { background: var(--crimson-soft); color: var(--crimson); border-color: var(--crimson-border); }
+    .t-eval { background: var(--surface-soft); color: var(--ink-2); }
+    .t-survey { background: var(--teal-soft); color: var(--teal); }
+
+    .mini-btn {
+      font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 4px 8px;
+      border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--ink); cursor: pointer; display: inline-block; margin-left: 4px;
+    }
+    .mini-btn:hover { border-color: var(--ink); text-decoration: none; }
+
+    /* Reality Check Tab Grid */
+    .rc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 960px) { .rc-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 620px) { .rc-grid { grid-template-columns: 1fr; } }
+    .rc-card {
+      background: var(--surface); border: 1px solid var(--border-strong); border-top: 3px solid var(--amber);
+      border-radius: 11px; padding: 18px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .rc-kicker { font-family: var(--mono); font-size: 10.8px; font-weight: 700; color: var(--amber); }
+    .rc-name { font-family: var(--serif); font-size: 19px; font-weight: 700; color: var(--ink); margin: 0; }
+    .rc-note { font-size: 13px; color: var(--ink-2); line-height: 1.55; margin: 0; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0 44px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+    }
+
+    /* ============================================================
+       BENCHMARK ARENA · SIDE-BY-SIDE COMPARATOR · SUBMIT MODAL
+       ============================================================ */
+    .arena-sec, .compare-sec { padding: 48px 0 56px; border-top: 1px solid var(--border); }
+    .arena-toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .arena-tabs {
+      display: inline-flex; gap: 4px; background: var(--surface-soft);
+      border: 1px solid var(--border); border-radius: 10px; padding: 4px; flex-wrap: wrap;
+    }
+    .arena-tab {
+      font-family: var(--mono); font-size: 11.2px; font-weight: 700; padding: 6px 12px;
+      border-radius: 7px; border: none; background: transparent; color: var(--muted);
+      cursor: pointer; transition: all .14s ease;
+    }
+    .arena-tab.active {
+      background: var(--surface); color: var(--ink);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .arena-filters { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .chip-btn {
+      font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 5px 10px;
+      border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--ink-2); cursor: pointer; transition: all .14s ease;
+    }
+    .chip-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .chip-btn.active { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+    [data-theme="dark"] .chip-btn.active { color: #0B1120; }
+    .arena-note {
+      font-size: 13px; color: var(--muted); margin-bottom: 14px;
+    }
+    .arena-shell {
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px;
+      overflow-x: auto; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.04);
+    }
+    .arena-table { width: 100%; border-collapse: collapse; font-size: 13.4px; min-width: 740px; }
+    .arena-table th {
+      text-align: left; font-family: var(--mono); font-size: 10.6px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+      background: var(--surface-soft); padding: 11px 16px; border-bottom: 1px solid var(--border);
+    }
+    .arena-table td {
+      padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: middle;
+    }
+    .arena-table tbody tr:last-child td { border-bottom: none; }
+    .arena-table tbody tr.arena-row:hover { background: var(--surface-soft); }
+    .bucket-row td {
+      background: var(--surface-soft); padding: 8px 16px;
+      font-family: var(--mono); font-size: 10.8px; font-weight: 700; letter-spacing: 0.04em;
+      color: var(--ink-2); text-transform: uppercase; border-bottom: 1px solid var(--border);
+    }
+    .bucket-row.subset-b td { color: var(--amber); background: var(--amber-soft); }
+    .scope-chip {
+      display: inline-block; font-family: var(--mono); font-size: 10.2px; font-weight: 600;
+      padding: 1px 6px; border-radius: 5px; background: var(--surface-soft); color: var(--muted);
+      margin-left: 6px; vertical-align: middle;
+    }
+    .metric-val { font-family: var(--mono); font-size: 12.6px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .delta-txt { font-family: var(--mono); font-size: 11.8px; color: var(--teal); font-weight: 600; }
+    .btn-diff-on {
+      background: var(--crimson-soft) !important; color: var(--crimson) !important;
+      border-color: var(--crimson-border) !important;
+    }
+
+    /* Real-World Unranked Hardware Cards */
+    .hw-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 960px) { .hw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .hw-grid { grid-template-columns: 1fr; } }
+    .hw-card {
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 13px;
+      padding: 18px 20px; display: flex; flex-direction: column; gap: 8px;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .hw-card:hover { transform: translateY(-2px); border-color: var(--ink); }
+    .hw-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hw-plat { font-family: var(--mono); font-size: 10.6px; font-weight: 600; color: var(--muted); }
+    .hw-name { font-family: var(--serif); font-size: 20px; font-weight: 700; color: var(--ink); margin: 2px 0 0; line-height: 1.15; }
+    .hw-metric { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--crimson); }
+    .hw-desc { font-size: 13px; color: var(--ink-2); line-height: 1.5; margin: 0; }
+    .hw-foot { margin-top: auto; padding-top: 8px; display: flex; gap: 6px; align-items: center; }
+
+    .load-more-bar {
+      padding: 14px; text-align: center; border-top: 1px solid var(--border); background: var(--surface-soft);
+    }
+
+    /* Side-by-Side Architecture Comparator */
+    .preset-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 10px; margin-bottom: 16px;
+    }
+    .preset-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .compare-add-wrap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .compare-select {
+      font-family: var(--sans); font-size: 12.5px; padding: 6px 10px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+      max-width: 240px;
+    }
+    .compare-shell {
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px;
+      overflow-x: auto; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.04);
+    }
+    .compare-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 720px; }
+    .compare-table th, .compare-table td {
+      padding: 12px 14px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+      vertical-align: top; text-align: left;
+    }
+    .compare-table th:last-child, .compare-table td:last-child { border-right: none; }
+    .compare-table tbody tr:last-child td { border-bottom: none; }
+    .cmp-dim-col {
+      width: 158px; background: var(--surface-soft); font-family: var(--mono); font-size: 10.8px;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+    }
+    .cmp-head-cell { background: var(--surface-soft); }
+    .cmp-head-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .cmp-sys-name { font-family: var(--serif); font-size: 17.5px; font-weight: 700; color: var(--ink); line-height: 1.15; }
+    .cmp-rm {
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted);
+      width: 22px; height: 22px; border-radius: 6px; cursor: pointer; font-family: var(--mono);
+      font-size: 12px; line-height: 1; flex-shrink: 0;
+    }
+    .cmp-rm:hover { color: var(--crimson); border-color: var(--crimson); }
+    .cmp-val { font-size: 12.6px; color: var(--ink-2); line-height: 1.5; }
+    .cmp-diff-pill {
+      display: inline-block; font-family: var(--mono); font-size: 9px; font-weight: 700;
+      padding: 1px 5px; border-radius: 4px; background: var(--crimson-soft); color: var(--crimson);
+      margin-top: 4px;
+    }
+    .new-pill {
+      display: inline-block; font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px; background: var(--crimson-soft); color: var(--crimson);
+      border: 1px solid var(--crimson-border);
+    }
+
+    /* Floating Compare Dock */
+    #compareDock {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--surface-elev); backdrop-filter: blur(12px);
+      border: 1px solid var(--crimson-border); border-radius: 12px;
+      padding: 8px 14px; display: none; align-items: center; gap: 10px; flex-wrap: wrap;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18); z-index: 50; max-width: 92vw;
+    }
+    .dock-chip {
+      display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 11px;
+      font-weight: 600; padding: 3px 8px; border-radius: 6px; background: var(--surface-soft); color: var(--ink);
+    }
+    .dock-chip button {
+      border: none; background: none; color: var(--muted); cursor: pointer; font-size: 12px; padding: 0;
+    }
+    .dock-chip button:hover { color: var(--crimson); }
+
+    /* Submit Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 80; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px;
+      width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
+      padding: 24px 26px; box-shadow: 0 28px 70px rgba(15, 23, 42, 0.25);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 600px) { .modal-grid { grid-template-columns: 1fr; } }
+    .field-lbl {
+      display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 4px;
+    }
+    .field-inp {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 13px;
+    }
+    .json-preview {
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-family: var(--mono); font-size: 11px; color: var(--ink-2);
+      overflow-x: auto; white-space: pre; max-height: 180px; margin: 0 0 14px;
+    }
+
+    #toast {
+      position: fixed; bottom: 22px; right: 22px; background: var(--ink); color: var(--bg);
+      padding: 9px 15px; border-radius: 8px; font-family: var(--mono); font-size: 12px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity .2s ease; z-index: 60;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <!-- 7-Repo Constellation Navigation Strip -->
+  <div class="constellation-strip" id="constellationBar"></div>
+
+  <!-- Sticky Minimal Navigation -->
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <a class="brand" href="#top"><span class="brand-dot"></span> Self-Improving RUA</a>
+      <div class="nav-links">
+        <a href="#atlas" id="nav1">01 · 2D Atlas</a>
+        <a href="#arena" id="nav2">02 · Benchmarks</a>
+        <a href="#compare" id="nav3">03 · System Diff</a>
+        <a href="#deepdive" id="nav4">04 · Catalog</a>
+      </div>
+      <div class="nav-tools">
+        <button class="btn btn-icon" id="submitNavBtn" onclick="openSubmitModal()">+ Submit</button>
+        <button class="btn btn-icon" id="themeBtn" onclick="toggleTheme()">☾ Dark</button>
+        <button class="btn btn-icon" id="langBtn" onclick="toggleLang()">中文</button>
+        <a class="btn btn-icon" id="hubLink" href="../index.html">Hub ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap" id="top">
+    <!-- ============================================================
+         LAYER 0 · VISUAL HERO (First Screen: Hook Eye First, Zero Wall of Text)
+         ============================================================ -->
+    <section class="hero">
+      <div>
+        <div class="hero-pill" id="heroPill">● 2026 FRONTIER OBSERVATORY · CODE-CENTRIC RSI</div>
+        <h1 id="heroH1">Can Robots Rewrite<br/><em>How They Improve?</em></h1>
+        <p class="hero-lead" id="heroLead">
+          A visual landscape tracking how Robot-Use Agents evolve from zero-shot harnesses and URDF code toward verified, self-improving physical autonomy.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-lg btn-crimson" href="#atlas" id="ctaPrimary">Explore 2D Frontier Atlas ↓</a>
+          <a class="btn btn-lg" href="#arena" id="ctaSecondary">Benchmark Ledger ↓</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <span class="reg-mark reg-tl"></span><span class="reg-mark reg-tr"></span>
+        <span class="reg-mark reg-bl"></span><span class="reg-mark reg-br"></span>
+        <img src="hero_rua_blueprint.jpg?v=origami" alt="Code-Centric RSI Origami Illustration — Self-Improving Robot-Use Agents" />
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LAYER 1 · INTERACTIVE 2D FRONTIER ATLAS (Hover/Click to Reveal)
+         ============================================================ -->
+    <section class="atlas-sec" id="atlas">
+      <div class="sec-intro">
+        <div>
+          <div class="sec-kicker" id="aKicker">01 · 2D LANDSCAPE</div>
+          <h2 class="sec-title" id="aTitle">Loop Depth × Physical Grounding</h2>
+        </div>
+      </div>
+
+      <div class="atlas-shell">
+        <div class="atlas-card">
+          <div class="atlas-bar">
+            <span class="mono" style="font-size:11px;font-weight:700;color:var(--muted);">2D FRONTIER ATLAS</span>
+            <div class="path-pills">
+              <button class="path-pill" data-path="Path 1" onclick="togglePath('Path 1')">Path 1 · Bar</button>
+              <button class="path-pill" data-path="Path 2" onclick="togglePath('Path 2')">Path 2 · URDF</button>
+              <button class="path-pill" data-path="Path 3" onclick="togglePath('Path 3')">Path 3 · SI→RSI</button>
+              <button class="path-pill" onclick="clearAtlasPath()">Clear</button>
+            </div>
+          </div>
+
+          <div class="atlas-stage">
+            <svg id="atlasSvg" viewBox="0 0 900 426" aria-label="Interactive 2D Frontier Atlas"></svg>
+            <div id="atlasTip"></div>
+          </div>
+
+          <div class="atlas-legend">
+            <div class="legend-items">
+              <span class="leg"><span class="dot" style="background:var(--cobalt)"></span>Fixed</span>
+              <span class="leg"><span class="dot" style="background:var(--indigo)"></span>SI</span>
+              <span class="leg"><span class="dot" style="background:var(--crimson)"></span>RSI</span>
+              <span class="leg"><span class="dot-ring"></span>Multi-Body / URDF</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="inspector-card">
+          <div class="insp-head">
+            <span class="insp-head-lbl" id="inspHeader">NODE INSPECTOR</span>
+            <button class="mini-btn" id="unpinBtn" style="display:none;" onclick="unpinPaper()">Clear</button>
+          </div>
+          <div class="insp-body" id="inspBody"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LAYER 2 · PROTOCOL-STRATIFIED BENCHMARK LEDGER
+         ============================================================ -->
+    <section class="arena-sec" id="arena">
+      <div class="sec-intro">
+        <div>
+          <div class="sec-kicker" id="bKicker">02 · PROTOCOL-STRATIFIED BENCHMARKS</div>
+          <h2 class="sec-title" id="bTitle">Benchmark Ledger × Protocol Scope</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="btn" onclick="openSubmitModal()" id="bSubmitBtn">+ Submit Result</button>
+        </div>
+      </div>
+
+      <div class="arena-toolbar">
+        <div class="arena-tabs" id="arenaTabs"></div>
+        <div class="arena-filters" id="arenaLoopFilters">
+          <button class="chip-btn" id="fullOnlyBtn" onclick="toggleFullOnly()">Full Suite Only</button>
+          <button class="chip-btn active" data-loop="" onclick="setArenaLoop('')">All</button>
+          <button class="chip-btn" data-loop="Fixed Harness" onclick="setArenaLoop('Fixed Harness')">Fixed</button>
+          <button class="chip-btn" data-loop="Cross-Task SI" onclick="setArenaLoop('Cross-Task SI')">SI</button>
+          <button class="chip-btn" data-loop="Recursive RSI" onclick="setArenaLoop('Recursive RSI')">RSI</button>
+        </div>
+      </div>
+
+      <div class="arena-note" id="arenaSub"></div>
+
+      <div id="arenaContainer"></div>
+    </section>
+
+    <!-- ============================================================
+         LAYER 3 · SIDE-BY-SIDE ARCHITECTURE COMPARATOR
+         ============================================================ -->
+    <section class="compare-sec" id="compare">
+      <div class="sec-intro">
+        <div>
+          <div class="sec-kicker" id="cKicker">03 · SIDE-BY-SIDE ARCHITECTURE DIFF</div>
+          <h2 class="sec-title" id="cTitle">Compare RUA Harnesses &amp; Evolution Loops</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" onclick="copyCompareMd()" id="cmpMdBtn">Copy Markdown</button>
+          <button class="btn" onclick="copyCompareLatex()" id="cmpTexBtn">Copy LaTeX</button>
+        </div>
+      </div>
+
+      <div class="preset-bar">
+        <div class="preset-pills" id="presetPills"></div>
+        <div class="compare-add-wrap">
+          <select class="compare-select" id="compareAddSelect" onchange="addCompareFromSelect(this)">
+            <option value="">+ Add system to compare (max 4)...</option>
+          </select>
+          <button class="btn btn-icon" onclick="clearCompare()">Clear</button>
+        </div>
+      </div>
+
+      <div class="compare-shell" id="compareShell"></div>
+    </section>
+
+    <!-- ============================================================
+         LAYER 4 · TABBED, PROGRESSIVELY-DISCLOSED DEEP DIVE
+         ============================================================ -->
+    <section class="deep-sec" id="deepdive">
+      <div class="sec-intro">
+        <div>
+          <div class="sec-kicker" id="dKicker">04 · PROGRESSIVE DEEP DIVE</div>
+          <h2 class="sec-title" id="dTitle">Catalog &amp; Empirical Audits</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" onclick="exportFilteredBibtex()" id="bibBtn">Copy BibTeX</button>
+          <button class="btn" onclick="exportFilteredLatex()" id="texBtn">Copy LaTeX Table</button>
+        </div>
+      </div>
+
+      <div class="deck-tabs">
+        <div class="tab-bar">
+          <button class="tab-btn active" id="tabCatalogBtn" onclick="switchTab('catalog')">Curated Catalog</button>
+          <button class="tab-btn" id="tabAuditsBtn" onclick="switchTab('audits')">⚠ Reality Check Audits</button>
+        </div>
+      </div>
+
+      <!-- TAB A: Curated Catalog (Clean 1-Line Expandable Rows) -->
+      <div id="catalogPane">
+        <div class="filter-bar">
+          <input type="search" id="searchInput" placeholder="Search system, URDF, ROS 2, RoboDojo, arXiv ID..." oninput="renderCatalog()" />
+          <button class="chip-btn" id="recent14Btn" onclick="toggleRecent14()">⚡ New 14d</button>
+          <select id="loopFilter" onchange="renderCatalog(); drawAtlas();">
+            <option value="">All Loop Depths</option>
+            <option value="Fixed Harness">Fixed Harness</option>
+            <option value="Cross-Task SI">Cross-Task SI</option>
+            <option value="Recursive RSI">Recursive Self-Improvement (RSI)</option>
+            <option value="Benchmark / Verification">Benchmark / Verification</option>
+            <option value="Survey / Roadmap">Survey / Roadmap</option>
+          </select>
+          <select id="bodyFilter" onchange="renderCatalog(); drawAtlas();">
+            <option value="">All Bodies</option>
+            <option value="URDF Zero-Shot">URDF Zero-Shot</option>
+            <option value="Multi-Real">Multi-Real</option>
+            <option value="Multi-Body">Multi-Body</option>
+            <option value="Multi-Sim">Multi-Sim</option>
+            <option value="Single">Single</option>
+          </select>
+          <select id="evalFilter" onchange="renderCatalog(); drawAtlas();">
+            <option value="">All Grounding</option>
+            <option value="Real">Real</option>
+            <option value="Sim-to-Real">Sim-to-Real</option>
+            <option value="Pure-Sim">Pure-Sim</option>
+            <option value="Survey / Audit">Survey / Audit</option>
+          </select>
+          <select id="openFilter" onchange="renderCatalog(); drawAtlas();">
+            <option value="">All Openness</option>
+            <option value="Yes">Open Models: Yes</option>
+            <option value="Partial">Partial</option>
+            <option value="Proprietary">Proprietary</option>
+          </select>
+          <button class="btn" onclick="resetFilters()">Reset</button>
+        </div>
+
+        <div class="list-shell" id="catalogList"></div>
+      </div>
+
+      <!-- TAB B: Reality Check Audits -->
+      <div id="auditsPane" style="display:none;">
+        <div class="rc-grid" id="rcGrid"></div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Awesome Self-Improving RUA · Code-Centric RSI Survey</span>
+      <span>MIT License</span>
+    </footer>
+  </div>
+
+  <!-- Floating Compare Dock -->
+  <div id="compareDock"></div>
+
+  <!-- Submit Paper / Benchmark Result Modal -->
+  <div class="modal-backdrop" id="submitModal" onclick="if(event.target===this) closeSubmitModal();">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="sec-kicker" style="margin-bottom:2px;">COMMUNITY CONTRIBUTION</div>
+          <h3 class="sec-title" style="font-size:22px;" id="submitTitle">Submit Paper or Benchmark Result</h3>
+        </div>
+        <button class="mini-btn" onclick="closeSubmitModal()">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 14px;" id="submitDesc">
+        Fill in verifiable arXiv details and benchmark protocol below to generate a schema-ready JSON snippet for local use.
+      </p>
+      <div class="modal-grid">
+        <div>
+          <label class="field-lbl">System Short Name *</label>
+          <input class="field-inp" id="subName" placeholder="e.g. PyRUA-REAL" oninput="updateSubmitPreview()" />
+        </div>
+        <div>
+          <label class="field-lbl">arXiv ID / Paper URL *</label>
+          <input class="field-inp" id="subArxiv" placeholder="e.g. 2611.06768" oninput="updateSubmitPreview()" />
+        </div>
+        <div>
+          <label class="field-lbl">Loop Depth</label>
+          <select class="field-inp" id="subLoop" onchange="updateSubmitPreview()">
+            <option value="Fixed Harness">Fixed Harness</option>
+            <option value="Cross-Task SI">Cross-Task SI</option>
+            <option value="Recursive RSI">Recursive Self-Improvement (RSI)</option>
+            <option value="Benchmark / Verification">Benchmark / Verification</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl">Physical Grounding</label>
+          <select class="field-inp" id="subEval" onchange="updateSubmitPreview()">
+            <option value="Real">Real (On-Hardware)</option>
+            <option value="Sim-to-Real">Sim-to-Real</option>
+            <option value="Pure-Sim">Pure-Sim</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl">Benchmark &amp; Reported Score</label>
+          <input class="field-inp" id="subBench" placeholder="e.g. RoboDojo: 84.4% SR (42 tasks)" oninput="updateSubmitPreview()" />
+        </div>
+        <div>
+          <label class="field-lbl">Base Model &amp; Code URL</label>
+          <input class="field-inp" id="subModel" placeholder="e.g. Qwen3.8 + https://github.com/..." oninput="updateSubmitPreview()" />
+        </div>
+      </div>
+      <pre class="json-preview" id="submitJsonPreview"></pre>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button class="btn" onclick="copySubmitJson()">Copy JSON Snippet</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">Copied!</div>
+
+  <script src="data.js"></script>
+  <script>
+    const __PREVIEW_SLUGS = {
+      "Awesome-Code-Centric-RSI": "",
+      "Awesome-Self-Improving-SWE": "swe",
+      "Awesome-Self-Improving-CUA": "cua",
+      "Awesome-Self-Improving-SciComp": "scicomp",
+      "Awesome-Self-Improving-Visual-Creation": "visual",
+      "Awesome-Self-Improving-RUA": "rua",
+      "Awesome-Self-Improving-Labs": "labs"
+    };
+    function __previewUrl(repoName) {
+      const slug = __PREVIEW_SLUGS[repoName] ?? "";
+      const isFile = window.location.protocol === "file:";
+      const isRoot = false;
+      const args=new URLSearchParams(location.search);
+      const args2=new URLSearchParams();
+      for (const field of ['talk','from','deck','via']) if(args.has(field))args2.set(field,args.get(field));
+      if(lang==='zh')args2.set('lang','zh');
+      return (isRoot?'./':'../')+(slug?slug+'/':'')+'index.html'+(args2.toString()?'?'+args2.toString():'');
+    }
+
+    const DATA = window.RUA_DATA || { config: {}, benchmarks: { tabs: [], compare_presets: [] }, papers: [] };
+    const CONFIG = DATA.config || {};
+    const BENCHMARKS = DATA.benchmarks || { tabs: [], compare_presets: [] };
+    const PAPERS = DATA.papers;
+    const PAPER_MAP = Object.fromEntries(PAPERS.map(p => [p.id, p]));
+    const RECENT_CUTOFF = "2026-11";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let lang = urlParams.get("lang") || "en";
+    let theme = urlParams.get("theme") || localStorage.getItem("rua_theme") || "light";
+    let activePath = urlParams.get("path") || "";
+    let activeTab = "catalog";
+    let activeBenchKey = (BENCHMARKS.tabs[0] && BENCHMARKS.tabs[0].key) || "robodojo";
+    let arenaLoopFilter = "";
+    let fullSuiteOnly = false;
+    let onlyRecent14 = false;
+    let showAllCatalog = false;
+    let compareIds = (BENCHMARKS.compare_presets[0] && BENCHMARKS.compare_presets[0].ids.slice(0, 4)) || [];
+    let dockVisible = false;
+    let pinnedId = null;
+    let hoveredId = null;
+    let openRows = new Set();
+
+    document.documentElement.setAttribute("data-theme", theme);
+
+    const TRACE_PATHS = {
+      "Path 1": { color: "var(--cobalt)", ids: ["wang2026justrua", "yuan2026unirobotagent", "chu2026openrua"] },
+      "Path 2": { color: "var(--teal)", ids: ["eaisys2026", "wang2026unicraft", "sun2026reset_1894", "wang2026harnesspai"] },
+      "Path 3": { color: "var(--crimson)", ids: ["fan2026embodiedharness", "wen2026roborsi", "li2026improve", "wang2026pyruareal_6768"] }
+    };
+
+    const ALWAYS_LABEL = new Set([
+      "chu2026openrua", "yuan2026unirobotagent", "wang2026justrua", "liang2022code",
+      "wang2026harnesspai", "ge2026urai", "wang2026unicraft", "eaisys2026", "tan2026forca",
+      "wen2026roborsi", "xiao2026enpire", "lu2026aspire", "li2026embodiedevo", "huang2026rax",
+      "ma2024eureka", "chen2026recursia", "fan2026embodiedharness", "dai2026navrsi",
+      "li2026improve", "zhang2026hyperagents", "wang2026stops"
+    ]);
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function toggleTheme() {
+      theme = theme === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("rua_theme", theme);
+      updateControlsText();
+      drawAtlas();
+    }
+
+    function toggleLang() {
+      lang = lang === "en" ? "zh" : "en";
+      updateControlsText();
+      renderInspector(pinnedId ? PAPERS.find(x => x.id === pinnedId) : null);
+      renderCatalog();
+      renderAudits();
+      drawAtlas();
+    }
+
+    function renderConstellation() {
+      document.documentElement.lang=lang;
+      try {const u=new URL(location.href);u.searchParams.set('lang',lang); history.replaceState(null,'',u)} catch {}
+      const bar = document.getElementById("constellationBar");
+      if (!bar || !CONFIG.constellation) return;
+      bar.innerHTML = CONFIG.constellation.map(c => {
+        const lbl = lang === "zh" ? c.short_zh : c.short;
+        const url = __previewUrl(c.name);
+        return c.name === CONFIG.repo_name
+          ? `<span class="c-active">● ${lbl}</span>`
+          : `<a href="${url}">${lbl}</a>`;
+      }).join('<span style="opacity:.35">/</span>');
+    }
+
+    function updateControlsText() {
+      renderConstellation(); const hl=document.getElementById("hubLink"); if(hl) hl.href=__previewUrl("Awesome-Code-Centric-RSI");
+      document.getElementById("themeBtn").textContent = theme === "light"
+        ? (lang === "en" ? "☾ Dark" : "☾ 暗色")
+        : (lang === "en" ? "☀ Light" : "☀ 亮色");
+      document.getElementById("langBtn").textContent = lang === "en" ? "中文" : "EN";
+
+      const zh = lang === "zh";
+      document.getElementById("nav1").textContent = zh ? "01 · 2D 版图" : "01 · 2D Atlas";
+      document.getElementById("nav2").textContent = zh ? "02 · 基准横评" : "02 · Benchmarks";
+      document.getElementById("nav3").textContent = zh ? "03 · 架构对比" : "03 · System Diff";
+      document.getElementById("nav4").textContent = zh ? "04 · 文献目录" : "04 · Catalog";
+      document.getElementById("submitNavBtn").textContent = zh ? "+ 提交收录" : "+ Submit";
+      document.getElementById("heroPill").textContent = zh
+        ? "● 2026 前沿观测站 · 《以代码为中心的 RSI》伴生库"
+        : "● 2026 FRONTIER OBSERVATORY · CODE-CENTRIC RSI";
+      document.getElementById("heroH1").innerHTML = zh
+        ? "机器人能否重写<br/><em>自己的进化方式？</em>"
+        : "Can Robots Rewrite<br/><em>How They Improve?</em>";
+      document.getElementById("heroLead").textContent = zh
+        ? "一份循序渐进的可视化图谱，追踪 Robot-Use Agents 如何从零样本脚手架与 URDF 代码，走向可验证的物理世界自我改进。"
+        : "A visual landscape tracking how Robot-Use Agents evolve from zero-shot harnesses and URDF code toward verified, self-improving physical autonomy.";
+      document.getElementById("ctaPrimary").textContent = zh ? "探索 2D 前沿版图 ↓" : "Explore 2D Frontier Atlas ↓";
+      document.getElementById("ctaSecondary").textContent = zh ? "基准评测账本 ↓" : "Benchmark Ledger ↓";
+      document.getElementById("aKicker").textContent = zh ? "01 · 2D 前沿版图" : "01 · 2D LANDSCAPE";
+      document.getElementById("aTitle").textContent = zh ? "演化闭环深度 × 物理落地层级" : "Loop Depth × Physical Grounding";
+      document.getElementById("bKicker").textContent = zh ? "02 · 分口径基准评测账本" : "02 · PROTOCOL-STRATIFIED BENCHMARKS";
+      document.getElementById("bTitle").textContent = zh ? "按评测口径分组 · 不混排名次" : "Benchmark Ledger × Protocol Scope";
+      document.getElementById("bSubmitBtn").textContent = zh ? "+ 提交成绩" : "+ Submit Result";
+      document.getElementById("fullOnlyBtn").textContent = zh ? "仅看标准全集" : "Full Suite Only";
+      document.getElementById("cKicker").textContent = zh ? "03 · SIDE-BY-SIDE 架构对比" : "03 · SIDE-BY-SIDE ARCHITECTURE DIFF";
+      document.getElementById("cTitle").textContent = zh ? "并排拆解 RUA 脚手架与闭环" : "Compare RUA Harnesses & Evolution Loops";
+      document.getElementById("cmpMdBtn").textContent = zh ? "复制 Markdown" : "Copy Markdown";
+      document.getElementById("cmpTexBtn").textContent = zh ? "复制 LaTeX" : "Copy LaTeX";
+      document.getElementById("dKicker").textContent = zh ? "04 · 文献目录与审计" : "04 · CATALOG & AUDITS";
+      document.getElementById("dTitle").textContent = zh ? "结构化目录与实证审计" : "Catalog & Empirical Audits";
+      document.getElementById("bibBtn").textContent = zh ? "复制 BibTeX" : "Copy BibTeX";
+      document.getElementById("texBtn").textContent = zh ? "导出 LaTeX 表" : "Copy LaTeX Table";
+
+      const recentCount = PAPERS.filter(p => p.date >= RECENT_CUTOFF).length;
+      const rBtn = document.getElementById("recent14Btn");
+      if (rBtn) rBtn.textContent = zh ? `⚡ 本月新文 (${recentCount})` : `⚡ Nov '26 (${recentCount})`;
+
+      const rcCount = PAPERS.filter(p => p.reality_check).length;
+      document.getElementById("tabCatalogBtn").textContent = zh ? "精选文献目录" : "Curated Catalog";
+      document.getElementById("tabAuditsBtn").textContent = zh ? "⚠ 避坑实证审计" : "⚠ Reality Check Audits";
+      renderArena();
+      renderComparator();
+      populateCompareSelect();
+    }
+
+    function loopColor(depth) {
+      if (depth === "Fixed Harness") return "var(--cobalt)";
+      if (depth === "Within-Episode Repair") return "var(--teal)";
+      if (depth === "Cross-Task SI") return "var(--indigo)";
+      if (depth === "Recursive RSI") return "var(--crimson)";
+      return "var(--muted)";
+    }
+
+    function loopTagClass(depth) {
+      if (depth === "Fixed Harness") return "t-fixed";
+      if (depth === "Within-Episode Repair") return "t-repair";
+      if (depth === "Cross-Task SI") return "t-si";
+      if (depth === "Recursive RSI") return "t-rsi";
+      if (depth === "Survey / Roadmap") return "t-survey";
+      return "t-eval";
+    }
+
+    function loopLabel(depth) {
+      return depth === "Recursive RSI" ? "Recursive (RSI)" : depth;
+    }
+
+    function jumpWithPath(pid) {
+      activePath = pid;
+      document.querySelectorAll(".path-pill").forEach(b => b.classList.toggle("active", b.dataset.path === activePath));
+      drawAtlas();
+      document.getElementById("atlas").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function jumpToFrontier() {
+      activePath = "Path 3";
+      document.querySelectorAll(".path-pill").forEach(b => b.classList.toggle("active", b.dataset.path === "Path 3"));
+      drawAtlas();
+      document.getElementById("atlas").scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast(lang === "en" ? "Tracing Path 3 into the empty top-right Open Frontier" : "已为你连线 Path 3 直指右上角空白前沿");
+    }
+
+    function togglePath(pid) {
+      activePath = activePath === pid ? "" : pid;
+      document.querySelectorAll(".path-pill").forEach(b => b.classList.toggle("active", b.dataset.path === activePath));
+      drawAtlas();
+    }
+
+    function clearAtlasPath() {
+      activePath = "";
+      pinnedId = null;
+      document.querySelectorAll(".path-pill").forEach(b => b.classList.remove("active"));
+      renderInspector(null);
+      drawAtlas();
+    }
+
+    function getAtlasCoords() {
+      const systems = PAPERS.filter(p => !["Benchmark / Verification", "Survey / Roadmap"].includes(p.loop_depth) && p.atlas_featured !== false);
+      const colOf = p => {
+        if (p.loop_depth === "Fixed Harness") return 0;
+        if (p.loop_depth === "Cross-Task SI") return 1;
+        return 2;
+      };
+      const rowOf = p => {
+        if (p.evaluation === "Real") return 0;
+        if (p.evaluation === "Sim-to-Real") return 1;
+        return 2;
+      };
+      const buckets = {};
+      systems.forEach(p => {
+        const key = `${colOf(p)}-${rowOf(p)}`;
+        (buckets[key] = buckets[key] || []).push(p);
+      });
+      const left = 122, top = 28, cellW = 254, cellH = 114;
+      const coords = {};
+      Object.entries(buckets).forEach(([key, arr]) => {
+        const [c, r] = key.split("-").map(Number);
+        arr.sort((a, b) => a.date.localeCompare(b.date));
+        const shown = arr.slice(-6);
+        const n = shown.length;
+        const colsInCell = n <= 3 ? 1 : 2;
+        shown.forEach((p, idx) => {
+          const subC = idx % colsInCell;
+          const subR = Math.floor(idx / colsInCell);
+          const rowsInCell = Math.ceil(n / colsInCell);
+          const xPad = colsInCell === 1 ? 24 : (subC === 0 ? 15 : 139);
+          const yPadTop = 4;
+          const availH = cellH - yPadTop - 6;
+          const yStep = availH / (rowsInCell + 1);
+          coords[p.id] = { x: left + c * cellW + xPad, y: top + r * cellH + yPadTop + yStep * (subR + 1), colsInCell, paper: p };
+        });
+      });
+      return coords;
+    }
+
+    function drawAtlas() {
+      const svg = document.getElementById("atlasSvg");
+      const coords = getAtlasCoords();
+      const filteredSet = new Set(getFilteredPapers().map(p => p.id));
+      const isDark = theme === "dark";
+      const gridStroke = isDark ? "rgba(148,163,184,0.22)" : "rgba(15,23,42,0.14)";
+      const axisInk = isDark ? "#CBD5E1" : "#334155";
+      const subInk = isDark ? "#94A3B8" : "#64748B";
+      const cellBg = isDark ? "rgba(11,17,32,0.52)" : "rgba(248,247,244,0.62)";
+
+      const left = 122, top = 28, cellW = 254, cellH = 114, nCols = 3, nRows = 3, totalW = cellW * nCols, totalH = cellH * nRows;
+      const colLabels = lang === "en"
+        ? [["1 · Fixed Harness", "Zero-shot & within-episode"], ["2 · Self-Improving (SI)", "Evolving code & skills"], ["3 · Recursive (RSI)", "Self-revising improver"]]
+        : [["1 · 固定脚手架", "零样本与单回合恢复"], ["2 · 自我改进 (SI)", "演化代码与技能"], ["3 · 递归前沿 (RSI)", "修订改进器自身"]];
+      const rowLabels = lang === "en"
+        ? [["Real", "On-Hardware"], ["Sim-to-Real", "Sim → Hardware"], ["Pure-Sim", "Simulation-Only"]]
+        : [["Real", "真实硬件闭环"], ["Sim-to-Real", "仿真到真机"], ["Pure-Sim", "纯仿真环境"]];
+
+      let out = `
+        <defs>
+          <pattern id="fHatch" width="9" height="9" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0" x2="0" y2="9" stroke="var(--crimson)" stroke-opacity="0.22" stroke-width="1.5"/>
+          </pattern>
+          <marker id="trArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--crimson)"/>
+          </marker>
+        </defs>
+        <rect x="${left}" y="${top}" width="${totalW}" height="${totalH}" rx="4" fill="${cellBg}" stroke="${gridStroke}" stroke-width="1.2"/>
+      `;
+
+      const tints = ["var(--cobalt-soft)", "var(--indigo-soft)", "var(--crimson-soft)"];
+      for (let c = 0; c < nCols; c++) {
+        out += `<rect x="${left + c * cellW}" y="${top}" width="${cellW}" height="${totalH}" fill="${tints[c]}" fill-opacity="0.36"/>`;
+      }
+      for (let c = 1; c < nCols; c++) {
+        out += `<line x1="${left + c * cellW}" y1="${top}" x2="${left + c * cellW}" y2="${top + totalH}" stroke="${gridStroke}" stroke-dasharray="3,4"/>`;
+      }
+      for (let r = 1; r < nRows; r++) {
+        out += `<line x1="${left}" y1="${top + r * cellH}" x2="${left + totalW}" y2="${top + r * cellH}" stroke="${gridStroke}" stroke-dasharray="3,4"/>`;
+      }
+
+      // Top-right frontier anchor for optional trace path endpoints (no redundant hatched overlay)
+      const fx = left + 2 * cellW + 6, fy = top + 6, fw = cellW - 12, fh = cellH - 12;
+
+      // JustRUA Bar cleanly sitting on Pure-Sim / Sim-to-Real boundary
+      const barY = top + 2 * cellH;
+      out += `
+        <line x1="${left}" y1="${barY}" x2="${left + 2 * cellW}" y2="${barY}" stroke="var(--amber)" stroke-opacity="0.72" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <rect x="${left + 16}" y="${barY - 8.5}" width="174" height="17" rx="4" fill="var(--surface)" stroke="var(--amber-border)"/>
+        <text x="${left + 103}" y="${barY + 3}" font-family="var(--mono)" font-size="8.4" font-weight="700" fill="var(--amber)" text-anchor="middle">JustRUA Bar · 50.3 Fixed</text>
+      `;
+
+      rowLabels.forEach(([l1, l2], r) => {
+        const y = top + r * cellH + cellH / 2;
+        out += `
+          <text x="${left - 12}" y="${y - 3}" font-size="11.2" font-weight="700" fill="${axisInk}" text-anchor="end">${l1}</text>
+          <text x="${left - 12}" y="${y + 11}" font-size="9.4" fill="${subInk}" text-anchor="end">${l2}</text>
+        `;
+      });
+      colLabels.forEach(([l1, l2], c) => {
+        const x = left + c * cellW + cellW / 2;
+        const y = top + totalH + 22;
+        out += `
+          <text x="${x}" y="${y}" font-size="11.2" font-weight="700" fill="${axisInk}" text-anchor="middle">${l1}</text>
+          <text x="${x}" y="${y + 14}" font-size="9.5" fill="${subInk}" text-anchor="middle">${l2}</text>
+        `;
+      });
+
+      if (activePath && TRACE_PATHS[activePath]) {
+        const tp = TRACE_PATHS[activePath];
+        const pts = tp.ids.map(id => id === "__FRONTIER__" ? { x: fx + fw / 2, y: fy + fh / 2 } : coords[id]).filter(Boolean);
+        if (pts.length > 1) {
+          let d = `M ${pts[0].x} ${pts[0].y}`;
+          for (let i = 1; i < pts.length; i++) {
+            const mx = (pts[i - 1].x + pts[i].x) / 2;
+            const my = (pts[i - 1].y + pts[i].y) / 2 - 14;
+            d += ` Q ${mx} ${my}, ${pts[i].x} ${pts[i].y}`;
+          }
+          out += `<path class="trace-line" d="${d}" fill="none" stroke="${tp.color}" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#trArrow)"/>`;
+        }
+      }
+
+      const traceSet = activePath && TRACE_PATHS[activePath] ? new Set(TRACE_PATHS[activePath].ids) : null;
+      Object.values(coords).forEach(({ x, y, colsInCell, paper }) => {
+        const inFilter = filteredSet.has(paper.id);
+        const inTrace = !traceSet || traceSet.has(paper.id);
+        const dimmed = (!inFilter || !inTrace) && pinnedId !== paper.id && hoveredId !== paper.id;
+        const col = loopColor(paper.loop_depth);
+        const isMulti = ["URDF Zero-Shot", "Multi-Real", "Multi-Sim", "Multi-Body"].includes(paper.cross_embodiment);
+        const isFocus = pinnedId === paper.id || hoveredId === paper.id;
+        const rOuter = isFocus ? 9.5 : (isMulti ? 7.0 : 5.4);
+        const showLabel = true;
+        let shortLbl = paper.short_name
+          .replace("Code as Policies", "CaP '22")
+          .replace("uni-robot-agent (Open-RUA)", "uni-robot")
+          .replace("Embodied-Harness", "Emb.-Harness")
+          .replace("Real2Worlds2Real", "Real2W2R")
+          .replace("Compounding Physical RSI", "Compounding RSI")
+          .replace("Embodied Turing Machines", "Embodied TM")
+          .replace("Agent on Guard (AoG)", "AoG")
+          .replace("Skill-RSI (Compile Once)", "Skill-RSI")
+          .replace("Native Sim-Trained RUA", "Native RUA")
+          .replace(" (Open-RUA)", "").replace(" (Open Project)", "").replace(" RoboCasa Study", "").replace(" (Embodied TM)", "");
+        const maxLen = colsInCell === 2 ? 15 : 22;
+        if (shortLbl.length > maxLen) shortLbl = shortLbl.slice(0, maxLen - 1) + "…";
+        const fontSz = isFocus ? 10.6 : (colsInCell === 2 ? 9.3 : 9.8);
+
+        out += `<g class="atlas-node ${dimmed ? 'dimmed' : ''}" onmouseenter="onNodeEnter(event,'${paper.id}')" onmouseleave="onNodeLeave()" onclick="onNodeClick('${paper.id}')">`;
+        if (isFocus) out += `<circle cx="${x}" cy="${y}" r="14" fill="${col}" fill-opacity="0.16"/>`;
+        if (isMulti) {
+          out += `<circle cx="${x}" cy="${y}" r="${rOuter}" fill="var(--surface)" stroke="${col}" stroke-width="2"/>`;
+          out += `<circle cx="${x}" cy="${y}" r="3.4" fill="${col}"/>`;
+        } else {
+          out += `<circle cx="${x}" cy="${y}" r="${rOuter}" fill="${col}" stroke="var(--surface)" stroke-width="1.3"/>`;
+        }
+        if (showLabel) {
+          out += `<text x="${x + 10}" y="${y + 3.4}" font-size="${fontSz}" font-weight="${isFocus ? 700 : 600}" fill="${axisInk}">${shortLbl}</text>`;
+        }
+        out += `</g>`;
+      });
+
+      svg.innerHTML = out;
+    }
+
+    function onNodeEnter(evt, id) {
+      hoveredId = id;
+      const p = PAPERS.find(x => x.id === id);
+      if (!p) return;
+      const tip = document.getElementById("atlasTip");
+      const rect = document.querySelector(".atlas-stage").getBoundingClientRect();
+      let left = evt.clientX - rect.left + 16;
+      let top = evt.clientY - rect.top - 12;
+      if (left + 275 > rect.width) left = Math.max(8, evt.clientX - rect.left - 280);
+      if (top + 120 > rect.height) top = Math.max(8, rect.height - 130);
+      tip.style.left = left + "px";
+      tip.style.top = top + "px";
+      tip.style.display = "block";
+      tip.innerHTML = `
+        <div style="font-weight:700;font-size:13px;margin-bottom:2px;">${p.short_name}</div>
+        <div class="mono" style="font-size:10.5px;color:var(--muted);margin-bottom:5px;">${p.date} · ${loopLabel(p.loop_depth)}</div>
+        <div style="color:var(--ink-2);line-height:1.42;">${p.summary}</div>
+      `;
+      if (!pinnedId) renderInspector(p);
+    }
+
+    function onNodeLeave() {
+      hoveredId = null;
+      document.getElementById("atlasTip").style.display = "none";
+      if (!pinnedId) renderInspector(null);
+    }
+
+    function onNodeClick(id) {
+      pinnedId = pinnedId === id ? null : id;
+      document.getElementById("atlasTip").style.display = "none";
+      renderInspector(pinnedId ? PAPERS.find(x => x.id === pinnedId) : null);
+      drawAtlas();
+    }
+
+    function unpinPaper() {
+      pinnedId = null;
+      renderInspector(null);
+      drawAtlas();
+    }
+
+    function inspectFrontierInPanel() {
+      pinnedId = "__FRONTIER__";
+      const realRsi = PAPERS.filter(p => p.loop_depth === "Recursive RSI" && p.evaluation === "Real");
+      const allRsi = PAPERS.filter(p => p.loop_depth === "Recursive RSI");
+      const rcCount = PAPERS.filter(p => p.reality_check).length;
+      document.getElementById("unpinBtn").style.display = "inline-block";
+      document.getElementById("inspHeader").textContent = lang === "en" ? "REAL-WORLD RSI FRONTIER" : "真机递归前沿简报";
+      document.getElementById("inspBody").innerHTML = `
+        <span class="tag t-rsi" style="align-self:flex-start;">✦ ${realRsi.length} REAL-WORLD · ${allRsi.length} TOTAL RSI</span>
+        <h3 class="insp-title">${lang === "en" ? "Real-World Physical RSI Frontier" : "真实硬件递归自改进前沿"}</h3>
+        <div class="insp-kv">
+          <span class="insp-k">Loop Depth</span><span class="insp-v">Recursive Self-Improvement (RSI)</span>
+          <span class="insp-k">Grounding</span><span class="insp-v">Real (On-Hardware)</span>
+          <span class="insp-k">Pioneers</span><span class="insp-v">${realRsi.map(p => p.short_name).join(", ") || "Open"}</span>
+          <span class="insp-k">Baseline Bar</span><span class="insp-v">&gt; JustRUA Fixed Bar</span>
+        </div>
+        <p style="font-size:12.6px;color:var(--ink-2);margin:0;line-height:1.55;">
+          ${lang === "en"
+            ? "First real-world physical RSI pioneers (PyRUA-REAL, InstAgent, EndoRSI) now populate the top-right quadrant—yet autonomous, long-horizon, cross-embodiment physical RSI with verified safety envelopes remains a wide-open frontier."
+            : "首批真机物理递归系统（PyRUA-REAL、InstAgent、EndoRSI）已进入右上角前沿象限，但具备严格安全边界与跨本体泛化的长程自主物理 RSI 仍处于早期突破阶段。"}
+        </p>
+        <div class="insp-actions">
+          <button class="btn btn-crimson" style="width:100%;justify-content:center;" onclick="switchTab('audits'); document.getElementById('deepdive').scrollIntoView({behavior:'smooth'});">
+            ${lang === "en" ? `Read the ${rcCount} Reality Checks ↓` : `查看 ${rcCount} 项避坑实证审计 ↓`}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderInspector(paper) {
+      const box = document.getElementById("inspBody");
+      const unpin = document.getElementById("unpinBtn");
+      const hdr = document.getElementById("inspHeader");
+
+      if (!paper) {
+        unpin.style.display = "none";
+        hdr.textContent = lang === "en" ? "NODE INSPECTOR" : "节点检视器";
+        box.innerHTML = `
+          <div class="insp-idle">
+            <div class="insp-idle-icon">✦</div>
+            <h3>${lang === "en" ? "Select a Point on the Atlas" : "点击版图任意节点"}</h3>
+            <p>${lang === "en"
+              ? "Hover for a quick preview, or click any paper on the atlas to open its full technical dossier and BibTeX here."
+              : "鼠标悬停即可速览，点击版图任意论文圆点即可在此展开完整档案与 BibTeX。"}</p>
+            <button class="btn btn-crimson" onclick="inspectFrontierInPanel()">
+              ${lang === "en" ? "Inspect the Real-World RSI Frontier" : "检视右上角真机 RSI 前沿"}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      unpin.style.display = pinnedId ? "inline-block" : "none";
+      hdr.textContent = pinnedId ? (lang === "en" ? "PINNED DOSSIER" : "已锁定档案") : (lang === "en" ? "LIVE PREVIEW" : "实时预览");
+      box.innerHTML = `
+        <div>
+          <span class="tag ${loopTagClass(paper.loop_depth)}" style="margin-bottom:6px;display:inline-block;">${loopLabel(paper.loop_depth)}</span>
+          <h3 class="insp-title">${paper.short_name}</h3>
+          <div class="insp-fulltitle">${paper.title}</div>
+          <div class="mono" style="font-size:10.8px;color:var(--muted);margin-top:4px;">${paper.authors} · ${paper.date}</div>
+        </div>
+        <div class="insp-kv">
+          <span class="insp-k">Interface</span><span class="insp-v">${paper.interface}</span>
+          <span class="insp-k">Cross-Body</span><span class="insp-v">${paper.cross_embodiment}</span>
+          <span class="insp-k">Grounding</span><span class="insp-v">${paper.evaluation}</span>
+          <span class="insp-k">Open / Bar</span><span class="insp-v">${paper.open_models} / ${paper.controlled_baseline}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--ink-2);line-height:1.5;">${paper.summary}</div>
+        ${paper.reality_check ? `<div class="insp-warn"><strong>⚠ Audit:</strong> ${paper.reality_note}</div>` : ""}
+        <div class="insp-actions">
+          ${paper.paper_url ? `<a class="btn btn-crimson" href="${paper.paper_url}" target="_blank">Paper ↗</a>` : ""}
+          ${paper.code_url ? `<a class="btn" href="${paper.code_url}" target="_blank">Code ↗</a>` : ""}
+          <button class="btn ${compareIds.includes(paper.id) ? 'btn-diff-on' : ''}" onclick="toggleCompare('${paper.id}', true)">${compareIds.includes(paper.id) ? '✓ In Diff' : '+ Diff'}</button>
+          <button class="btn" onclick="copyBib('${paper.id}')">BibTeX</button>
+        </div>
+      `;
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById("tabCatalogBtn").classList.toggle("active", tab === "catalog");
+      document.getElementById("tabAuditsBtn").classList.toggle("active", tab === "audits");
+      document.getElementById("catalogPane").style.display = tab === "catalog" ? "block" : "none";
+      document.getElementById("auditsPane").style.display = tab === "audits" ? "block" : "none";
+    }
+
+    function toggleRecent14() {
+      onlyRecent14 = !onlyRecent14;
+      document.getElementById("recent14Btn").classList.toggle("active", onlyRecent14);
+      renderCatalog();
+      drawAtlas();
+    }
+
+    function resetFilters() {
+      onlyRecent14 = false;
+      document.getElementById("recent14Btn").classList.remove("active");
+      document.getElementById("searchInput").value = "";
+      document.getElementById("loopFilter").value = "";
+      document.getElementById("bodyFilter").value = "";
+      document.getElementById("evalFilter").value = "";
+      document.getElementById("openFilter").value = "";
+      renderCatalog();
+      drawAtlas();
+    }
+
+    function getFilteredPapers() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const loop = document.getElementById("loopFilter").value;
+      const body = document.getElementById("bodyFilter").value;
+      const ev = document.getElementById("evalFilter").value;
+      const open = document.getElementById("openFilter").value;
+      return PAPERS.filter(p => {
+        if (onlyRecent14 && p.date < RECENT_CUTOFF) return false;
+        if (loop && p.loop_depth !== loop) return false;
+        if (body && p.cross_embodiment !== body) return false;
+        if (ev && p.evaluation !== ev) return false;
+        if (open && p.open_models !== open) return false;
+        if (q) {
+          const hay = `${p.short_name} ${p.title} ${p.authors} ${p.interface} ${p.summary} ${p.reality_note} ${p.arxiv_id}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function toggleRow(id) {
+      if (openRows.has(id)) openRows.delete(id);
+      else openRows.add(id);
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const items = getFilteredPapers();
+      const hasActiveFilter = onlyRecent14
+        || document.getElementById("searchInput").value.trim()
+        || document.getElementById("loopFilter").value
+        || document.getElementById("bodyFilter").value
+        || document.getElementById("evalFilter").value
+        || document.getElementById("openFilter").value;
+      const visible = (showAllCatalog || hasActiveFilter) ? items : items.slice(0, 12);
+
+      const list = document.getElementById("catalogList");
+      if (items.length === 0) {
+        list.innerHTML = `<div style="padding:36px;text-align:center;color:var(--muted);">0 works match this filter slice.</div>`;
+        return;
+      }
+
+      const rowsHtml = visible.map(p => {
+        const isOpen = openRows.has(p.id);
+        const inCmp = compareIds.includes(p.id);
+        const isNew = p.date >= RECENT_CUTOFF;
+        const shortLoop = p.loop_depth.replace("Fixed Harness", "Fixed").replace("Cross-Task SI", "SI").replace("Recursive RSI", "RSI").replace("Benchmark / Verification", "Eval").replace("Survey / Roadmap", "Survey");
+        return `
+          <div class="row-item ${isOpen ? 'open' : ''}">
+            <div class="row-head" onclick="toggleRow('${p.id}')">
+              <div>
+                <div class="row-name">
+                  ${p.short_name}
+                  ${isNew ? '<span class="new-pill">NEW</span>' : ''}
+                  <span class="mono" style="font-size:11px;color:var(--muted);font-weight:500;">${p.date}</span>
+                </div>
+                <div class="row-sub">${p.title}</div>
+              </div>
+              <div class="hide-sm row-tags"><span class="tag ${loopTagClass(p.loop_depth)}">${shortLoop}</span><span class="tag">${p.evaluation}</span></div>
+              <div style="white-space:nowrap;" onclick="event.stopPropagation();">
+                <button class="mini-btn ${inCmp ? 'btn-diff-on' : ''}" onclick="toggleCompare('${p.id}', true)">${inCmp ? '✓ Diff' : '+ Diff'}</button>
+                ${p.paper_url ? `<a class="mini-btn" href="${p.paper_url}" target="_blank">Paper ↗</a>` : ""}
+              </div>
+            </div>
+            <div class="row-detail">
+              <div class="detail-grid">
+                <div style="max-width:740px;">
+                  <div class="mono" style="font-size:11px;color:var(--muted);margin-bottom:6px;">
+                    ${p.authors}${p.arxiv_id ? ` · arXiv:${p.arxiv_id}` : ""} · ${p.interface} · Body: ${p.cross_embodiment} · Open: ${p.open_models}
+                  </div>
+                  <p style="margin:0 0 8px;line-height:1.55;">${p.summary}</p>
+                  ${p.reality_check ? `<div class="insp-warn" style="margin-top:8px;"><strong>⚠ Reality Check:</strong> ${p.reality_note}</div>` : ""}
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  ${p.code_url ? `<a class="btn" href="${p.code_url}" target="_blank">Code ↗</a>` : ""}
+                  <button class="btn" onclick="copyBib('${p.id}')">Copy BibTeX</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const moreHtml = (!hasActiveFilter && items.length > 12)
+        ? `<div class="load-more-bar"><button class="btn" onclick="showAllCatalog=!showAllCatalog;renderCatalog();">${
+            showAllCatalog
+              ? (lang === "zh" ? "收起列表 ▴" : "Collapse List ▴")
+              : (lang === "zh" ? `展开全部 ${items.length} 篇文献 ▾` : `Show All ${items.length} Works ▾`)
+          }</button></div>`
+        : "";
+      list.innerHTML = rowsHtml + moreHtml;
+    }
+
+    /* ============================================================
+       PROTOCOL-STRATIFIED BENCHMARK LEDGER MODULE
+       ============================================================ */
+    function setBenchTab(key) {
+      activeBenchKey = key;
+      renderArena();
+    }
+
+    function setArenaLoop(loopVal) {
+      arenaLoopFilter = loopVal;
+      document.querySelectorAll("#arenaLoopFilters .chip-btn[data-loop]").forEach(b => {
+        b.classList.toggle("active", b.dataset.loop === loopVal);
+      });
+      renderArena();
+    }
+
+    function toggleFullOnly() {
+      fullSuiteOnly = !fullSuiteOnly;
+      document.getElementById("fullOnlyBtn").classList.toggle("active", fullSuiteOnly);
+      renderArena();
+    }
+
+    function renderArena() {
+      const tabsEl = document.getElementById("arenaTabs");
+      const container = document.getElementById("arenaContainer");
+      if (!tabsEl || !container || !BENCHMARKS.tabs) return;
+      const zh = lang === "zh";
+      tabsEl.innerHTML = BENCHMARKS.tabs.map(t => {
+        const cnt = t.mode === "cards" ? t.entries.length : t.buckets.reduce((s, b) => s + b.entries.length, 0);
+        return `
+          <button class="arena-tab ${t.key === activeBenchKey ? 'active' : ''}" onclick="setBenchTab('${t.key}')">
+            ${zh ? t.label_zh : t.label_en} (${cnt})
+          </button>
+        `;
+      }).join("");
+
+      const active = BENCHMARKS.tabs.find(t => t.key === activeBenchKey) || BENCHMARKS.tabs[0];
+      if (!active) return;
+      document.getElementById("arenaSub").textContent = zh ? active.subtitle_zh : active.subtitle_en;
+
+      const fullBtn = document.getElementById("fullOnlyBtn");
+      if (fullBtn) fullBtn.style.display = active.mode === "cards" ? "none" : "inline-block";
+
+      const matchLoop = e => {
+        if (!arenaLoopFilter) return true;
+        const p = PAPER_MAP[e.paper_id];
+        return p && p.loop_depth === arenaLoopFilter;
+      };
+
+      // Mode A: Unranked Real-World Hardware Evidence Cards
+      if (active.mode === "cards") {
+        const cards = active.entries.filter(matchLoop);
+        if (!cards.length) {
+          container.innerHTML = `<div class="arena-shell" style="padding:32px;text-align:center;color:var(--muted);">No hardware entries match this loop filter.</div>`;
+          return;
+        }
+        container.innerHTML = `<div class="hw-grid">${cards.map(e => {
+          const p = PAPER_MAP[e.paper_id] || {};
+          const inCmp = compareIds.includes(e.paper_id);
+          const shortLoop = (p.loop_depth || "").replace("Fixed Harness", "Fixed").replace("Cross-Task SI", "SI").replace("Recursive RSI", "RSI");
+          return `
+            <article class="hw-card">
+              <div class="hw-top">
+                <span class="hw-plat">${e.hardware}</span>
+                <span class="tag ${loopTagClass(p.loop_depth || '')}">${shortLoop}</span>
+              </div>
+              <h3 class="hw-name">${e.variant}</h3>
+              <div class="hw-metric">${e.metric}</div>
+              <p class="hw-desc">${e.detail}</p>
+              <div class="hw-foot">
+                <button class="mini-btn ${inCmp ? 'btn-diff-on' : ''}" style="margin-left:0;" onclick="toggleCompare('${e.paper_id}', true)">${inCmp ? '✓ Diff' : '+ Diff'}</button>
+                ${p.paper_url ? `<a class="mini-btn" href="${p.paper_url}" target="_blank">Paper ↗</a>` : ''}
+              </div>
+            </article>
+          `;
+        }).join("")}</div>`;
+        return;
+      }
+
+      // Mode B: Strictly Protocol-Stratified Table (No fake #1/#2/#3 ranking!)
+      let tbodyHtml = "";
+      active.buckets.forEach(bucket => {
+        if (fullSuiteOnly && bucket.id !== "full") return;
+        const rows = bucket.entries.filter(matchLoop);
+        if (!rows.length) return;
+        const bCls = bucket.id === "subset" ? "bucket-row subset-b" : "bucket-row";
+        tbodyHtml += `<tr class="${bCls}"><td colspan="6">${zh ? bucket.title_zh : bucket.title_en}</td></tr>`;
+        tbodyHtml += rows.map(e => {
+          const p = PAPER_MAP[e.paper_id] || {};
+          const inCmp = compareIds.includes(e.paper_id);
+          const shortLoop = (p.loop_depth || "").replace("Fixed Harness", "Fixed").replace("Cross-Task SI", "SI").replace("Recursive RSI", "RSI");
+          return `
+            <tr class="arena-row">
+              <td>
+                <span style="font-weight:700;color:var(--ink);">${e.variant}</span>
+                <span class="scope-chip">${e.tag}</span>
+              </td>
+              <td><span class="tag ${loopTagClass(p.loop_depth || '')}">${shortLoop}</span></td>
+              <td style="color:var(--ink-2);font-weight:500;">${e.base_model}</td>
+              <td><span class="metric-val">${e.metric}</span></td>
+              <td><span class="delta-txt">${e.delta}</span></td>
+              <td style="white-space:nowrap;text-align:right;">
+                <button class="mini-btn ${inCmp ? 'btn-diff-on' : ''}" onclick="toggleCompare('${e.paper_id}', true)">${inCmp ? '✓ Diff' : '+ Diff'}</button>
+                ${p.paper_url ? `<a class="mini-btn" href="${p.paper_url}" target="_blank">↗</a>` : ''}
+              </td>
+            </tr>
+          `;
+        }).join("");
+      });
+
+      if (!tbodyHtml) {
+        container.innerHTML = `<div class="arena-shell" style="padding:32px;text-align:center;color:var(--muted);">No entries match this filter slice.</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="arena-shell">
+          <table class="arena-table">
+            <thead>
+              <tr>
+                <th>${zh ? "系统与协议标签" : "System & Protocol"}</th>
+                <th style="width:86px;">${zh ? "闭环" : "Loop"}</th>
+                <th style="width:165px;">${zh ? "底座模型" : "Base Model"}</th>
+                <th style="width:185px;">${zh ? "报告成绩" : "Reported"}</th>
+                <th style="width:180px;">${zh ? "相对基线增益 (Δ)" : "Controlled Gain (Δ)"}</th>
+                <th style="width:110px;text-align:right;"></th>
+              </tr>
+            </thead>
+            <tbody>${tbodyHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    /* ============================================================
+       SIDE-BY-SIDE ARCHITECTURE COMPARATOR MODULE
+       ============================================================ */
+    function populateCompareSelect() {
+      const sel = document.getElementById("compareAddSelect");
+      if (!sel) return;
+      const groups = [
+        ["Recursive RSI", "Recursive Self-Improvement (RSI)"],
+        ["Cross-Task SI", "Self-Improving (SI)"],
+        ["Fixed Harness", "Fixed Harness"],
+      ];
+      let html = `<option value="">${lang === "zh" ? "+ 添加系统到对比 (最多 4 个)..." : "+ Add system to compare (max 4)..."}</option>`;
+      groups.forEach(([depth, lbl]) => {
+        const list = PAPERS.filter(p => p.loop_depth === depth).sort((a, b) => b.date.localeCompare(a.date));
+        html += `<optgroup label="${lbl} (${list.length})">` + list.map(p => `<option value="${p.id}">${p.short_name} (${p.evaluation})</option>`).join("") + `</optgroup>`;
+      });
+      sel.innerHTML = html;
+    }
+
+    function applyPreset(idx) {
+      const pr = (BENCHMARKS.compare_presets || [])[idx];
+      if (!pr) return;
+      compareIds = pr.ids.filter(id => PAPER_MAP[id]).slice(0, 4);
+      renderComparator();
+      renderArena();
+      renderCatalog();
+      if (pinnedId && PAPER_MAP[pinnedId]) renderInspector(PAPER_MAP[pinnedId]);
+      showToast(lang === "zh" ? `已载入对比组：${pr.label_zh}` : `Loaded preset: ${pr.label_en}`);
+    }
+
+    function toggleCompare(id, showDock = false) {
+      if (!PAPER_MAP[id]) return;
+      if (compareIds.includes(id)) {
+        compareIds = compareIds.filter(x => x !== id);
+      } else {
+        if (compareIds.length >= 4) {
+          showToast(lang === "zh" ? "最多同时对比 4 个系统，请先移除一个" : "Max 4 systems side-by-side — remove one first");
+          return;
+        }
+        compareIds = [...compareIds, id];
+      }
+      if (showDock) dockVisible = compareIds.length > 0;
+      renderComparator();
+      renderArena();
+      renderCatalog();
+      renderCompareDock();
+      if (pinnedId && PAPER_MAP[pinnedId]) renderInspector(PAPER_MAP[pinnedId]);
+    }
+
+    function addCompareFromSelect(sel) {
+      if (!sel.value) return;
+      toggleCompare(sel.value, false);
+      sel.value = "";
+    }
+
+    function clearCompare() {
+      compareIds = [];
+      dockVisible = false;
+      renderComparator();
+      renderArena();
+      renderCatalog();
+      renderCompareDock();
+    }
+
+    function renderCompareDock() {
+      const dock = document.getElementById("compareDock");
+      if (!dock) return;
+      if (!dockVisible || compareIds.length === 0) {
+        dock.style.display = "none";
+        return;
+      }
+      dock.style.display = "flex";
+      dock.innerHTML = `
+        <span class="mono" style="font-size:11px;font-weight:700;color:var(--crimson);">DIFF (${compareIds.length}/4)</span>
+        ${compareIds.map(id => `<span class="dock-chip">${PAPER_MAP[id].short_name} <button onclick="toggleCompare('${id}', true)">×</button></span>`).join("")}
+        <button class="btn btn-icon btn-crimson" onclick="dockVisible=false;renderCompareDock();document.getElementById('compare').scrollIntoView({behavior:'smooth'});">
+          ${lang === "zh" ? "查看对比矩阵 ↑" : "View Diff Matrix ↑"}
+        </button>
+        <button class="mini-btn" onclick="dockVisible=false;renderCompareDock();">✕</button>
+      `;
+    }
+
+    function getCompareRows(items) {
+      const zh = lang === "zh";
+      const dims = [
+        [zh ? "底座模型" : "Base Model", p => (p.anatomy && p.anatomy.base_model) || p.open_models],
+        [zh ? "控制与感知" : "Control & Perception", p => (p.anatomy && p.anatomy.control_perception) || p.interface],
+        [zh ? "验证裁判" : "Verifier", p => (p.anatomy && p.anatomy.verifier) || p.evaluation],
+        [zh ? "演化载体" : "What Evolves", p => (p.anatomy && p.anatomy.mutated_artifact) || loopLabel(p.loop_depth)],
+        [zh ? "实测硬件 / 基准" : "Hardware / Scope", p => (p.anatomy && p.anatomy.hardware_or_sim) || p.cross_embodiment],
+      ];
+      return dims.map(([label, fn]) => {
+        const vals = items.map(fn);
+        return { label, vals };
+      });
+    }
+
+    function renderComparator() {
+      const pillsEl = document.getElementById("presetPills");
+      const shell = document.getElementById("compareShell");
+      if (!pillsEl || !shell) return;
+      const zh = lang === "zh";
+      pillsEl.innerHTML = `<span class="mono" style="font-size:10.8px;color:var(--muted);font-weight:700;margin-right:4px;">${zh ? "精选预设：" : "PRESETS:"}</span>` +
+        (BENCHMARKS.compare_presets || []).map((pr, idx) => {
+          const active = pr.ids.length === compareIds.length && pr.ids.every((id, i) => compareIds[i] === id);
+          return `<button class="chip-btn ${active ? 'active' : ''}" onclick="applyPreset(${idx})">${zh ? pr.label_zh : pr.label_en}</button>`;
+        }).join("");
+
+      const items = compareIds.map(id => PAPER_MAP[id]).filter(Boolean);
+      if (items.length === 0) {
+        shell.innerHTML = `<div style="padding:36px;text-align:center;color:var(--muted);font-size:13.5px;">${zh ? "点击上方预设，或在 2D 版图 / 基准榜 / 目录中点 + Diff 选择 2–4 个系统进行架构横评。" : "Pick a preset above or click + Diff on any paper in the Atlas, Benchmark Arena, or Catalog to compare 2–4 systems side-by-side."}</div>`;
+        return;
+      }
+
+      const rows = getCompareRows(items);
+      shell.innerHTML = `
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th class="cmp-dim-col">${zh ? "架构维度" : "Dimension"}</th>
+              ${items.map(p => `
+                <th class="cmp-head-cell">
+                  <div class="cmp-head-top">
+                    <div>
+                      <div class="cmp-sys-name">${p.short_name}</div>
+                      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                        <span class="tag ${loopTagClass(p.loop_depth)}">${p.loop_depth.replace('Fixed Harness','Fixed').replace('Cross-Task SI','SI').replace('Recursive RSI','RSI')}</span>
+                        <span class="tag">${p.evaluation}</span>
+                      </div>
+                    </div>
+                    <button class="cmp-rm" title="Remove" onclick="toggleCompare('${p.id}', false)">×</button>
+                  </div>
+                </th>
+              `).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td class="cmp-dim-col">
+                  <div>${r.label}</div>
+                </td>
+                ${r.vals.map(v => `<td class="cmp-val">${v}</td>`).join("")}
+              </tr>
+            `).join("")}
+            <tr>
+              <td class="cmp-dim-col">${zh ? "原文与引用" : "Links & BibTeX"}</td>
+              ${items.map(p => `
+                <td style="white-space:nowrap;">
+                  ${p.paper_url ? `<a class="mini-btn" style="margin-left:0;" href="${p.paper_url}" target="_blank">Paper ↗</a>` : ''}
+                  ${p.code_url ? `<a class="mini-btn" href="${p.code_url}" target="_blank">Code ↗</a>` : ''}
+                  <button class="mini-btn" onclick="copyBib('${p.id}')">BibTeX</button>
+                </td>
+              `).join("")}
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    function copyCompareMd() {
+      const items = compareIds.map(id => PAPER_MAP[id]).filter(Boolean);
+      if (!items.length) return;
+      const rows = getCompareRows(items);
+      const hdr = `| Dimension | ${items.map(p => p.short_name).join(" | ")} |`;
+      const sep = `| :--- | ${items.map(() => ":---").join(" | ")} |`;
+      const body = rows.map(r => `| **${r.label}** | ${r.vals.map(v => v.replace(/\|/g, "\\|")).join(" | ")} |`).join("\n");
+      navigator.clipboard.writeText(`${hdr}\n${sep}\n${body}`).then(() => showToast(`Copied Markdown diff (${items.length} systems)`));
+    }
+
+    function copyCompareLatex() {
+      const items = compareIds.map(id => PAPER_MAP[id]).filter(Boolean);
+      if (!items.length) return;
+      const esc = s => (s || "").replace(/&/g, "\\&").replace(/_/g, "\\_").replace(/%/g, "\\%");
+      const rows = getCompareRows(items);
+      const cols = "l" + "p{3.2cm}".repeat(items.length);
+      const hdr = `Dimension & ${items.map(p => `\\textbf{${esc(p.short_name)}}~\\citep{${p.id}}`).join(" & ")} \\\\`;
+      const body = rows.map(r => `${esc(r.label)} & ${r.vals.map(esc).join(" & ")} \\\\`).join("\n");
+      const tex = `\\begin{table}[t]\n\\centering\n\\small\n\\begin{tabular}{${cols}}\n\\toprule\n${hdr}\n\\midrule\n${body}\n\\bottomrule\n\\end{tabular}\n\\caption{Side-by-side architecture comparison of Self-Improving Robot-Use Agents.}\n\\end{table}`;
+      navigator.clipboard.writeText(tex).then(() => showToast(`Copied LaTeX diff (${items.length} systems)`));
+    }
+
+    /* ============================================================
+       COMMUNITY SUBMISSION MODAL
+       ============================================================ */
+    function openSubmitModal() {
+      document.getElementById("submitModal").classList.add("open");
+      updateSubmitPreview();
+    }
+    function closeSubmitModal() {
+      document.getElementById("submitModal").classList.remove("open");
+    }
+    function buildSubmitObj() {
+      const name = (document.getElementById("subName").value || "MyRUA").trim();
+      const arxiv = (document.getElementById("subArxiv").value || "2611.XXXXX").trim();
+      const loop = document.getElementById("subLoop").value;
+      const ev = document.getElementById("subEval").value;
+      const bench = (document.getElementById("subBench").value || "").trim();
+      const model = (document.getElementById("subModel").value || "").trim();
+      const cleanId = arxiv.replace(/^https?:\/\/arxiv\.org\/abs\//, "").replace(/v\d+$/, "");
+      return {
+        short_name: name,
+        arxiv_id: cleanId,
+        paper_url: cleanId.startsWith("http") ? cleanId : `https://arxiv.org/abs/${cleanId}`,
+        loop_depth: loop,
+        evaluation: ev,
+        benchmark_report: bench || "TBD",
+        base_model_and_code: model || "TBD",
+      };
+    }
+    function updateSubmitPreview() {
+      document.getElementById("submitJsonPreview").textContent = JSON.stringify(buildSubmitObj(), null, 2);
+    }
+    function copySubmitJson() {
+      navigator.clipboard.writeText(JSON.stringify(buildSubmitObj(), null, 2)).then(() => showToast("Copied submission JSON!"));
+    }
+
+    function renderAudits() {
+      const audits = PAPERS.filter(p => p.reality_check).sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById("rcGrid").innerHTML = audits.map(p => `
+        <article class="rc-card">
+          <div class="rc-kicker">⚠ REALITY CHECK · ${p.date}${p.arxiv_id ? ` · ARXIV:${p.arxiv_id}` : ""}</div>
+          <h3 class="rc-name">${p.short_name}</h3>
+          <p class="rc-note">${p.reality_note}</p>
+          <div style="margin-top:auto;padding-top:8px;">
+            ${p.paper_url ? `<a class="mini-btn" style="margin-left:0;" href="${p.paper_url}" target="_blank">Paper ↗</a>` : ""}
+            <button class="mini-btn" onclick="copyBib('${p.id}')">BibTeX</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function copyBib(id) {
+      const p = PAPERS.find(x => x.id === id);
+      if (!p) return;
+      navigator.clipboard.writeText(p.bibtex).then(() => showToast(`Copied BibTeX · ${p.short_name}`));
+    }
+
+    function exportFilteredBibtex() {
+      const items = getFilteredPapers();
+      navigator.clipboard.writeText(items.map(p => p.bibtex).join("\n\n"))
+        .then(() => showToast(`Copied ${items.length} BibTeX entries`));
+    }
+
+    function exportFilteredLatex() {
+      const items = getFilteredPapers().slice(0, 25);
+      const texEsc = s => (s || "").replace(/&/g, "\\&").replace(/_/g, "\\_").replace(/%/g, "\\%");
+      const rows = items.map(p =>
+        `${texEsc(p.short_name)}~\\citep{${p.id}} & ${texEsc(p.interface)} & ${texEsc(loopLabel(p.loop_depth))} & ${texEsc(p.cross_embodiment)} & ${texEsc(p.evaluation)} & ${texEsc(p.controlled_baseline)} \\\\`
+      ).join("\n");
+      const table = `\\begin{table}[t]\n\\centering\n\\small\n\\begin{tabular}{llllll}\n\\toprule\nSystem & Interface & Loop Depth & Cross-Body & Grounding & Controlled Bar \\\\\n\\midrule\n${rows}\n\\bottomrule\n\\end{tabular}\n\\caption{Comparison of Robot-Use Agents and Self-Improving Physical Systems.}\n\\end{table}`;
+      navigator.clipboard.writeText(table).then(() => showToast(`Copied LaTeX table (${items.length} rows)`));
+    }
+
+    if (activePath) {
+      document.querySelectorAll(".path-pill").forEach(b => b.classList.toggle("active", b.dataset.path === activePath));
+    }
+    populateCompareSelect();
+    updateControlsText();
+    renderInspector(null);
+    renderCatalog();
+    renderAudits();
+    drawAtlas();
+  </script>
+
+<script src="../../research-hub/guide.js?v=interview-v2" data-key="code-centric-rsi" data-depth="2"></script>
+</body>
+</html>
