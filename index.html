@@ -1343,19 +1343,19 @@
         <svg class="orbital-art" id="orbital-svg" viewBox="0 0 1276 300" preserveAspectRatio="xMidYMid slice"></svg>
         <div class="banner-overlay-strip">
           <div class="banner-stat">
-            <span class="k">01 · Data &amp; Capability Scaling</span>
-            <span class="v">704K AutoGUI &rarr; 20.8M UIPro</span>
-            <span class="s">Zero-human GUI state-transition data adopted by UI-TARS</span>
+            <span class="k">01 · Scaling Data</span>
+            <span class="v">From human labels to self-collected experience</span>
+            <span class="s">Automatic state-transition synthesis across web, mobile, and desktop interfaces</span>
           </div>
           <div class="banner-stat">
-            <span class="k">02 · Efficient Agentic RL</span>
-            <span class="v">&minus;53% Visual Tokens · 10.8&times; Less Verifier Cost</span>
-            <span class="s">FoveaUI (ACM MM &rsquo;26) &amp; Warmup-and-Merge (EMNLP &rsquo;26)</span>
+            <span class="k">02 · Efficient RL</span>
+            <span class="v">From brute-force rollouts to budgeted learning</span>
+            <span class="s">Cutting visual-token and verifier overhead while internalizing agent skills into weights</span>
           </div>
           <div class="banner-stat">
-            <span class="k">03 · Code-Centric RSI &amp; World Eval</span>
-            <span class="v">524-Paper RSI Hub &amp; Dual Exam</span>
-            <span class="s">Executable code loops beyond RLVR · HF Daily Papers</span>
+            <span class="k">03 · Code-Centric Self-Improvement</span>
+            <span class="v">From static training loops to recursive evolution</span>
+            <span class="s">Coding-agent improvers that co-evolve harnesses, diagnostic probes, and world checks</span>
           </div>
         </div>
       </div>
@@ -1446,15 +1446,35 @@
               <h2 class="sec-heading">Research papers &amp; preprints</h2>
             </div>
             <div class="filter-bar" id="pub-filters" role="tablist" aria-label="Filter publications">
-              <button type="button" class="filter-btn active" data-filter="all">All (9)</button>
+              <button type="button" class="filter-btn active" data-filter="all">All (10)</button>
+              <button type="button" class="filter-btn" data-filter="eval">RSI &amp; World</button>
               <button type="button" class="filter-btn" data-filter="cua">CUA &amp; Scaling</button>
               <button type="button" class="filter-btn" data-filter="rl">RL &amp; VLM</button>
-              <button type="button" class="filter-btn" data-filter="eval">World Eval</button>
               <button type="button" class="filter-btn" data-filter="ir">IR &amp; Graphs</button>
             </div>
           </div>
 
           <div class="pub-list" id="pub-list">
+
+            <!-- 0. PhysRSI -->
+            <article class="pub-card" id="pub-physrsi" data-cat="eval">
+              <div>
+                <div class="pub-meta-top">
+                  <span class="micro-tag forest">Preprint 2026</span>
+                  <span class="micro-tag lime">First Author · Code-Centric RSI</span>
+                </div>
+                <div class="pub-title">PhysRSI: Recursive Self-Improvement of Visual Harnesses for Physically Grounded Video Generation</div>
+                <div class="pub-authors"><strong>Jingfan Chen</strong>, Feng Nie, Zhixuan Chen, Yajing Bai, Liyi Chen, Pengxiang Yan, Leon Liu, and Haoxuan Che<sup>&dagger;</sup></div>
+                <div class="pub-venue">Preprint, Dec 2026</div>
+                <div class="pub-actions">
+                  <button type="button" class="pub-btn abs-toggle">Abs</button>
+                  <a class="pub-btn" href="https://cjfcsjt.github.io/physrsi/" target="_blank" rel="noopener">Project Page</a>
+                </div>
+                <div class="pub-abstract">
+                  A video agent can improve physical consistency by revising its visual harness, the instructions and code that guide a frozen generator. We introduce PhysRSI, a recursive self-improvement framework in which the solver's control policy and the improver's diagnostic tools co-evolve. Using the same controls that steer video generation to reveal why physical errors occur, the improver refines when and how each control is applied and turns past diagnostic tools into preventive checks before rendering—outperforming the strongest baselines across single-turn and multi-turn video generation benchmarks.
+                </div>
+              </div>
+            </article>
 
             <!-- 1. Dual Exam -->
             <article class="pub-card" id="pub-dualexam" data-cat="eval">
@@ -1714,6 +1734,7 @@
           <li><a href="https://scholar.google.com/citations?user=KSafcUUAAAAJ" target="_blank" rel="noopener">Google Scholar ↗</a></li>
           <li><a href="https://github.com/cjfcsjt" target="_blank" rel="noopener">GitHub ↗</a></li>
           <li><a href="https://cjfcsjt.github.io/Awesome-Code-Centric-RSI/" target="_blank" rel="noopener">Code-Centric RSI Hub ↗</a></li>
+          <li><a href="https://cjfcsjt.github.io/physrsi/" target="_blank" rel="noopener">PhysRSI Project ↗</a></li>
           <li><a href="https://autogui-project.github.io/" target="_blank" rel="noopener">AutoGUI Project ↗</a></li>
         </ul>
       </div>
