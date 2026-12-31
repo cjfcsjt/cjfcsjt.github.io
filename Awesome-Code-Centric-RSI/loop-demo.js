@@ -24,8 +24,8 @@
       zh:['为什么这次让行了？','回放同一场景，只切换判定函数。人车到达时刻不同，但车辆即将进入斑马线时，行人还在车道上。']
     },
     {
-      en:['What carries over?', 'The Solver keeps the overlap check. The Improver now varies the pause in its tests. Try a shorter pause on the next Solver.'],
-      zh:['下一轮保留了什么？','求解器保留新的让行规则。改进者把行人的停留时长设为测试参数。缩短停留时间，看看下一版求解器会怎样应对。']
+      en:['What carries over?', 'The Solver keeps the overlap check. The Improver now generates tests on both sides of the car’s arrival at 6 s. Try pauses of 1 s and 3 s.'],
+      zh:['下一轮保留了什么？','求解器保留时间重叠的判断。改进者以车辆预计抵达的第 6 秒为界，在两侧生成测试。试试让行人分别停留 1 秒和 3 秒。']
     }
   ];
   const {generate, sameArrival, overlap} = crossingTests;
@@ -112,7 +112,8 @@
       nextCases = generate(Number(duration.value));
       pauseTime.value = duration.value + local(' s',' 秒');
       duration.setAttribute('aria-valuetext',pauseTime.value);
-      say(el.pauseValue,'pause = ' + duration.value + ' s');
+      const exit = nextCases[3].walker[1];
+      say(el.pauseValue,local('Lane clear at '+exit+' s','第 '+exit+' 秒离开车道'));
       decision.textContent = overlap(nextCases[3]) ? local('Car waits','车辆让行') : local('Lane clear, car proceeds','行人已离开，车辆通过');
     }
     panels.forEach((panel,j) => show(panel,i === j));
@@ -186,7 +187,8 @@
         : overlap(nextCases[3]) ? local('Wait, then go','让行后通过') : local('Lane already clear','车道已空，可通过'));
       say(el.right,next ? local('Next round','下一轮') : local('Saved for reuse','保留到后续轮次'));
       say(el.runner,!next ? local('Saved','已保存') :
-        t<.96 ? local('Running tests…','正在测试…') : local(score(overlap,nextCases)+' of '+nextCases.length+' passed','通过 '+score(overlap,nextCases)+' 项测试'));
+        t<.96 ? local('Running tests…','正在测试…') : nextCases[3].shouldWait
+          ? local('Expected · WAIT','预期行为 · 等待') : local('Expected · GO','预期行为 · 通过'));
       opacity(el.originalOK,ease(t,.5,.6));
       opacity(el.pauseOK,ease(t,.91,.97));
     }

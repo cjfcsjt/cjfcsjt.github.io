@@ -6,16 +6,30 @@ const crossingTests = (() => {
     {car:[6,10], walker:[6,9], shouldWait:true},
     {car:[1,4],  walker:[6,9], shouldWait:false}
   ];
-  function varyPause(duration) {
+  function varyPause(duration, arrival) {
     const {car,walker} = original[0];
-    return {car, walker:[walker[0],walker[1]+duration]};
+    return {car:[arrival, arrival + car[1] - car[0]], walker:[walker[0],walker[1]+duration]};
   }
-  // The walker normally clears the lane at 4 s. The car enters at 6 s.
+  // The walker normally clears the lane at 4 s. The default car arrives at 6 s.
   // The simulated intervals exclude their endpoints on exit.
-  const generate = (seconds = 5) => [...original, {...varyPause(seconds), shouldWait:seconds > 2}];
+  const generate = (seconds = 5, arrival = original[0].car[0]) => {
+    const trial = varyPause(seconds, arrival);
+    // In the pedestrian-first scenario the simulator supplies the clearance
+    // time. The candidate under test does not supply the expected action.
+    return [...original,{...trial,shouldWait:trial.walker[1] > arrival}];
+  };
   const sameArrival = ({car,walker}) => car[0] === walker[0];
   const overlap = ({car,walker}) => car[0] < walker[1] && walker[0] < car[1];
-  return {generate, sameArrival, overlap};
+  // Turn the Solver's timing condition into a sampling procedure. Choose
+  // pauses on either side of the point where the predicted intervals touch.
+  // The scenario labels above stay independent of the policy being tested.
+  function boundaryCases(arrival = original[0].car[0]) {
+    const criticalPause = arrival - original[0].walker[1];
+    return [criticalPause - 1, criticalPause + 1].map(pause => ({
+      pause, test: generate(pause, arrival)[3]
+    }));
+  }
+  return {generate, sameArrival, overlap, boundaryCases};
 })();
 
 // All three demonstrations share the street, actors and transfer arrows.

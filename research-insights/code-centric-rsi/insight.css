@@ -124,3 +124,12 @@ html[lang=zh] .domain-intro{font:400 16px/1.65 'DM Sans','PingFang SC','Microsof
 #example{scroll-margin-top:12px}
 @media(max-width:760px){#example .variants button{min-height:38px}}
 @media(max-width:460px){#example .variants button{font-size:13px}}
+
+#example .methods button{min-width:0}
+#scene .case-row{font:580 14px "DM Sans",sans-serif}
+#scene .selected-case{fill:var(--wash);stroke:var(--improver);stroke-width:1.25}
+@media(max-width:390px){#example .methods button{font-size:clamp(11px,3.3vw,13px)}}
+
+#test-arrival:not([hidden]){display:flex;align-items:center;gap:12px;padding:0 4px 7px;font-weight:570;color:var(--ink)}
+#arrival-time{flex:1;min-width:60px;margin:0;accent-color:var(--improver);height:30px;cursor:pointer}
+#arrival-value{min-width:2.4em;font-variant-numeric:tabular-nums;color:var(--improver);text-align:right}

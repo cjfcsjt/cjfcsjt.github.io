@@ -1,36 +1,41 @@
 // Keep the crossing fixed. Vary what the Improver receives from the Solver.
 (() => {
   const figure = document.getElementById('example');
-  const {generate, sameArrival, overlap} = crossingTests;
-  const tests = generate(), pauseCase = tests[3];
+  const {generate, sameArrival, overlap, boundaryCases} = crossingTests;
+  const pauseCase = generate()[3];
+  const arrivalInput = figure.querySelector('#arrival-time');
+  const arrivalControl = figure.querySelector('#test-arrival');
+  const arrivalValue = figure.querySelector('#arrival-value');
+  const pairDescription = figure.querySelector('#pair-description');
+  let pair;
   const steps = [
     {
-      en: ['Adding a task vector', 'With a shared base model, the Improver can add the Solver’s weight changes (Δθ) to its own. Here, blue marks increases and gold marks decreases.'],
-      zh: ['迁移权重', '二者共用基座模型时，改进者可以把求解器微调前后的权重差（Δθ）加到自身权重上。蓝色表示增加，金色表示减少。']
+      en: ['Transferring a policy', 'Merging the Solver’s weight changes into a compatible model may transfer its tendency to yield. Designing tests for that behavior takes another step.'],
+      zh: ['迁移让行策略', '把求解器的权重增量合并到兼容的模型中，可能迁移它的让行行为。要学会为这种行为设计测试，改进者还得再走一步。']
     },
     {
-      en: ['Optional trimming', 'Keeping just the four largest changes in this example makes the update sparse. Their size alone cannot tell us which ones caused the car to wait.'],
-      zh: ['只保留较大的变化', '示意图中，去掉较小的增量后只剩四项。数值大小反映了参数变化的幅度，仍很难据此判断哪一项与让行有关。']
+      en: ['Probing the policy', 'The Improver tries different pauses and looks for a change in the car’s response. It has to choose these probes itself.'],
+      zh: ['探查策略', '改进者尝试不同的停留时长，观察车辆何时从通行转为等待。试哪些时长、比较哪些结果，仍需改进者自己决定。']
     },
     {
-      en: ['One prompt, two tests', 'The pedestrian arrives first but stays in the lane. Checking arrival times alone misses the conflict. Checking time in the lane catches it.'],
-      zh: ['一句指令，两种测试', '行人先到，却还在车道上。只比较到达时刻，测试会漏掉冲突。检查人车占用车道的时间段，就能发现冲突。']
+      en: ['One prompt, two interpretations', 'A pedestrian arrives first and pauses. The same instruction could lead the Improver to check either arrival times or time spent in the lane.'],
+      zh: ['一句指令，两种理解', '行人先到，随后停在车道上。按同一句指令，改进者可能只比较到达时刻，也可能检查人车占用车道的时间是否重叠。']
     },
     {
-      en: ['Making the condition explicit', 'A more precise prompt resolves the ambiguity. The Improver still has to implement the check and verify that it matches the Solver’s.'],
-      zh: ['写清让行条件', '补上时间重叠这个条件，指令就清楚了。改进者还得把它实现为测试，再验证测试和求解器用的判定条件是否一致。']
+      en: ['Stating the condition', 'A precise prompt tells the Improver when to expect a stop. It still needs a way to generate crossings that put this condition to the test.'],
+      zh: ['写清条件', '更具体的指令说明了车辆何时应当等待。改进者还要想办法构造过街场景，检验求解器能否在这些情况下作出正确判断。']
     },
     {
-      en: ['Restoring the old check', 'The Improver replays the crossing with the old function. The pedestrian enters before the car, so the arrival times differ and the car keeps moving.'],
-      zh: ['换回旧函数', '改进者换回旧函数，回放同一次过街。行人先到，人车到达时刻不同，车辆继续前行。']
+      en: ['Checking arrivals', 'The Improver restores the old function. The pedestrian arrived first, so the car keeps moving even though the pedestrian is still in the lane.'],
+      zh: ['比较到达时刻', '改进者换回旧函数。行人先到，人车到达时刻不同，车辆继续前行，此时行人还在车道上。']
     },
     {
-      en: ['Changing just the check', 'With the same paths and timing, the Solver’s new function detects an overlap. Restoring that function makes the car wait.'],
-      zh: ['只换判定函数', '人车轨迹和时序不变。改进者换回求解器的新函数，检测到人车占用车道的时间重叠，车辆停下等待。']
+      en: ['Isolating the change', 'Switching only the function makes the car wait. The key is whether the pedestrian clears the lane before the car would arrive.'],
+      zh: ['只替换判定函数', '同一次过街，只换回新函数，车辆就停下等待。关键在于车辆预计抵达前，行人能否离开车道。']
     },
     {
-      en: ['Changing the Improver', 'The Improver reuses the overlap check in its own test generator. It varies the pause and runs the new case alongside the original three on each future Solver.'],
-      zh: ['改进者也随之改变', '改进者把时间重叠的判定函数用在自己的测试生成程序里。此后每一轮都改变行人的停留时长，用新情形和原有的三种情形一起测试求解器。']
+      en: ['Generating a pair of tests', 'Vary the car’s arrival time. The Improver generates two cases to check that the next Solver waits only when the pedestrian is still in the lane.'],
+      zh: ['生成一对测试', '调节车辆预计到达的时间，改进者会生成一对新场景，检验下一版求解器能否在行人已离开时通过、仍在车道上时等待。']
     }
   ];
   const methods = [...figure.querySelectorAll('.methods button')];
@@ -66,13 +71,10 @@
       <text x="171" y="19" class="outcome" text-anchor="end" data-key="decision${k}"></text>
     </g>`;
   const testRow = (i,y) => `
-    <g transform="translate(263 ${y})">
-      <rect width="179" height="36" rx="5" fill="var(--faint)"/>
-      <text class="meta" x="9" y="23" data-key="test${i}"></text>
-      <g data-key="ok${i}" transform="translate(159 18)">
-        <circle r="9.5" fill="var(--improver)"/>
-        <path d="M-4 0-1 3 5-4" stroke="var(--page)" class="route" stroke-width="2.1"/>
-      </g>
+    <g data-key="case${i}" transform="translate(264 ${y})">
+      <rect width="177" height="34" rx="4" fill="var(--faint)"/>
+      <text class="case-row" x="8" y="22" data-key="test${i}"></text>
+      <text text-anchor="end" x="168" y="22" class="outcome" data-key="answer${i}"></text>
     </g>`;
   const {el, select, ease, set, opacity, replay, transfer, send} = crossingScene(
     figure.querySelector('#scene'), 'insight', `
@@ -118,7 +120,11 @@
           <path d="M327 137H431L426 133M431 137 426 141" class="route" stroke="var(--muted)" stroke-width="1.3"/>
           <text class="timing" x="271" y="142" data-key="time" fill="var(--muted)"></text>
         </g>
-        <g data-key="results">${testRow(0,65)}${testRow(1,108)}</g>
+      </g>
+      <g data-key="results">
+        <rect x="263" y="29" width="179" height="29" rx="4" fill="var(--wash)"/>
+        <text data-key="casesTitle" class="meta" fill="var(--improver)" x="352" y="48" text-anchor="middle"></text>
+        ${testRow(0,65)}${testRow(1,107)}
       </g>
       <g data-key="pause" transform="translate(143 78)">
         <path d="M-7 5-15 11-11 1" fill="var(--ochre)"/>
@@ -130,7 +136,7 @@
   paint(el.original,base);
   function update(i) {
     const mode = group(i), last = i === 6;
-    figure.setAttribute('aria-label',select('What can the Improver reuse from the Solver?','改进者能从求解器身上借用什么？'));
+    figure.setAttribute('aria-label',select('From a yielding decision to test design','从让行判断到测试设计'));
     figure.querySelector('.methods').setAttribute('aria-label',select('Representations','策略的表示方式'));
     figure.querySelector('.variants').setAttribute('aria-label',select('Compare variants','切换对照条件'));
     methods.forEach((m,k) => m.setAttribute('aria-pressed',k === mode));
@@ -138,14 +144,14 @@
       b.hidden = group(k) !== mode;
       b.setAttribute('aria-pressed',i === k);
     });
-    show(el.weights,mode === 0);
+    show(el.weights,i === 0);
     show(el.prompt,mode === 1);
-    show(el.code,mode === 2);
+    show(el.code,i === 4 || i === 5);
     show(el.intervals,!last);
-    show(el.results,last);
-    say(el.solver,select('Solver','求解器'));
+    show(el.results,last || i === 1);
+    say(el.solver,last ? select('Next Solver','下一版求解器') : select('Solver','求解器'));
     say(el.improver,select('Improver','改进者'));
-    say(el.sv,i === 4 ? 'v3' : 'v4');
+    say(el.sv,last ? '' : i === 4 ? 'v3' : 'v4');
     say(el.iv,last ? 'v3' : 'v2');
     say(el.line1,i === 3 ? select('“Wait if times in the','“人车占用车道的时间') : select('“Yield to pedestrians.”','“礼让行人。”'));
     say(el.line2,i === 3 ? select('lane overlap.”','重叠时，停车等待。”') : '');
@@ -160,11 +166,29 @@
     say(el.carLabel,select('Car','车辆'));
     say(el.pedLabel,select('Walker','行人'));
     say(el.time,select('Time','时间'));
-    say(el.test0,select('Original 3 tests','原有三项测试'));
-    say(el.test1,select('Pause test','新增停步测试'));
-    const via = mode === 0 ? 'Δθ' : mode === 1 ? select('text','指令')
-      : last ? select('reuse','复用') : i === 4 ? select('replay','回放') : select('check','判定');
-    transfer(i === 4,via);
+    arrivalControl.hidden = !last;
+    const arrival = Number(arrivalInput.value);
+    pair = last ? boundaryCases(arrival) : boundaryCases();
+    if (last) {
+      arrivalValue.value = arrival + select(' s',' 秒');
+      set(arrivalInput,'aria-valuetext',arrivalValue.value);
+      const [before,after] = pair.map(({test})=>test.walker[1]);
+      say(pairDescription,select('Lane clear at '+before+' seconds, expect go. Lane clear at '+after+' seconds, expect wait.',
+        '第 '+before+' 秒离开，预期通行。第 '+after+' 秒离开，预期等待。'));
+    }
+    say(el.casesTitle,last ? 'vary_pause()' : select('Policy responses','策略给出的动作'));
+    pair.forEach(({pause,test},k)=>{
+      const exit = test.walker[1];
+      say(el['test'+k],last ? select('Clear at '+exit+' s','第 '+exit+' 秒离开') : select('Pause '+pause+' s','停留 '+pause+' 秒'));
+      // Probes show simulated behavior. The test generator gets reference
+      // labels from the scenario, independently of the candidate's output.
+      const wait = last ? test.shouldWait : overlap(test);
+      say(el['answer'+k],wait ? select('WAIT','等待') : select('GO','通过'));
+      set(el['answer'+k],'fill',wait ? 'var(--improver)' : 'var(--solver)');
+    });
+    const via = [ 'Δθ',select('probe','探查'),select('text','指令'),select('text','指令'),
+      select('replay','回放'),select('check','判定'),select('tests','测试')][i];
+    transfer(i === 1 || i === 4 || last,via);
     opacity(el.gap,0);
     opacity(el.arrow,1);
   }
@@ -172,26 +196,33 @@
   function render(i,t) {
     const last = i === 6, old = i === 4;
     const check = old ? sameArrival : overlap;
-    // Freeze the Solver's outcome within each two-way comparison.
-    const u = i === 1 || i === 3 ? 1 : Math.min(1,t*1.55);
-    replay(last ? t : u, pauseCase, check, last);
-    send((i === 1 || i === 3) ? 1 : (t-.18)*1.3);
-    say(el.left,last && t > .81 ? select('Crossing clear','行人已离开车道')
-      : (last ? t : u) < .34 ? select('Pedestrian first','行人先到')
-      : (last ? t : u) < .6 ? select('Pedestrian pauses','行人中途停下')
-      : check(pauseCase) ? select('Car waits','车辆等待') : select('Car keeps moving','车辆继续前行'));
+    const comparing = i === 1 || last;
+    const k = t < .48 ? 0 : 1;
+    const trial = comparing ? pair[k].test : pauseCase;
+    const u = comparing ? (k ? (t-.48)/.52 : t/.48) : i === 3 ? 1 : Math.min(1,t*1.55);
+    replay(u,trial,check);
+    send(i === 3 ? 1 : comparing ? u : (t-.18)*1.3);
+    say(el.left,u < .34 ? select('Pedestrian first','行人先到')
+      : u < .54 ? select('Pedestrian pauses','行人中途停下')
+      : check(trial) ? select('Car waits','车辆等待') : select('Car proceeds','车辆继续前行'));
     let result;
-    if (i < 2) {
-      const trim = i === 1 ? ease(t,.1,.43) : 0;
-      const update = delta.map((v,k)=>trimmed[k] || v*(1-trim));
-      const add = i === 1 ? 1 : ease(t,.42,.63);
+    if (i === 0) {
+      const trim = ease(t,.52,.75);
+      const update = delta.map((v,j)=>trimmed[j] || v*(1-trim));
+      const add = ease(t,.38,.53);
       paint(el.change,update);
-      paint(el.sum,base.map((v,k)=>v+add*update[k]));
-      opacity(el.change,i === 1 ? 1 : .32+.68*ease(t,.19,.42));
+      paint(el.sum,base.map((v,j)=>v+add*update[j]));
+      opacity(el.change,.32+.68*ease(t,.19,.42));
       opacity(el.sum,.3+.7*add);
-      const n = update.filter(v=>v!==0).length;
-      say(el.kept,select('Example · '+n+'/16 kept', '示意 · 保留 '+n+' / 16 项'));
-      result = select('Which encode yielding?','哪些变化与让行有关？');
+      say(el.kept,trim < 1 ? select('Full update','完整增量') : select('Sparse update','稀疏增量'));
+      result = select('Test design unchanged','测试方法尚未改变');
+    } else if (comparing) {
+      for (let j=0;j<pair.length;j++) {
+        const row = el['case'+j];
+        row.firstElementChild.classList.toggle('selected-case',j === k);
+        opacity(el['answer'+j], j < k || last ? 1 : j > k ? 0 : ease(u,.45,.65));
+      }
+      result = last ? select('Expected actions','测试预期') : select('Observed actions','观察到的行为');
     } else if (i < 4) {
       const specific = i === 3 ? ease(t,.22,.46) : 0;
       opacity(el.reading0,(1-specific*.67)*(i===3 ? 1 : .35+.65*ease(t,.24,.4)));
@@ -199,7 +230,7 @@
       set(el.strike,'stroke-dasharray',specific+' 1');
       opacity(el.strike,specific);
       result = i === 3 ? select('Condition specified','让行条件已明确') : select('Two possible readings','两种可能的理解');
-    } else if (!last) {
+    } else {
       const change = old ? 0 : ease(t,.31,.6);
       say(el.rule,old ? 'same_arrival()' : 'overlap()');
       opacity(el.carStart,ease(t,.32,.43));
@@ -212,14 +243,9 @@
       result = change > .95 ? select('Overlap detected','检测到时间重叠')
         : change > 0 ? select('Time in the lane','占用车道的时间段')
         : t < .55 ? select('Arrival times','到达时刻') : select('Conflict missed','未发现冲突');
-    } else {
-      say(el.rule,'vary_pause()');
-      opacity(el.ok0,ease(t,.35,.5));
-      opacity(el.ok1,ease(t,.84,.95));
-      const passed = tests.filter(test=>check(test)===test.shouldWait).length;
-      result = t < .95 ? select('Rerunning tests','重新测试') : select(passed+' of 4 tests pass','通过 '+passed+' / 4 项测试');
     }
     say(el.right,result);
   }
-  overviewDemos.add({figure, steps, durations:[6100,5400,5700,5500,5300,5700,6200], render, update});
+  const player = overviewDemos.add({figure, steps, durations:[6100,6800,5700,5500,5300,5700,8000], render, update});
+  arrivalInput.addEventListener('input',()=>player.jump(6));
 })();
