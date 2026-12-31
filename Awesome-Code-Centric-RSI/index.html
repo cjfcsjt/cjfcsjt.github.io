@@ -51,17 +51,17 @@
       <h2 id="overview-title" data-zh="概览">Overview</h2>
       <dl>
         <div>
-          <dt data-zh="核心区别">What changes</dt>
+          <dt data-zh="为何需要 RSI">Why RSI?</dt>
           <dd class="insight">
             <div lang="en">
-              <p>A <strong class="solver">Solver</strong> performs a task. An <strong class="improver">Improver</strong> proposes and tests changes to the Solver. In <em>self-improvement</em> (SI), the Improver can follow a fixed procedure. In reinforcement learning, for instance, a policy can improve under a fixed update rule.</p>
-              <p>But the Solver can outgrow its tests. Suppose a driving agent learns to predict a pedestrian’s path. If every test keeps the pedestrian at the curb, how can the Improver tell whether the car will yield in time?</p>
-              <p>The Improver can borrow the Solver’s predictor to vary arrival times in its tests. It discovers that the car fails to yield when both arrive together. In <em>recursive self-improvement</em> (RSI), the two <em>co-evolve</em> as the Improver updates its own procedure and uses it to guide further changes to the Solver.</p>
+              <p>In <em>self-improvement</em> (SI), an <strong class="improver">Improver</strong> that follows a fixed procedure can fall behind as the <strong class="solver">Solver</strong> gains new capabilities. A fixed search strategy, for instance, may miss opportunities to use those capabilities. This motivates <em>recursive self-improvement</em> (RSI), in which the two <em>co-evolve</em> as the Improver revises how it proposes and tests changes to the Solver.</p>
+              <p><strong>The Solver’s own progress can help the Improver keep pace.</strong> Both roles draw on common capabilities such as modeling, planning, and reasoning. These shared skills provide a natural basis for <em>capability transfer</em>. The Improver can identify what helped the Solver improve at a particular task, understand why it worked, and distill that insight into better search or evaluation methods.</p>
+              <p>Sustaining this co-evolution requires the Improver to retain, test, and refine these methods across rounds. Both <em>capability transfer</em> and <em>cumulative learning</em> depend critically on <strong>how knowledge and procedures are represented</strong>.</p>
             </div>
             <div lang="zh">
-              <p><strong class="solver">求解器</strong>负责完成任务，<strong class="improver">改进者</strong>提出并检验对求解器的修改。在<em>自我改进</em>（SI）中，改进流程可以保持不变。例如，强化学习中的策略可以在固定的更新规则下不断改进。</p>
-              <p>但原有的测试可能逐渐跟不上求解器的进步。假设自动驾驶系统学会了预测行人轨迹，测试中的行人却始终站在路边，改进者如何判断车辆能否及时让行？</p>
-              <p>改进者可以借用求解器的轨迹预测程序，设计行人先到、车辆先到和双方同时到达的测试。这才发现，双方同时到达时车辆没有让行。在<em>递归自我改进</em>（RSI）中，改进者修订自身流程，再用新流程指导求解器的后续改进，二者由此<em>共同演化</em>。</p>
+              <p>在<em>自我改进</em>（SI）中，如果<strong class="improver">改进者</strong>始终用同一套方法提出和检验修改方案，就可能跟不上<strong class="solver">求解器</strong>的进步。例如，固定的搜索策略可能错过利用求解器新能力的机会。这正是<em>递归自我改进</em>（RSI）的出发点。改进者也要不断修订自身的方法，与求解器<em>共同演化</em>。</p>
+              <p><strong>求解器新获得的能力，也可能正是改进者所需要的。</strong>求解与改进往往都依赖建模、规划和推理等共同的底层能力，这为<em>能力迁移</em>提供了基础。改进者可以识别出哪些做法提升了求解器在特定任务上的表现，理解它们为何有效，再从中提炼出更好的搜索或评估方法。</p>
+              <p>要让这种共同演化持续下去，改进者还需保留这些方法，在后续迭代中不断检验和完善。<em>能力迁移</em>与<em>累积学习</em>的成效，在很大程度上取决于<strong>知识与流程的表示方式</strong>。</p>
             </div>
             <figure id="changes" aria-label="How the Solver and Improver co-evolve">
               <div id="crossing" aria-hidden="true"></div>
@@ -88,12 +88,12 @@
           <dt data-zh="核心洞见">Key insight</dt>
           <dd class="insight">
             <div lang="en">
-              <p>What if the pedestrian stops halfway across? A model’s weights can encode a yielding policy but reveal little about how it learned to wait. A prompt such as “Yield to pedestrians” leaves open when to resume driving.</p>
+              <p>A car learns to yield when it reaches a crossing at the same time as a pedestrian. What if the pedestrian arrives first but stops halfway across? A model’s weights can encode a yielding policy but reveal little about how it learned to wait. A prompt such as “Yield to pedestrians” leaves open when to resume driving.</p>
               <p>Code lets the Improver <strong class="solver">inspect what changed</strong> and <strong class="improver">test why it mattered</strong>. The revised Solver checks whether the car and pedestrian would be in the lane at the same time. <a href="#replay">Replay the same crossing</a> and restore just the old arrival-time check. The car no longer waits.</p>
               <p>In <em>code-centric RSI</em>, the Improver revises the code governing its own improvement procedure, from training scripts to evaluation tools. Here it turns one failure into a <a href="#reuse">reusable test</a> by varying how long the pedestrian pauses. It runs the new test alongside the original three on each subsequent Solver.</p>
             </div>
             <div lang="zh">
-              <p>如果行人走到一半停了下来呢？模型权重可以保存学到的让行策略，却很难直接看出模型是怎样学会等待的。一句“礼让行人”也没有说清车辆何时可以重新起步。</p>
+              <p>假设车辆已经学会在人车同时到达斑马线时让行。如果行人先到，却在中途停了下来呢？模型权重可以保存学到的让行策略，却很难直接看出模型是怎样学会等待的。一句“礼让行人”也没有说清车辆何时可以重新起步。</p>
               <p>借助代码，改进者可以<strong class="solver">看清改了什么</strong>，再<strong class="improver">检验为什么有效</strong>。新版求解器会判断人车占用同一段车道的时间是否重叠。<a href="#replay">回放同一过街场景</a>，只把这项判断换回原来比较到达时刻的规则，车辆就不再让行。</p>
               <p>在<em>以代码为中心的递归自我改进</em>（Code-Centric RSI）中，改进者会改写自身改进流程中的代码，例如训练脚本或评估工具。在过街示例中，它从这次漏判中提炼出一种<a href="#reuse">可复用的测试方法</a>，把行人的停留时长设为可调参数。此后每一版求解器都要接受这项新测试和原来的三项测试。</p>
             </div>
