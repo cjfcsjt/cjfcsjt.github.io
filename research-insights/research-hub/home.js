@@ -14,16 +14,16 @@ if(entry.searchParams.has('insight')){
 }
 // Deep links to an example should reveal it, while the talk starts with it folded.
 function revealCase(){
- if(location.hash==='#coefficients')$('coefficients').open=true;
+ if(['#coefficients','#budget'].includes(location.hash))$(location.hash.slice(1)).open=true;
 }
 revealCase();
 window.addEventListener('hashchange',revealCase);
-$('coefficients').addEventListener('toggle',event=>{
+for(const id of ['coefficients','budget'])$(id).addEventListener('toggle',event=>{
  const example=event.target;
  if(example.open&&example.getBoundingClientRect().top>innerHeight*.45)
    example.scrollIntoView({block:'start',behavior:'instant'});
 });
-if(['#insights','#reassessment','#taylor','#coefficients'].includes(entry.hash)){
+if(['#insights','#reassessment','#taylor','#coefficients','#budget'].includes(entry.hash)){
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)requestAnimationFrame(()=>{
    if(location.hash===entry.hash)$(entry.hash.slice(1)).scrollIntoView({block:'start',behavior:'instant'})
@@ -42,7 +42,7 @@ const locale=()=>{
 lang.onclick=()=>{
  const u=new URL(location.href);
  const section=$('insights'), rect=section.getBoundingClientRect();
- const currentPart=['coefficients','taylor','reassessment'].map($).find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.45&&r.bottom>innerHeight*.45});
+ const currentPart=['coefficients','taylor','budget','reassessment'].map($).find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.45&&r.bottom>innerHeight*.45});
  const keepInsight=(rect.top<innerHeight*.4&&rect.bottom>innerHeight*.4)||
    (location.hash==='#insights'&&rect.top>=0&&rect.top<innerHeight);
  if(isEN()){root.lang='zh-Hans';u.searchParams.delete('lang')}else{root.lang='en';u.searchParams.set('lang','en')}
@@ -100,6 +100,7 @@ locale();oldPage()
   }
   preference.hidden = false;
   const plot = panel.querySelector('.obj-plot');
+  const budgetComparison = plot.closest('details');
   const slider = plot.querySelector('.gain-slider');
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
   const language = () => !slide && document.documentElement.lang === 'en';
@@ -144,6 +145,8 @@ locale();oldPage()
       const t = d < half ? .09+.41*smooth(clamp(d/half)) :
                 .5+.41*smooth(clamp((d-half-hold)/half));
       traceGraph(t);
+    } else if (budgetComparison?.open) {
+      traceGraph(.73);
     } else if (panel.dataset.best) {
       delete panel.dataset.best;
       slider.value = '500';
@@ -194,6 +197,9 @@ locale();oldPage()
     render(); traceGraph(t);
   }
   slider.addEventListener('input',scrub);
+  budgetComparison?.addEventListener('toggle',()=>{
+    if(budgetComparison.open && !panel.dataset.best)traceGraph(.73);
+  });
   slider.addEventListener('keydown', e=>{
     if (/^(Arrow|Home|End|Page)/.test(e.key)) e.stopPropagation();
   });
@@ -318,15 +324,21 @@ locale();oldPage()
       };
       columns.addEventListener('pointerover',hoverStep);
       columns.addEventListener('pointerout',hoverStep);
-      // A manual choice of feedback path follows the reader between the framework
-      // and the Taylor expansion. Playback and hovering never change the math in mid-read.
+      // Only an explicit route selection changes the derivation and the matched trial.
       const why=panel.querySelector('#taylor');
+      const evaluation=panel.querySelector('#reassessment');
       function showHorizon(route){
         if(!why)return;
         why.dataset.explained=route;
         for(const n of why.querySelectorAll('[data-horizon]'))n.hidden=n.dataset.horizon!==route;
         for(const b of why.querySelectorAll('[data-show-path]'))
           b.setAttribute('aria-pressed',String(b.dataset.showPath===route));
+        if(evaluation){
+          evaluation.dataset.explained=route;
+          for(const n of evaluation.querySelectorAll('[data-trial]'))n.hidden=n.dataset.trial!==route;
+          for(const b of evaluation.querySelectorAll('[data-eval-path]'))
+            b.setAttribute('aria-pressed',String(b.dataset.evalPath===route));
+        }
         const url=new URL(location.href);
         if(route==='next')url.searchParams.set('path','next');
         else url.searchParams.delete('path');
@@ -353,10 +365,10 @@ locale();oldPage()
         if(pin!==route)head.click();
         else showHorizon(route);
       }
-      for(const b of panel.querySelectorAll('[data-show-path]'))b.addEventListener('click',()=>{
-        const top=why.getBoundingClientRect().top;
-        tracePath(b.dataset.showPath);
-        const dy=why.getBoundingClientRect().top-top;
+      for(const b of panel.querySelectorAll('[data-show-path],[data-eval-path]'))b.addEventListener('click',()=>{
+        const top=b.getBoundingClientRect().top;
+        tracePath(b.dataset.showPath || b.dataset.evalPath);
+        const dy=b.getBoundingClientRect().top-top;
         if(Math.abs(dy)>.5)window.scrollBy({top:dy,behavior:'instant'});
       });
       function unpin(){pin='';hover='';mark()}
@@ -442,4 +454,32 @@ locale();oldPage()
   }
   new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   draw();
+})();
+
+// Equal budgets, one shared checkpoint. All numbers are adjustable illustrations.
+;(() => {
+  const plot=document.querySelector('#feedback-gain');
+  if(!plot)return;
+  const input=plot.querySelector('#trial-score');
+  const start=60, baseline=64, span=Number(input.max)-Number(input.min);
+  const signed=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
+  function fill(selector,value){
+    for(const node of plot.querySelectorAll(selector))node.textContent=value;
+  }
+  function compare(){
+    const score=Number(input.value), total=score-start, extra=score-baseline;
+    const result=extra>0?'positive':extra===0?'zero':total>0?'smaller':'loss';
+    plot.style.setProperty('--trial-shift',100*total/span+'%');
+    fill('[data-final]',score);
+    fill('[data-improvement]',signed(total));
+    fill('[data-increment]',signed(extra));
+    fill('[data-distance]',Math.abs(extra));
+    for(const tag of plot.querySelectorAll('[data-result]'))tag.hidden=tag.dataset.result!==result;
+    const en=document.documentElement.lang==='en';
+    input.setAttribute('aria-valuetext',en?score+' out of 100, extra gain '+signed(extra):score+' 分，额外收益 '+signed(extra)+' 分');
+  }
+  input.addEventListener('input',compare);
+  input.addEventListener('keydown',e=>{if(/^(Arrow|Home|End|Page)/.test(e.key))e.stopPropagation()});
+  new MutationObserver(compare).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  compare();
 })();
