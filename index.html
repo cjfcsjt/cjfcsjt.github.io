@@ -907,13 +907,11 @@
     gap: 16px;
   }
   .pub-card {
-    display: grid;
-    grid-template-columns: 184px 1fr;
-    gap: 22px;
+    display: block;
     background: var(--surface-card);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 16px 20px 16px 16px;
+    padding: 20px 24px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .pub-card:hover {
@@ -1267,8 +1265,7 @@
     .spotlight-grid { grid-template-columns: 1fr; }
     .track-tabs { grid-template-columns: 1fr; }
     .exp-row { grid-template-columns: 1fr; gap: 6px; }
-    .pub-card { grid-template-columns: 1fr; }
-    .pub-thumb { width: 100%; height: 176px; }
+    .pub-card { padding: 18px 18px; }
     .news-row { grid-template-columns: 1fr; gap: 4px; }
     .dark-reveal-inner { flex-direction: column; align-items: flex-start; }
   }
@@ -1289,7 +1286,6 @@
 
     <div class="nav-links" id="nav-links">
       <a href="#top" class="active" data-sec="top"><span class="nav-dot"></span>About</a>
-      <a href="#research" data-sec="research"><span class="nav-dot"></span>Research</a>
       <a href="#experience" data-sec="experience"><span class="nav-dot"></span>Experience</a>
       <a href="#publications" data-sec="publications"><span class="nav-dot"></span>Publications</a>
       <a href="#news" data-sec="news"><span class="nav-dot"></span>News</a>
@@ -1373,9 +1369,7 @@
         <div>
           <div class="toc-title">On this page</div>
           <ul class="toc-list" id="toc-list">
-            <li><a href="#research" class="active" data-sec="research"><span class="toc-dot"></span>Research Agenda</a></li>
-            <li><a href="#spotlight" data-sec="spotlight"><span class="toc-dot"></span>Featured Highlights</a></li>
-            <li><a href="#experience" data-sec="experience"><span class="toc-dot"></span>Experience</a></li>
+            <li><a href="#experience" class="active" data-sec="experience"><span class="toc-dot"></span>Experience</a></li>
             <li><a href="#publications" data-sec="publications"><span class="toc-dot"></span>Selected Publications</a></li>
             <li><a href="#news" data-sec="news"><span class="toc-dot"></span>News &amp; Updates</a></li>
           </ul>
@@ -1404,243 +1398,7 @@
       <!-- MAIN READING COLUMN -->
       <main class="main-col">
 
-        <!-- SECTION 1: RESEARCH AGENDA -->
-        <section id="research" class="section-block">
-          <div class="sec-eyebrow">Research Agenda</div>
-          <h2 class="sec-heading">From scalable GUI data engines to code-centric self-improvement</h2>
-          <p class="sec-intro">
-            My research asks a unified systems-and-learning question: how do we scale capable multimodal agents while spending <b>data curation</b>, <b>visual observations</b>, <b>verifier queries</b>, and <b>rollout compute</b> only where they yield real gains? Earlier work focused on graph representation learning and information retrieval.
-          </p>
-
-          <div class="agenda-grid">
-            <div class="agenda-left">
-              <div class="track-tabs" role="tablist" aria-label="Research Tracks">
-                <button type="button" class="track-tab active" data-track="t1" role="tab" aria-selected="true">
-                  <span class="tnum">01</span>
-                  <span class="ttitle">Data Scaling</span>
-                  <span class="tsub">GUI &amp; 3D synthesis</span>
-                </button>
-                <button type="button" class="track-tab" data-track="t2" role="tab" aria-selected="false">
-                  <span class="tnum">02</span>
-                  <span class="ttitle">Efficient RL</span>
-                  <span class="tsub">Tokens &amp; verifiers</span>
-                </button>
-                <button type="button" class="track-tab" data-track="t3" role="tab" aria-selected="false">
-                  <span class="tnum">03</span>
-                  <span class="ttitle">Code-Centric RSI</span>
-                  <span class="tsub">SI &rarr; RSI &amp; Eval</span>
-                </button>
-              </div>
-
-              <!-- Track 1 -->
-              <div class="track-panel active" id="panel-t1" role="tabpanel">
-                <div>
-                  <h3>Computer Use &amp; Multimodal Data Scaling</h3>
-                  <div class="tp-label" style="margin-top:14px">Core Problems &amp; Contributions</div>
-                  <ul>
-                    <li><b>Zero-human interaction synthesis:</b> Observing before/after DOM &amp; AXTree state transitions to synthesize <b>704K</b> functionality-grounded trajectories (AutoGUI, adopted by ByteDance UI-TARS).</li>
-                    <li><b>Cross-platform continual pretraining:</b> Unifying heterogeneous web, mobile, and desktop action spaces over <b>20.8M</b> multimodal grounding &amp; interaction tasks (UIPro).</li>
-                    <li><b>On-policy RL data curation:</b> Auditing raw GUI pools to eliminate zero-gradient label noise and balance difficulty strata for stable multi-turn RL.</li>
-                  </ul>
-                </div>
-                <div class="tp-works">
-                  <a href="#pub-autogui" class="work-chip">AutoGUI · ACL 25</a>
-                  <a href="#pub-uipro" class="work-chip">UIPro · ICCV 25</a>
-                  <a href="#pub-foveaui" class="work-chip">FoveaUI · ACM MM 26</a>
-                </div>
-              </div>
-
-              <!-- Track 2 -->
-              <div class="track-panel" id="panel-t2" role="tabpanel">
-                <div>
-                  <h3>Budget-Aware Agentic RL &amp; Post-Training</h3>
-                  <div class="tp-label" style="margin-top:14px">Core Problems &amp; Contributions</div>
-                  <ul>
-                    <li><b>Adaptive visual token budgets:</b> Learning when and where to acquire high-resolution crops via decoupled multi-turn RL, cutting 4K visual tokens by <b>53%</b> while outperforming full-resolution baselines (FoveaUI).</li>
-                    <li><b>Decoupling grounding from verifier cost:</b> Early-stopping rubric warmup and merging low-rank task vectors cuts verifier calls <b>10.8&times;</b> while preserving exploration entropy for RLVR (Warmup-and-Merge).</li>
-                    <li><b>Long-horizon RL &amp; infra:</b> End-to-end async deep-search RL, offline simulation sandboxes, and 64K-context training infrastructure developed at Shanghai AI Laboratory.</li>
-                  </ul>
-                </div>
-                <div class="tp-works">
-                  <a href="#pub-foveaui" class="work-chip">FoveaUI · ACM MM 26</a>
-                  <a href="#pub-warmup" class="work-chip">Warmup-and-Merge · EMNLP 26</a>
-                  <a href="#pub-asd" class="work-chip">ASD · ACL 25</a>
-                </div>
-              </div>
-
-              <!-- Track 3 -->
-              <div class="track-panel" id="panel-t3" role="tabpanel">
-                <div>
-                  <h3>Code-Centric RSI &amp; Controlled World Evaluation</h3>
-                  <div class="tp-label" style="margin-top:14px">Core Problems &amp; Contributions</div>
-                  <ul>
-                    <li><b>From SI to Recursive Self-Improvement:</b> Moving from fixed scalar-RL loops to coding-agent improvers that co-evolve diagnostic probes, harnesses, and verification over executable code.</li>
-                    <li><b>524-Paper Code-Centric RSI Hub:</b> Systematically organizing self-improvement across SWE, CUA, scientific computing, visual creation, and autonomous labs in a unified Solver &times; Improver taxonomy.</li>
-                    <li><b>Controlled non-RLVR evaluation:</b> Decoupling agent reasoning from world-model dynamics across physical, digital, social, and scientific domains (Dual Exam, HF Daily Papers).</li>
-                  </ul>
-                </div>
-                <div class="tp-works">
-                  <a href="https://cjfcsjt.github.io/Awesome-Code-Centric-RSI/" target="_blank" rel="noopener" class="work-chip">Code-Centric RSI Hub ↗</a>
-                  <a href="#pub-dualexam" class="work-chip">Dual Exam · arXiv 26</a>
-                </div>
-              </div>
-            </div>
-
-            <!-- Unified Reflection-Palette System Diagram -->
-            <div class="diagram-card">
-              <div class="diagram-card-head">
-                <span class="dt">Where Agent Cost Lives — &amp; How It Amortizes</span>
-                <span class="dm">Solver &times; Improver</span>
-              </div>
-
-              <svg viewBox="0 0 420 288" width="100%" style="display:block" aria-label="Agent Cost and Self-Improvement Loop">
-                <defs>
-                  <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3207"/>
-                  </marker>
-                  <marker id="arrLime" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b8016"/>
-                  </marker>
-                </defs>
-
-                <!-- Left: Environment & Data -->
-                <rect x="6" y="14" width="118" height="258" rx="12" fill="#f8f6f0" stroke="#d5cfc0" stroke-width="1.2"/>
-                <text x="65" y="38" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600" fill="#525252">INTERACTION</text>
-                <text x="65" y="54" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" fill="#737373">charged by env</text>
-
-                <rect x="17" y="70" width="96" height="58" rx="8" fill="#ffffff" stroke="#e4dfd2"/>
-                <text x="65" y="92" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.2" font-weight="600" fill="#1a1b1a">Data &amp; Rollouts</text>
-                <text x="65" y="109" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.6" fill="#525252">GUI · CLI · World</text>
-                <text x="65" y="121" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.6" fill="#1e3207">704K → 20.8M</text>
-
-                <rect x="17" y="140" width="96" height="58" rx="8" fill="#ffffff" stroke="#e4dfd2"/>
-                <text x="65" y="162" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.2" font-weight="600" fill="#1a1b1a">Observations</text>
-                <text x="65" y="178" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.6" fill="#525252">On-demand ROI</text>
-                <text x="65" y="191" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.6" fill="#1e3207">−53% VisTok</text>
-
-                <rect x="17" y="210" width="96" height="50" rx="8" fill="#ffffff" stroke="#e4dfd2"/>
-                <text x="65" y="231" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.2" font-weight="600" fill="#1a1b1a">Verifiers</text>
-                <text x="65" y="247" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.6" fill="#1e3207">10.8× cheaper</text>
-
-                <!-- Center: Agent Solver -->
-                <rect x="148" y="42" width="116" height="202" rx="12" fill="#1e3207"/>
-                <text x="206" y="70" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600" fill="#dcef54">AGENT SOLVER</text>
-                <text x="206" y="92" text-anchor="middle" font-family="Newsreader,Georgia,serif" font-size="16" fill="#f8f6f0">Policy +</text>
-                <text x="206" y="112" text-anchor="middle" font-family="Newsreader,Georgia,serif" font-size="16" fill="#f8f6f0">Harness</text>
-                <line x1="168" y1="128" x2="244" y2="128" stroke="rgba(248,246,240,0.22)" stroke-width="1"/>
-                <text x="206" y="149" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.2" fill="rgba(248,246,240,0.82)">Decides what to</text>
-                <text x="206" y="164" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.2" fill="rgba(248,246,240,0.82)">observe, query,</text>
-                <text x="206" y="179" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.2" fill="rgba(248,246,240,0.82)">and execute.</text>
-                <rect x="164" y="198" width="84" height="28" rx="14" fill="#dcef54"/>
-                <text x="206" y="216" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600" fill="#1e3207">DEPLOY ×N</text>
-
-                <!-- Right: Improver & Internalization -->
-                <rect x="288" y="14" width="126" height="258" rx="12" fill="#f8f6f0" stroke="#d5cfc0" stroke-width="1.2"/>
-                <text x="351" y="38" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600" fill="#1e3207">IMPROVER</text>
-                <text x="351" y="54" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" fill="#737373">amortized ×1</text>
-
-                <rect x="299" y="70" width="104" height="54" rx="8" fill="#ffffff" stroke="#e4dfd2"/>
-                <text x="351" y="92" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.2" font-weight="600" fill="#1a1b1a">1. Diagnose</text>
-                <text x="351" y="109" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.6" fill="#525252">Traces &amp; probes</text>
-
-                <rect x="299" y="138" width="104" height="54" rx="8" fill="#ffffff" stroke="#e4dfd2"/>
-                <text x="351" y="160" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.2" font-weight="600" fill="#1a1b1a">2. Edit Code</text>
-                <text x="351" y="177" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.6" fill="#525252">Harness &amp; tools</text>
-
-                <rect x="299" y="206" width="104" height="54" rx="8" fill="#eef4cf" stroke="#cee04b"/>
-                <text x="351" y="228" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.2" font-weight="600" fill="#1e3207">3. Internalize</text>
-                <text x="351" y="245" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.6" fill="#3b5314">Weights + code</text>
-
-                <!-- Clean Connecting Arrows -->
-                <line x1="124" y1="143" x2="144" y2="143" stroke="#1e3207" stroke-width="1.6" marker-end="url(#arrDark)"/>
-                <line x1="264" y1="98" x2="294" y2="98" stroke="#1e3207" stroke-width="1.6" marker-end="url(#arrDark)"/>
-                <line x1="351" y1="124" x2="351" y2="134" stroke="#1e3207" stroke-width="1.4" marker-end="url(#arrDark)"/>
-                <line x1="351" y1="192" x2="351" y2="202" stroke="#1e3207" stroke-width="1.4" marker-end="url(#arrDark)"/>
-                <path d="M 299 233 L 268 233" fill="none" stroke="#6b8016" stroke-width="1.8" marker-end="url(#arrLime)"/>
-              </svg>
-
-              <p class="diagram-caption">
-                Turning per-task interaction costs (data, visual tokens, verifier queries) into one-time amortized gains internalized into policy weights and auditable code.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <!-- SECTION 2: FEATURED SPOTLIGHT (Reflection 3-Col Strip) -->
-        <section id="spotlight" class="section-block">
-          <div class="sec-eyebrow">Featured Highlights</div>
-          <h2 class="sec-heading">Flagship platforms, datasets, and benchmarks</h2>
-
-          <div class="spotlight-grid">
-            <a href="https://cjfcsjt.github.io/Awesome-Code-Centric-RSI/" target="_blank" rel="noopener" class="spot-card">
-              <div class="spot-visual">
-                <img src="assets/img/rsi_survey_paper_p1.jpg" alt="Code-Centric RSI Survey Hub" style="object-position: top">
-              </div>
-              <div class="spot-body">
-                <div>
-                  <div class="tag-row" style="margin-bottom:8px">
-                    <span class="micro-tag lime">Live Hub</span>
-                    <span class="micro-tag">524 Papers</span>
-                  </div>
-                  <div class="spot-title">Code-Centric RSI: Interactive Taxonomy &amp; Survey Hub</div>
-                  <p class="spot-desc" style="margin-top:6px">
-                    A living 524-paper map of coding-agent-driven recursive self-improvement across 6 domains (SWE, CUA, SciComp, Visual Creation, Labs, RUA).
-                  </p>
-                </div>
-                <div class="spot-foot">
-                  <span>Open Interactive Hub</span>
-                  <span>↗</span>
-                </div>
-              </div>
-            </a>
-
-            <a href="https://autogui-project.github.io/" target="_blank" rel="noopener" class="spot-card">
-              <div class="spot-visual warm">
-                <img src="assets/img/publication_preview/autogui.jpg" alt="AutoGUI &amp; UIPro Data Scaling">
-              </div>
-              <div class="spot-body">
-                <div>
-                  <div class="tag-row" style="margin-bottom:8px">
-                    <span class="micro-tag lime">UI-TARS Adopted</span>
-                    <span class="micro-tag">704K → 20.8M</span>
-                  </div>
-                  <div class="spot-title">AutoGUI &amp; UIPro: Zero-Human GUI Data Scaling</div>
-                  <p class="spot-desc" style="margin-top:6px">
-                    Synthesizing state-transition GUI grounding data without human annotation (ACL 25) and scaling continual pretraining to 20.8M tasks (ICCV 25).
-                  </p>
-                </div>
-                <div class="spot-foot">
-                  <span>Project Website</span>
-                  <span>↗</span>
-                </div>
-              </div>
-            </a>
-
-            <a href="https://arxiv.org/abs/2610.31066" target="_blank" rel="noopener" class="spot-card">
-              <div class="spot-visual warm">
-                <img src="assets/img/publication_preview/dualexam.jpg" alt="Dual Exam Benchmark">
-              </div>
-              <div class="spot-body">
-                <div>
-                  <div class="tag-row" style="margin-bottom:8px">
-                    <span class="micro-tag lime">HF Daily Papers</span>
-                    <span class="micro-tag">arXiv 2610.31066</span>
-                  </div>
-                  <div class="spot-title">Dual Exam: Controlled Evaluation of Agents &amp; World Models</div>
-                  <p class="spot-desc" style="margin-top:6px">
-                    Decoupled agent (1,088 items) and world-model (400 cases) evaluation tracks spanning physical, digital, social, and scientific worlds.
-                  </p>
-                </div>
-                <div class="spot-foot">
-                  <span>Read Paper</span>
-                  <span>↗</span>
-                </div>
-              </div>
-            </a>
-          </div>
-        </section>
-
-        <!-- SECTION 3: EXPERIENCE -->
+        <!-- SECTION 1: EXPERIENCE -->
         <section id="experience" class="section-block">
           <div class="sec-eyebrow">Experience</div>
           <h2 class="sec-heading">Industry &amp; research lab experience</h2>
@@ -1700,9 +1458,6 @@
 
             <!-- 1. Dual Exam -->
             <article class="pub-card" id="pub-dualexam" data-cat="eval">
-              <div class="pub-thumb" data-zoom="assets/img/publication_preview/dualexam.jpg" data-cap="Dual Exam: Controlled Evaluation of Multimodal Agents and World Models (arXiv:2610.31066)">
-                <img src="assets/img/publication_preview/dualexam.jpg" alt="Dual Exam">
-              </div>
               <div>
                 <div class="pub-meta-top">
                   <span class="micro-tag forest">arXiv 2026</span>
@@ -1727,9 +1482,6 @@
 
             <!-- 2. FoveaUI -->
             <article class="pub-card" id="pub-foveaui" data-cat="cua rl">
-              <div class="pub-thumb" data-zoom="assets/img/publication_preview/foveaui.jpg" data-cap="FoveaUI: Foveated On-demand Visual Evidence Acquisition for GUI Grounding (ACM MM 2026)">
-                <img src="assets/img/publication_preview/foveaui.jpg" alt="FoveaUI">
-              </div>
               <div>
                 <div class="pub-meta-top">
                   <span class="micro-tag forest">ACM MM 2026</span>
@@ -1749,9 +1501,6 @@
 
             <!-- 3. Warmup-and-Merge -->
             <article class="pub-card" id="pub-warmup" data-cat="rl">
-              <div class="pub-thumb" data-zoom="assets/img/publication_preview/warmup_merge.jpg" data-cap="Warm Up with a Rubric, Then Merge (EMNLP 2026 Main, Top 10%)">
-                <img src="assets/img/publication_preview/warmup_merge.jpg" alt="Warmup-and-Merge">
-              </div>
               <div>
                 <div class="pub-meta-top">
                   <span class="micro-tag forest">EMNLP 2026 Main</span>
@@ -1771,9 +1520,6 @@
 
             <!-- 4. UIPro -->
             <article class="pub-card" id="pub-uipro" data-cat="cua">
-              <div class="pub-thumb" data-zoom="assets/img/publication_preview/uipro.jpg" data-cap="UIPro: Unleashing Superior Interaction Capability for GUI Agents (ICCV 2025)">
-                <img src="assets/img/publication_preview/uipro.jpg" alt="UIPro">
-              </div>
               <div>
                 <div class="pub-meta-top">
                   <span class="micro-tag forest">ICCV 2025</span>
@@ -1795,9 +1541,6 @@
 
             <!-- 5. AutoGUI -->
             <article class="pub-card" id="pub-autogui" data-cat="cua">
-              <div class="pub-thumb" data-zoom="assets/img/publication_preview/autogui.jpg" data-cap="AutoGUI: Scaling GUI Grounding with Automatic Functionality Annotations from LLMs (ACL 2025 Main)">
-                <img src="assets/img/publication_preview/autogui.jpg" alt="AutoGUI">
-              </div>
               <div>
                 <div class="pub-meta-top">
                   <span class="micro-tag forest">ACL 2025 Main</span>
@@ -1820,9 +1563,6 @@
 
             <!-- 6. ASD -->
             <article class="pub-card" id="pub-asd" data-cat="rl">
-              <div class="pub-thumb" data-zoom="assets/img/publication_preview/asd.jpg" data-cap="Activation Steering Decoding (ACL 2025 Main)">
-                <img src="assets/img/publication_preview/asd.jpg" alt="Activation Steering Decoding">
-              </div>
               <div>
                 <div class="pub-meta-top">
                   <span class="micro-tag forest">ACL 2025 Main</span>
@@ -1845,9 +1585,6 @@
 
             <!-- 7. KGAttack -->
             <article class="pub-card" data-cat="ir">
-              <div class="pub-thumb" data-zoom="assets/img/publication_preview/kgattack.jpg" data-cap="Knowledge-enhanced Black-box Attacks for Recommendations (KDD 2022)">
-                <img src="assets/img/publication_preview/kgattack.jpg" alt="KGAttack">
-              </div>
               <div>
                 <div class="pub-meta-top">
                   <span class="micro-tag forest">KDD 2022</span>
@@ -1869,10 +1606,6 @@
 
             <!-- 8. AutoGSR -->
             <article class="pub-card" data-cat="ir">
-              <div class="pub-thumb monogram" aria-hidden="true">
-                <span class="m-venue">SIGIR ’22</span>
-                <span class="m-sub">Graph NAS</span>
-              </div>
               <div>
                 <div class="pub-meta-top">
                   <span class="micro-tag forest">SIGIR 2022</span>
@@ -1890,10 +1623,6 @@
 
             <!-- 9. HGRL -->
             <article class="pub-card" data-cat="ir">
-              <div class="pub-thumb monogram" aria-hidden="true">
-                <span class="m-venue">CIKM ’22</span>
-                <span class="m-sub">Self-Sup Graph</span>
-              </div>
               <div>
                 <div class="pub-meta-top">
                   <span class="micro-tag forest">CIKM 2022</span>
@@ -1973,8 +1702,6 @@
         <h4>Sections</h4>
         <ul>
           <li><a href="#top">About</a></li>
-          <li><a href="#research">Research Agenda</a></li>
-          <li><a href="#spotlight">Highlights</a></li>
           <li><a href="#experience">Experience</a></li>
           <li><a href="#publications">Publications</a></li>
           <li><a href="#news">News</a></li>
@@ -2009,17 +1736,6 @@
   <div class="dark-reveal-inner">
     <div class="reveal-wordmark">Jingfan Chen</div>
     <div class="reveal-meta">Data Scaling · Agentic RL · Code-Centric RSI</div>
-  </div>
-</div>
-
-<!-- ZOOM LIGHTBOX -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Figure preview">
-  <div class="lightbox-inner" onclick="event.stopPropagation()">
-    <img id="lightbox-img" src="" alt="">
-    <div class="lightbox-cap">
-      <span id="lightbox-cap"></span>
-      <button type="button" class="lightbox-close" id="lightbox-close">Close [Esc]</button>
-    </div>
   </div>
 </div>
 
@@ -2112,21 +1828,7 @@
   }
 })();
 
-// 3. Research Track Tabs
-document.querySelectorAll('.track-tab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const id = btn.dataset.track;
-    document.querySelectorAll('.track-tab').forEach(b => {
-      b.classList.toggle('active', b === btn);
-      b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
-    });
-    document.querySelectorAll('.track-panel').forEach(p => {
-      p.classList.toggle('active', p.id === 'panel-' + id);
-    });
-  });
-});
-
-// 4. Publication Filters
+// 3. Publication Filters
 document.querySelectorAll('.filter-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     const f = btn.dataset.filter;
@@ -2138,7 +1840,7 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
   });
 });
 
-// 5. Abstract Toggles
+// 4. Abstract Toggles
 document.querySelectorAll('.abs-toggle').forEach(btn => {
   btn.addEventListener('click', () => {
     const abs = btn.closest('.pub-card').querySelector('.pub-abstract');
@@ -2149,23 +1851,7 @@ document.querySelectorAll('.abs-toggle').forEach(btn => {
   });
 });
 
-// 6. Figure Lightbox
-const lb = document.getElementById('lightbox');
-const lbImg = document.getElementById('lightbox-img');
-const lbCap = document.getElementById('lightbox-cap');
-document.querySelectorAll('.pub-thumb[data-zoom]').forEach(el => {
-  el.addEventListener('click', () => {
-    lbImg.src = el.dataset.zoom;
-    lbCap.textContent = el.dataset.cap || '';
-    lb.classList.add('open');
-  });
-});
-const closeLb = () => lb.classList.remove('open');
-lb.addEventListener('click', closeLb);
-document.getElementById('lightbox-close').addEventListener('click', closeLb);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
-
-// 7. Copy Email Toast
+// 5. Copy Email Toast
 function copyEmail() {
   navigator.clipboard?.writeText('jingfan.chen@connect.polyu.hk').catch(() => {});
   const t = document.getElementById('toast');
@@ -2179,9 +1865,8 @@ document.getElementById('footer-copy-email').addEventListener('click', copyEmail
 // 8. Navbar Elevation + Sticky Scroll-Spy
 const navbar = document.getElementById('navbar');
 function setActiveNav(secId) {
-  const navTarget = secId === 'spotlight' ? 'research' : secId;
   document.querySelectorAll('#nav-links a').forEach(a => {
-    a.classList.toggle('active', a.dataset.sec === navTarget);
+    a.classList.toggle('active', a.dataset.sec === secId);
   });
   if (secId !== 'top') {
     document.querySelectorAll('#toc-list a').forEach(a => {
@@ -2195,14 +1880,14 @@ function syncTopState() {
   if (y < 260) {
     setActiveNav('top');
     document.querySelectorAll('#toc-list a').forEach(a => {
-      a.classList.toggle('active', a.dataset.sec === 'research');
+      a.classList.toggle('active', a.dataset.sec === 'experience');
     });
   }
 }
 window.addEventListener('scroll', syncTopState, { passive: true });
 syncTopState();
 
-const sections = ['research', 'spotlight', 'experience', 'publications', 'news'];
+const sections = ['experience', 'publications', 'news'];
 const observer = new IntersectionObserver(entries => {
   if (window.scrollY < 260) return;
   entries.forEach(entry => {
