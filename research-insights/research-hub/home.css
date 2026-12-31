@@ -1273,6 +1273,10 @@ html[lang=en] #insights .method-columns .formula-line{grid-template-columns:6.8e
 #insights .op-loop .cycle-stage:first-child:before{top:1.8em;bottom:-.9em}
 #insights .op-loop :is(.op-role,.op-annotation) :is(i,sub){font-family:var(--math)}
 #insights .op-loop .op-role p{color:var(--text)}
+#insights .op-solver .turn-trace{display:flex;align-items:baseline;flex-wrap:wrap;gap:.14em 1em;margin:.32em 0 .16em;line-height:1.45}
+#insights .op-solver .turn-path{color:var(--blue);font-size:.97em;font-weight:580}
+#insights .op-solver .turn-path i{font-size:1.1em;font-weight:500}
+#insights .op-solver .turn-examples{font-size:.86em;color:#506781}
 #insights .method-columns[data-highlight="1"] :is([data-step="1"],[data-term="1"]),
 #insights .method-columns[data-highlight="2"] :is([data-step="2"],[data-term="2"]),
 #insights .method-columns[data-highlight="3"] :is([data-step="3"],[data-term="3"]),
