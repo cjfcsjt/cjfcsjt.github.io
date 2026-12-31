@@ -2167,7 +2167,7 @@ html[lang=en] #insights .dag-node>span:not(.dag-products){font-size:.91em}
 /* The two levels read in the same order on the equation and workflow sides. */
 #insights .level-tag{display:flex;flex-wrap:wrap;gap:.12em .75em;align-items:baseline;color:var(--text);font-size:.925em;line-height:1.45}
 #insights .level-tag b{font:680 1.05em/1.35 var(--sans);color:var(--ink);letter-spacing:-.01em}
-#insights :is(.acquire-rule,.collect-steps .sample-level,.fv-grid>div:first-child) .level-tag b{color:var(--evaluation)}
+#insights :is(.acquire-rule,.collect-steps .sample-level) .level-tag b{color:var(--evaluation)}
 #insights .method-columns .op-goal .acquire-rule,#insights .method-columns .op-loop .collect-steps{margin-top:.65em;border-top:1px solid var(--hair);padding-top:.58em}
 #insights .method-columns .op-goal .acquire-rule+.weight-derivation{border:0;padding-top:.07em}
 #insights .method-columns .op-loop .collect-steps{flex:0 0 auto;justify-content:flex-start}
@@ -2193,35 +2193,6 @@ html[lang=en] #insights .dag-node>span:not(.dag-products){font-size:.91em}
 #insights .q-acq{color:var(--proposal)}
 #insights .method-columns .op-loop .branch-head .op-question .op-math{color:inherit;font-size:1.25em}
 #insights .method-columns .op-loop .workflow-retest{font-size:.93em;padding:.5em 0 0;line-height:1.45;margin-top:.55em}
-#insights .method-columns .op-loop .case-jump{padding:.46em .62em;display:block;color:var(--proposal);margin-top:.55em;font:575 .91em/1.47 var(--face);background:#f3f6fb;border-left:2px solid #8ba7d1}
-#insights .case-jump:hover{text-decoration:underline}
-#insights #fovea-budget{scroll-margin-top:0;padding:1.35em 0 1.25em;border-top:1px solid var(--hair)}
-#insights .fv-head{display:flex;justify-content:space-between;gap:7px;align-items:baseline;margin:0 0 .75em;flex-wrap:wrap}
-#insights .fv-head h3{font-size:1.36em;color:var(--ink);margin:0}
-#insights .fv-grid{display:grid;grid-template-columns:var(--cols);gap:var(--gap);background:var(--midline);align-items:start}
-#insights .fv-grid>div{min-width:0}
-#insights .fv-grid .level-tag{margin-bottom:.54em;font-size:1em}
-#insights .fv-grid p{font-size:.956em;line-height:1.52;margin:.45em 0 0;color:var(--text)}
-#insights .fv-grid figure{margin:.1em auto 0;max-width:475px}
-#insights .fv-window{display:block;width:100%;height:auto;font-family:var(--sans)}
-#insights .fv-grid figcaption{display:flex;justify-content:space-between;font-size:.91em;text-align:center;gap:1em;margin:.14em 0 .38em;font-weight:600}
-#insights .fv-grid figcaption>span{flex:1;color:var(--evaluation)}
-#insights .fv-grid figcaption>span+span{color:var(--update)}
-#insights .fv-grid .fv-note{font-size:.84em;color:#526782;margin:.54em 0;line-height:1.45}
-#insights .fv-grid figure+.fv-note{text-align:center}
-#insights .fv-option{--tone:var(--update);padding:.32em 0 .5em;border-top:1px solid var(--subtle)}
-#insights .fv-option.acq{--tone:var(--proposal)}
-#insights .fv-option label{display:grid;grid-template-columns:auto minmax(0,1fr) 5em;gap:.88em;color:var(--tone);align-items:center;font-size:.955em}
-#insights .fv-option .op-math{color:inherit;font-size:1.27em;margin-right:.22em}
-#insights .fv-option .op-math sub{font-size:.68em}
-#insights .fv-option output{font-weight:650;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-#insights .fv-option input{appearance:auto;accent-color:var(--tone);display:block;width:100%;cursor:pointer;height:28px;margin:0;background:none}
-#insights .fv-option p{font-size:.9em;margin:.1em 0}
-#insights .fv-decision{display:flex;gap:.3em .8em;justify-content:space-between;flex-wrap:wrap;align-items:baseline;border-radius:6px;padding:.5em .75em;font-size:.955em;font-weight:610;background:#f0f3f8;color:var(--ink)}
-#insights .fv-decision b{white-space:nowrap;font-variant-numeric:tabular-nums}
-#insights .fv-decision[data-choice=acq]{background:#eaf1fe;color:var(--proposal)}
-#insights .fv-decision[data-choice=int]{background:#e7f7f1;color:var(--update)}
-#insights .fv-decision [hidden]{display:none}
 #insights .validation .curve-key sub,#insights .path-title sub{line-height:0}
 @container (min-width:700px) and (max-width:900px){
  #insights .method-columns .q-value{padding:.36em .3em;gap:.42em}
@@ -2229,15 +2200,10 @@ html[lang=en] #insights .dag-node>span:not(.dag-products){font-size:.91em}
  html[lang=en] #insights .method-columns .q-value .op-math{font-size:1.84cqw}
 }
 @container (max-width:699px){
- #insights .fv-grid{display:block}
- #insights .fv-grid>div+div{border-top:1px solid var(--hair);margin-top:1em;padding-top:1em}
  #insights .method-columns .q-value{padding:.4em .42em;gap:.55em}
  #insights .method-columns .q-value .op-math{font-size:clamp(13px,4.45cqw,19.5px)}
  html[lang=en] #insights .method-columns .q-value .op-math{font-size:clamp(12px,4cqw,19px)}
  #insights .method-columns .q-value strong{font-size:.88em}
- #insights .fv-head h3{font-size:1.22em}
- #insights .fv-grid figcaption{font-size:.82em}
- #insights .fv-grid .fv-option label{gap:.4em}
 }
 
 
@@ -2248,7 +2214,6 @@ html[lang=en] #insights .dag-node>span:not(.dag-products){font-size:.91em}
 #insights .collect-steps .sample-level{padding-top:.58em;margin-top:.65em;border-top:1px solid var(--hair)}
 #insights .method-columns .op-loop .collect-steps .sample-level ol{margin-top:.35em}
 #insights .method-columns .op-loop .budget-choice .level-tag b{color:var(--ink)}
-#insights #fovea-budget .fv-head a{display:inline-flex;white-space:nowrap}
 #insights .op-loop .proposal-return{pointer-events:none}
 @supports (grid-template-rows:subgrid){
  @container (min-width:700px){
@@ -2269,8 +2234,6 @@ html[lang=en] #insights .dag-node>span:not(.dag-products){font-size:.91em}
  #insights .rs-tools .kicker{width:100%;margin-right:0}
  #insights .rs-tools{justify-content:space-between;gap:.26em}
  #insights .rs-tools .taylor-jump{font-size:12px}
- #insights .fv-head h3{font-size:1.16em}
- #insights .fv-head a{font-size:.84em}
 }
 
 #insights .method-columns .op-loop .budget-level{display:flex;flex-direction:column;justify-content:flex-end}
@@ -2279,7 +2242,4 @@ html[lang=en] #insights .dag-node>span:not(.dag-products){font-size:.91em}
 #insights .method-columns .state-link{display:flex;align-items:baseline;flex-wrap:wrap;gap:.17em .85em;color:var(--text);background:#f5f7fa;padding:.4em .64em;border-radius:4px;font-size:.9em;margin:.42em 0 .18em}
 #insights .method-columns .state-link .op-math{white-space:nowrap;font-size:1.23em;color:var(--ink)}
 #insights .method-columns .state-link i{font-family:var(--math)}
-#insights .fv-grid .fv-option .op-math{display:inline-block;min-width:2.15em}
-#insights .fv-grid .fv-option label{grid-template-columns:minmax(6.6em,max-content) minmax(0,1fr) 5em}
-#insights .fv-grid .fv-option strong{white-space:nowrap}
 #insights .method-columns .op-loop .feedback-branches .op-group{margin-top:0}

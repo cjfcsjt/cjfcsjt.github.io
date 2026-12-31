@@ -24,7 +24,7 @@ $('coefficients').addEventListener('toggle',event=>{
  if(example.open&&example.getBoundingClientRect().top>innerHeight*.45)
    example.scrollIntoView({block:'start',behavior:'instant'});
 });
-if(['#insights','#reassessment','#fovea-budget','#training-graph','#training-references','#taylor','#coefficients','#budget'].includes(entry.hash)){
+if(['#insights','#reassessment','#training-graph','#training-references','#taylor','#coefficients','#budget'].includes(entry.hash)){
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)requestAnimationFrame(()=>{
    if(location.hash===entry.hash)$(entry.hash.slice(1)).scrollIntoView({block:'start',behavior:'instant'})
@@ -43,7 +43,7 @@ const locale=()=>{
 lang.onclick=()=>{
  const u=new URL(location.href);
  const section=$('insights'), rect=section.getBoundingClientRect();
- const currentPart=['coefficients','fovea-budget','training-graph','taylor','reassessment'].map($).find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.45&&r.bottom>innerHeight*.45});
+ const currentPart=['coefficients','training-graph','taylor','reassessment'].map($).find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.45&&r.bottom>innerHeight*.45});
  const keepInsight=(rect.top<innerHeight*.4&&rect.bottom>innerHeight*.4)||
    (location.hash==='#insights'&&rect.top>=0&&rect.top<innerHeight);
  if(isEN()){root.lang='zh-Hans';u.searchParams.delete('lang')}else{root.lang='en';u.searchParams.set('lang','en')}
@@ -568,33 +568,4 @@ locale();oldPage()
   });
   const node=params.get('dag-node');
   render(['a','b'].includes(node)?node:'c',false);
-})();
-
-
-// Users specify conditional gains. These values do not come from paper results.
-;(() => {
-  const caseBox = document.getElementById('fovea-budget');
-  if (!caseBox) return;
-  const sliders = [...caseBox.querySelectorAll('input[type=range]')];
-  const result = caseBox.querySelector('.fv-decision');
-  const signed = n => (n < 0 ? '−' : n > 0 ? '+' : '') + Math.abs(n).toFixed(1);
-  function compare(){
-    const en = document.documentElement.lang === 'en';
-    const [int,acq] = sliders.map(slider => {
-      const v=slider.valueAsNumber;
-      slider.nextElementSibling.textContent=signed(v)+' pp';
-      slider.setAttribute('aria-valuetext',signed(v)+(en?' percentage points':' 个百分点'));
-      return v;
-    });
-    const action = Math.max(int,acq)<=0 ? 'stop' : int===acq ? 'tie' : int>acq ? 'int' : 'acq';
-    result.dataset.choice = action;
-    for (const note of result.querySelectorAll('[data-fv]')) note.hidden=note.dataset.fv!==action;
-    result.querySelector('b').textContent='V = '+signed(Math.max(0,int,acq))+' pp';
-  }
-  for (const slider of sliders) {
-    slider.addEventListener('input',compare);
-    slider.addEventListener('keydown',e=>{if(/^(Arrow|Home|End|Page)/.test(e.key))e.stopPropagation()});
-  }
-  new MutationObserver(compare).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  compare();
 })();

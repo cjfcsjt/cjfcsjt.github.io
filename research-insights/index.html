@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Jingfan Chen · Learning to Act in Digital and Physical Worlds</title>
 <meta name="description" content="陈竞帆 · 智能体在数字与物理世界中的后训练与评测。Jingfan Chen, The Hong Kong Polytechnic University.">
-<link rel="stylesheet" href="research-hub/home.css?v=budget-eval-v1"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="research-hub/home.css?v=improver-dag-v2"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
 </head>
 <body id="top" data-mode="web">
@@ -157,7 +157,6 @@
  <section id="insights" aria-labelledby="argument-label">
     <div class="page rs-frame">
      <div class="rs-tools"><div class="kicker" id="argument-label"><span lang="zh-Hans">研究思路</span><span lang="en">Research insights</span></div>
-      <a class="taylor-jump" href="#fovea-budget">FoveaUI<svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
       <a class="taylor-jump" href="#training-graph"><span lang="zh-Hans">训练图</span><span lang="en">Training DAG</span><svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
       <a class="taylor-jump" href="#taylor"><span lang="zh-Hans">一阶展开</span><span lang="en">Taylor expansion</span><svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
       <a class="taylor-jump" href="#reassessment"><span lang="zh-Hans">评测方法</span><span lang="en">Evaluation</span><svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
@@ -312,7 +311,7 @@
       </div>
      </div>
      <p class="workflow-retest"><span lang="zh-Hans">补采后重新比较两个 Q。训练结束时，用同一指标复测 Solver。</span><span lang="en">After collection, compare both values again. Retest the final Solver with the same metric.</span></p>
-     <a class="node-boundary case-jump" href="#fovea-budget"><span lang="zh-Hans">FoveaUI · 已有命中轨迹，还值得补采吗？</span><span lang="en">FoveaUI · When is another batch worth it?</span> ↓</a></div>
+    </div>
 
     </div>
        </div>
@@ -336,62 +335,6 @@
     </details>
       </div>
      </section>
-     <section id="fovea-budget" aria-labelledby="fovea-heading">
-      <div class="fv-head"><h3 id="fovea-heading">FoveaUI <small><span lang="zh-Hans">从一次点击到训练决策</span><span lang="en">From a click to a training decision</span></small></h3>
-        <a class="part-link" href="foveaui-v2/index.html"><span lang="zh-Hans">项目详情</span><span lang="en">Project page</span> ↗</a>
-      </div>
-      <div class="fv-grid">
-       <div>
-        <div class="level-tag"><b>Sample-level</b><span><span lang="zh-Hans">任务 · 重新加载 CMake 缓存</span><span lang="en">Task · Reload the CMake cache</span></span></div>
-        <figure>
-         <svg class="fv-window" viewBox="0 0 490 135" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-          <g stroke="#bdcde0"><rect x="3" y="6" width="203" height="122" rx="6" fill="#f4f7fc"/>
-          <rect x="12" y="52" width="185" height="67" fill="white"/><path d="M12 70H197M12 88H197M12 105H197M104 52V119"/>
-          <rect x="12" y="29" width="185" height="16" rx="2" fill="white"/></g>
-          <g fill="#8697ad"><circle cx="14" cy="16" r="2"/><circle cx="22" cy="16" r="2"/><circle cx="30" cy="16" r="2"/></g>
-          <g fill="#415675" font-size="10"><text x="84" y="19" font-weight="600">CMake</text><text x="18" y="40">File　Tools　Options　Help</text>
-          <rect x="16" y="44" width="88" height="55" rx="3" stroke="#9eb4ce" fill="white"/>
-          <text x="23" y="58">Reload Cache</text><text x="23" y="74">Delete Cache</text><text x="23" y="91">Exit</text></g>
-          <g stroke="#d47627" stroke-width="1.6" fill="none"><rect x="10" y="39" width="100" height="65" rx="5" stroke-dasharray="4 3"/>
-          <path d="M213 69H249M242 62L249 69L242 76" stroke-width="2"/></g>
-          <g stroke="#ce542e" stroke-width="2.7" stroke-linecap="round"><path d="M92 69l9 9m0 -9l-9 9"/></g>
-          <rect x="261" y="6" width="226" height="122" rx="7" fill="#fff" stroke="#a8bfd9"/>
-          <rect x="267" y="12" width="214" height="37" rx="5" fill="#d7f3e9" stroke="#14826e"/>
-          <g font-size="18" fill="#405575"><text x="280" y="37" fill="#01695a" font-weight="650">Reload Cache</text>
-          <text x="280" y="74">Delete Cache</text><text x="280" y="111">Exit</text></g>
-          <g fill="#204eb4"><circle cx="454" cy="30" r="5"/><circle cx="454" cy="30" r="11" fill="none" stroke="#204eb4" stroke-width="1.6"/></g>
-         </svg>
-         <figcaption><span><span lang="zh-Hans">低分辨率基线 · 误点</span><span lang="en">Low-res baseline · miss</span></span><span>FoveaUI · <span lang="zh-Hans">放大后命中</span><span lang="en">zoom and hit</span></span></figcaption>
-        </figure>
-        <p class="fv-note"><span lang="zh-Hans">据论文图 6 重绘。两种模型的推理对照，点击位置为示意。</span><span lang="en">Inference comparison redrawn from Fig. 6. Click positions are schematic.</span></p>
-        <p><span lang="zh-Hans">训练时，点击是否命中、是否需要放大，都会影响整条轨迹的回报。选区中心与目标的距离只影响放大动作的额外奖励。</span><span lang="en">In training, the final hit and the need for zoom affect the whole trajectory. Distance from the crop center to the target informs credit for zoom actions only.</span></p>
-       </div>
-       <div>
-        <div class="level-tag"><b>Improver-level</b><span><span lang="zh-Hans">已有命中和误点，还要补采吗？</span><span lang="en">Should we collect more?</span></span></div>
-        <p><span lang="zh-Hans">假设现有训练集已包含两类轨迹。固定剩余训练预算和每题视觉 token 上限，比较最终在留出任务上的命中率提升。</span><span lang="en">Suppose training data include hits and misses. Fix the remaining training budget and visual token limit per task. Compare final gains in held-out hit rate.</span></p>
-        <div class="fv-note"><span lang="zh-Hans">拖动假设值，单位为百分点 · 非 FoveaUI 实测</span><span lang="en">Adjust hypothetical gains in percentage points · not measured results</span></div>
-        <div class="fv-option int">
-          <label for="fv-int"><strong><span class="op-math"><i>Q</i><sub>int</sub></span> <span lang="zh-Hans">先内化</span><span lang="en">Train first</span></strong>
-          <input id="fv-int" type="range" min="-2" max="4" step=".1" value="1.0">
-          <output for="fv-int">+1.0 pp</output></label>
-          <p><span lang="zh-Hans">若已有充分的直点和放大对照，就能用它们学习何时放大。</span><span lang="en">With enough examples of both actions, train the policy to learn when to zoom.</span></p>
-        </div>
-        <div class="fv-option acq">
-          <label for="fv-acq"><strong><span class="op-math"><i>Q</i><sub>acq</sub></span> <span lang="zh-Hans">先获取</span><span lang="en">Collect first</span></strong>
-          <input id="fv-acq" type="range" min="-2" max="4" step=".1" value="2.0">
-          <output for="fv-acq">+2.0 pp</output></label>
-          <p><span lang="zh-Hans">若误点集中在少见的密集菜单，先补采这类界面，再评估。</span><span lang="en">If misses cluster in rare dense menus, sample more of those screens and reassess.</span></p>
-        </div>
-        <div class="fv-decision" aria-live="polite" aria-atomic="true">
-         <span data-fv="acq"><span lang="zh-Hans">先获取 · 回到 ① 提案和 ② 评估</span><span lang="en">Collect first · Repeat ① and ②</span></span>
-         <span data-fv="int" hidden><span lang="zh-Hans">先内化 · 进入 ③ 归因和 ④ 更新</span><span lang="en">Train first · Proceed to ③ and ④</span></span>
-         <span data-fv="tie" hidden><span lang="zh-Hans">两条路径预期提分相同，均可选。</span><span lang="en">Both actions have the same positive value.</span></span>
-         <span data-fv="stop" hidden><span lang="zh-Hans">都没有正收益，保留当前 Solver。</span><span lang="en">Neither value is positive. Keep the current Solver.</span></span>
-         <b></b>
-        </div>
-       </div>
-      </div>
-    </section>
      <section class="training-dag" id="training-graph" aria-labelledby="dag-title">
       <div class="argument-heading">
         <h3 id="dag-title">Training DAG <small><span lang="zh-Hans">从单轮更新到训练图</span><span lang="en">From one run to many</span></small></h3>
@@ -751,6 +694,6 @@
  <div class="endlinks"><a href="mailto:jingfan.chen@connect.polyu.hk"><svg class="ic ic-mail" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>jingfan.chen@connect.polyu.hk</a>
  <a href="#top"><span lang="zh-Hans">回到顶部</span><span lang="en">Back to top</span> ↑</a></div>
 </div></footer>
-<script src="research-hub/guide.js?v=budget-eval-v1" data-mode="web" data-key="home"></script>
-<script src="research-hub/home.js?v=budget-eval-v1"></script>
+<script src="research-hub/guide.js?v=improver-dag-v2" data-mode="web" data-key="home"></script>
+<script src="research-hub/home.js?v=improver-dag-v2"></script>
 </body></html>
