@@ -24,10 +24,123 @@ html[lang=en] [lang=zh-Hans],html[lang=zh-Hans] [lang=en]{display:none!important
 .brief-main section h2{color:var(--accent);font-size:18px;line-height:1.5}
 .brief-main section p{font-size:clamp(16px,2vw,18px);line-height:1.75;color:#30465c}
 @media(max-width:620px){.brief-main section{display:block;padding:15px 0}.brief-main section h2{margin-bottom:5px}}
+</style><style>/* Standalone training history, shared by the FoveaUI brief and its offline detail page. */
+.foveaui-v2 .brief-nav .fh-jump{margin-left:auto;margin-right:clamp(14px,4vw,32px);color:var(--accent)}
+#data-history{--fh-dark:#192f44;--fh-ink:#32495d;--fh-muted:#566a79;--fh-line:#dce3e7;--fh-warm:#a14622;--fh-green:#17685e;--fh-tint:#fbf3ed;--fh-soft:#f3f7f7;
+  font:400 16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--fh-ink);
+  margin:12px 0 0;border-top:2px solid #b7c5cb;padding:30px 0 18px;container-type:inline-size;overflow-anchor:none}
+.fovea #data-history{padding:clamp(36px,4vw,58px) 0 54px;margin-top:0}
+#data-history [hidden]{display:none!important}
+#data-history button,#data-history summary{cursor:pointer;appearance:none;background:none;color:inherit;border:0;padding:0;font:inherit;text-align:left}
+#data-history button:focus-visible,#data-history summary:focus-visible{outline:2px solid var(--fh-warm);outline-offset:3px}
+#data-history p,#data-history h2,#data-history h3{margin:0;text-wrap:pretty;letter-spacing:0}
+#data-history .fh-kicker{display:flex;align-items:center;gap:.6em;color:var(--fh-warm);font-size:13px;line-height:1.45;font-weight:675;letter-spacing:.05em}
+#data-history .fh-kicker>span:first-child{color:#c6a390}
+#data-history .fh-top{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:.4em 0 .52em}
+#data-history h2{font-size:clamp(24px,3.4cqw,35px);font-weight:690;line-height:1.28;letter-spacing:-.025em;color:var(--fh-dark)}
+#data-history .fh-all{white-space:nowrap;font-size:14px;font-weight:620;color:var(--fh-warm);padding:5px 0 5px 8px}
+#data-history .fh-all:hover{text-decoration:underline;text-underline-offset:4px}
+#data-history .fh-lead{font-size:clamp(15px,2cqw,17px);max-width:53em;line-height:1.7}
+#data-history .fh-layout{margin:22px 0 16px;display:grid;grid-template-columns:clamp(180px,23cqw,243px) minmax(0,1fr);gap:clamp(22px,3.1cqw,42px);align-items:start}
+#data-history .fh-rail{display:grid;align-content:start;gap:2px;position:relative}
+#data-history .fh-pick{padding:0 9px 0 13px;position:relative;display:flex;gap:.72em;align-items:center;width:100%;min-height:50px;border-left:3px solid var(--fh-line);font-size:clamp(14px,1.95cqw,16px);line-height:1.32;color:var(--fh-ink);font-weight:560}
+#data-history .fh-mid{color:var(--fh-muted);font:600 .89em/1.2 ui-monospace,Menlo,monospace;min-width:1.6em}
+#data-history .fh-pick[aria-pressed=true]{border-color:var(--fh-warm);background:var(--fh-tint);color:var(--fh-warm);font-weight:685}
+#data-history .fh-pick[aria-pressed=true] .fh-mid{color:inherit}
+#data-history .fh-pick[aria-pressed=true]:after{content:"";margin-left:auto;width:6px;height:6px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg)}
+#data-history .fh-pick:hover{background:#f8f0ea;color:var(--fh-warm)}
+#fh-records{grid-column:-2/-1;min-width:0}
+#data-history.fh-expanded .fh-layout{display:block}
+#data-history .fh-rail[hidden]+#fh-records{grid-column:1/-1}
+#data-history .fh-run{scroll-margin-top:20px;max-width:860px;margin:0 auto}
+#data-history.fh-expanded .fh-run+.fh-run{margin-top:24px;padding-top:24px;border-top:1px solid var(--fh-line)}
+#data-history .fh-run h3{display:flex;align-items:baseline;gap:.55em;font-weight:665;line-height:1.42;font-size:clamp(18px,2.5cqw,24px);color:var(--fh-dark)}
+#data-history .fh-code{color:var(--fh-warm);font:650 .81em/1.4 ui-monospace,Menlo,monospace}
+#data-history .fh-row{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:.6em;margin-top:.85em;font-size:clamp(15px,1.94cqw,17px);line-height:1.65}
+#data-history .fh-row>b{font-weight:640;font-size:.94em;padding-top:.06em;color:var(--fh-muted)}
+#data-history .fh-row p{font:inherit;line-height:inherit;color:inherit}
+#data-history .fh-forward{border-top:1px solid var(--fh-line);padding-top:.72em;color:var(--fh-green);font-weight:570}
+#data-history .fh-forward button{color:inherit;font-size:.94em;align-self:start;display:inline-block;font-weight:670;white-space:nowrap;text-decoration:underline;text-decoration-color:#90b8b0;text-underline-offset:4px}
+#data-history .fh-forward button:hover{text-decoration-color:currentColor}
+#data-history .fh-run:focus{outline:none}
+#data-history .fh-readout{margin:17px 0 0;padding:13px 16px;background:var(--fh-soft);border-radius:7px;font-size:clamp(14px,1.9cqw,16px);font-variant-numeric:tabular-nums}
+#data-history .fh-readout>div:first-child{font-size:.95em;color:var(--fh-dark);font-weight:645;line-height:1.35;margin-bottom:.44em}
+#data-history .fh-observation{display:grid;grid-template-columns:8em minmax(0,1fr) 4.55em;align-items:center;column-gap:.6em;line-height:1.73}
+#data-history .fh-track{display:block;height:8px;background:#dfe8ea;border-radius:2px;overflow:hidden}
+#data-history .fh-track i{display:block;height:100%;background:#7991a4;border-radius:2px}
+#data-history .fh-observation b{text-align:right;font-weight:660}
+#data-history .fh-observation:last-child .fh-track i{background:var(--fh-green)}
+#data-history .fh-observation:last-child b{color:var(--fh-green)}
+#data-history .fh-foot,#data-history .fh-small{font-size:clamp(13px,1.72cqw,14.5px);line-height:1.65;color:var(--fh-muted)}
+#data-history .fh-foot{border-top:1px solid var(--fh-line);padding:14px 0}
+#data-history .fh-foot strong{color:var(--fh-dark);margin-right:.4em}
+#data-history .fh-comparison{border-block:1px solid var(--fh-line);padding:0}
+#data-history .fh-comparison summary{display:flex;align-items:center;justify-content:space-between;font-size:clamp(15px,2cqw,17px);font-weight:620;line-height:1.45;padding:14px 0;color:var(--fh-green);list-style:none}
+#data-history .fh-comparison summary::-webkit-details-marker{display:none}
+#data-history .fh-comparison summary:after{content:"+";margin-left:12px;font-size:1.3em;font-weight:500}
+#data-history .fh-comparison[open] summary:after{content:"−"}
+#data-history .fh-comparison p{margin:0 0 .8em;line-height:1.65}
+#data-history table{width:100%;border-collapse:collapse;font-size:clamp(13px,1.9cqw,16px);font-variant-numeric:tabular-nums;margin:1em 0}
+#data-history :is(td,th){padding:.55em .5em;text-align:left;font-weight:510;white-space:nowrap;border:0;border-bottom:1px solid var(--fh-line);color:inherit}
+#data-history thead th{color:var(--fh-muted);font-size:.92em;font-weight:610}
+#data-history :is(td,th):nth-child(2),#data-history :is(td,th):last-child{text-align:right}
+#data-history tbody tr:nth-last-child(-n+2){background:var(--fh-soft);color:var(--fh-green)}
+#data-history .fh-token{display:grid;grid-template-columns:minmax(0,1fr) 4.8em;align-items:center}
+#data-history .fh-token .fh-track{margin-left:1.7em}
+#data-history .fh-token .fh-track i{background:#43877c}
+#data-history tbody :is(td,th):last-child{width:52%}
+html[lang=en] #data-history .fh-row{grid-template-columns:5.7em minmax(0,1fr)}
+@container (max-width:680px){
+ #data-history .fh-layout{display:block;margin-top:16px}
+ #data-history .fh-rail{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 4px;margin-bottom:18px}
+ #data-history .fh-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:clamp(12px,3.55cqw,14px);text-align:center;min-height:54px;border:1px solid #dbe2e5;border-radius:5px;padding:5px 0;line-height:1.22}
+ #data-history .fh-pick[aria-pressed=true]:after{display:none}
+ #data-history .fh-pick[aria-pressed=true]{border-color:#c7754c}
+ #data-history .fh-mid{font-size:12px}
+ #data-history .fh-row,html[lang=en] #data-history .fh-row{display:block;font-size:15px;line-height:1.65;margin-top:.72em}
+ #data-history .fh-row>b{display:inline;margin-right:.5em;color:var(--fh-warm)}
+ #data-history .fh-row p{display:inline}
+ #data-history .fh-forward>button{margin-right:.6em}
+ #data-history .fh-readout{padding:12px}
+ #data-history .fh-observation{grid-template-columns:7.35em minmax(0,1fr) 4.1em;gap:.34em;line-height:1.9}
+ #data-history .fh-all{font-size:13px;padding-left:0}
+ #data-history .fh-token .fh-track{margin-left:.5em}
+ #data-history .fh-lead{line-height:1.6}
+ #data-history .fh-comparison p:not(.fh-small){font-size:15px}
+ #data-history :is(td,th){padding:.52em .22em}
+}
+@container (max-width:385px){
+ #data-history h2{font-size:clamp(20px,6.4cqw,23px)}
+ #data-history .fh-run h3{font-size:17px}
+ #data-history .fh-top{gap:5px}
+ #data-history .fh-pick{font-size:clamp(11px,3.55cqw,13px)}
+ #data-history .fh-token{grid-template-columns:minmax(0,1fr) 4.4em}
+}
+@media print{
+ #data-history .fh-rail,#data-history .fh-all{display:none!important}
+ #data-history .fh-layout,#data-history .fh-run[hidden]{display:block!important}
+ #data-history .fh-run{break-inside:avoid;margin-bottom:1.5em}
+}
+
+@media (max-width:480px){
+ html[lang=en] .fovea .navlinks>a{font-size:clamp(10px,3.03vw,13px);letter-spacing:-.01em}
+ html[lang=en] .fovea .navlinks{gap:2px}
+}
+@media(min-width:851px) and (max-width:1070px){
+ html[lang=en] .fovea .navlinks{gap:10px}
+ html[lang=en] .fovea .navlinks>a{font-size:13px}
+}
+@media(max-height:800px) and (min-width:851px){
+ .fovea #data-history{padding-top:23px}
+ .fovea #data-history .fh-layout{margin-top:15px}
+ .fovea #data-history h2{font-size:30px}
+ .fovea #data-history .fh-row{margin-top:.62em}
+ .fovea #data-history .fh-lead{max-width:none;font-size:16px}
+}
 </style></head>
 <body class="brief-project foveaui-v2"><main class="brief-main">
 <nav class="brief-nav"><a id="brief-back" href="../#foveaui-v2"><svg class="ic ic-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg><span lang="zh-Hans">返回项目简介</span><span lang="en">Back to project summary</span></a>
-<a href="?lang=en" lang="zh-Hans" aria-label="Switch to English">EN</a><a href="?lang=zh" lang="en" aria-label="切换至中文">中文</a></nav>
+<a class="fh-jump" href="#data-history"><span lang="zh-Hans">数据迭代</span><span lang="en">Data history</span> ↓</a><a href="?lang=en" lang="zh-Hans" aria-label="Switch to English">EN</a><a href="?lang=zh" lang="en" aria-label="切换至中文">中文</a></nav>
 <div class="brief-meta"><span>CUA</span><span><span lang="zh-Hans">SFT → 多轮 RL</span><span lang="en">SFT → Multi-turn RL</span></span><span>ACM MM 2026 · <span lang="zh-Hans">第一作者</span><span lang="en">First author</span></span></div>
 <h1>FoveaUI</h1><p class="subtitle"><span lang="zh-Hans">按需获取高清证据，定位界面控件</span><span lang="en">Zoom only when a target needs closer inspection</span></p>
 <figure><svg viewBox="0 0 336 92" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><g fill="white" stroke="#94a3b4" stroke-width="1.2">
@@ -48,7 +161,174 @@ html[lang=en] [lang=zh-Hans],html[lang=zh-Hans] [lang=en]{display:none!important
         <rect x="314" y="65" width="6" height="6" fill="currentColor" stroke="currentColor"/>
         <circle cx="317" cy="68" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/></g></svg>
 <figcaption><span><span lang="zh-Hans">低清全图</span><span lang="en">Overview</span></span><span><span lang="zh-Hans">局部放大</span><span lang="en">Zoom in</span></span><span><span lang="zh-Hans">目标定位</span><span lang="en">Locate</span></span></figcaption></figure>
-<section><h2><span lang="zh-Hans">研究背景</span><span lang="en">Background</span></h2><p><span lang="zh-Hans">界面定位要兼顾全局布局与局部细节。缩小整张截图会让小图标难以辨认，始终使用原始分辨率又会消耗大量视觉 token。</span><span lang="en">GUI grounding requires both layout and fine detail. Downsampling can obscure small icons, while encoding the full screenshot at native resolution consumes many visual tokens.</span></p></section><section><h2><span lang="zh-Hans">核心洞见</span><span lang="en">Insight</span></h2><p><span lang="zh-Hans">不同目标对分辨率的需求不同。模型可以先利用全局布局缩小搜索范围，只有在局部细节会影响判断时，才请求高清图像。</span><span lang="en">Different targets require different resolutions. A global view can narrow the search, and a high-resolution crop can resolve ambiguity when local details matter.</span></p></section><section><h2><span lang="zh-Hans">研究方法</span><span lang="en">Method</span></h2><p><span lang="zh-Hans">我们整合多来源、多尺度的界面数据，用监督微调教会模型定位和选区。随后通过多轮强化学习，让模型在直接点击与放大后点击之间选择，同时考虑定位是否准确和放大开销。</span><span lang="en">We combine GUI data from multiple sources and resolutions. Supervised fine-tuning teaches localization and region selection. Multi-turn reinforcement learning then balances accuracy and zoom cost when choosing whether to click immediately or zoom first.</span></p></section><section><h2><span lang="zh-Hans">实验总结</span><span lang="en">Experiments</span></h2><p><span lang="zh-Hans">我们在界面定位基准上比较直接点击、强制放大和自主放大。结合点击命中率、放大频率和视觉 token 开销，可以判断局部放大带来的定位收益是否值得额外的计算成本。</span><span lang="en">We compare direct clicks, mandatory zoom and adaptive zoom on GUI grounding benchmarks. Click accuracy, zoom frequency and visual token use show whether better localization justifies the extra computation.</span></p></section></main>
+<section><h2><span lang="zh-Hans">研究背景</span><span lang="en">Background</span></h2><p><span lang="zh-Hans">界面定位要兼顾全局布局与局部细节。缩小整张截图会让小图标难以辨认，始终使用原始分辨率又会消耗大量视觉 token。</span><span lang="en">GUI grounding requires both layout and fine detail. Downsampling can obscure small icons, while encoding the full screenshot at native resolution consumes many visual tokens.</span></p></section><section><h2><span lang="zh-Hans">核心洞见</span><span lang="en">Insight</span></h2><p><span lang="zh-Hans">不同目标对分辨率的需求不同。模型可以先利用全局布局缩小搜索范围，只有在局部细节会影响判断时，才请求高清图像。</span><span lang="en">Different targets require different resolutions. A global view can narrow the search, and a high-resolution crop can resolve ambiguity when local details matter.</span></p></section><section><h2><span lang="zh-Hans">研究方法</span><span lang="en">Method</span></h2><p><span lang="zh-Hans">我们整合多来源、多尺度的界面数据，用监督微调教会模型定位和选区。随后通过多轮强化学习，让模型在直接点击与放大后点击之间选择，同时考虑定位是否准确和放大开销。</span><span lang="en">We combine GUI data from multiple sources and resolutions. Supervised fine-tuning teaches localization and region selection. Multi-turn reinforcement learning then balances accuracy and zoom cost when choosing whether to click immediately or zoom first.</span></p></section><section><h2><span lang="zh-Hans">实验总结</span><span lang="en">Experiments</span></h2><p><span lang="zh-Hans">我们在界面定位基准上比较直接点击、强制放大和自主放大。结合点击命中率、放大频率和视觉 token 开销，可以判断局部放大带来的定位收益是否值得额外的计算成本。</span><span lang="en">We compare direct clicks, mandatory zoom and adaptive zoom on GUI grounding benchmarks. Click accuracy, zoom frequency and visual token use show whether better localization justifies the extra computation.</span></p></section><article id="data-history" aria-labelledby="fh-title">
+     <div class="fh-kicker">FoveaUI v2 <span> / </span> <span lang="zh-Hans">后续实验</span><span lang="en">Follow-up study</span></div>
+     <div class="fh-top"><h2 id="fh-title"><span lang="zh-Hans">训练数据的八次迭代</span><span lang="en">Eight training data iterations</span></h2>
+     <button type="button" class="fh-all" hidden aria-pressed="false" aria-controls="fh-records">
+      <span><span lang="zh-Hans">展开全部</span><span lang="en">Show all</span> ＋</span><span hidden><span lang="zh-Hans">逐版查看</span><span lang="en">One at a time</span> −</span></button></div>
+     <p class="fh-lead"><span lang="zh-Hans">我们先按控件大小分配示范，再用模型在不同视野下的命中情况决定哪些样本值得保留。每次训练后，剩下的错误指向下一次数据改动。</span><span lang="en">We first assigned demonstrations by target size, then screened examples by how the model performed across views. After training, the remaining errors guided the next revision.</span></p>
+     <div class="fh-layout">
+      <div class="fh-rail" role="group" aria-label="M1–M9" hidden><button type="button" class="fh-pick" aria-controls="fv-M1" data-fv-round="M1"><span class="fh-mid">M1</span><span><span lang="zh-Hans">坐标冷启动</span><span lang="en">Local clicks</span></span></button><button type="button" class="fh-pick" aria-controls="fv-M2" data-fv-round="M2"><span class="fh-mid">M2</span><span><span lang="zh-Hans">按需筛选</span><span lang="en">Screening</span></span></button><button type="button" class="fh-pick" aria-controls="fv-M3" data-fv-round="M3"><span class="fh-mid">M3</span><span><span lang="zh-Hans">混合裁框</span><span lang="en">Crop tools</span></span></button><button type="button" class="fh-pick" aria-controls="fv-M4" data-fv-round="M4"><span class="fh-mid">M4</span><span><span lang="zh-Hans">六域扩展</span><span lang="en">Six domains</span></span></button><button type="button" class="fh-pick" aria-controls="fv-M6" data-fv-round="M6"><span class="fh-mid">M6</span><span><span lang="zh-Hans">位置与拒答</span><span lang="en">Refusals</span></span></button><button type="button" class="fh-pick" aria-controls="fv-M7" data-fv-round="M7"><span class="fh-mid">M7</span><span><span lang="zh-Hans">十源纯点击</span><span lang="en">Click only</span></span></button><button type="button" class="fh-pick" aria-controls="fv-M8" data-fv-round="M8"><span class="fh-mid">M8</span><span><span lang="zh-Hans">全图复筛</span><span lang="en">Full view</span></span></button><button type="button" class="fh-pick" aria-controls="fv-M9" data-fv-round="M9"><span class="fh-mid">M9</span><span><span lang="zh-Hans">多尺度回收</span><span lang="en">Two scales</span></span></button></div>
+      <div id="fh-records" aria-live="polite" aria-atomic="false"><div class="fh-run" id="fv-M1" role="group" aria-labelledby="fv-M1-title">
+        <h3 id="fv-M1-title"><span class="fh-code">M1</span><span lang="zh-Hans">让模型学会在裁图里点击</span><span lang="en">Teach the model to click inside a crop</span></h3>
+        <div class="fh-row"><b><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></b><p><span lang="zh-Hans">M0 很少主动放大。即使强制放大，模型也常常框住了目标，却在裁图里点错位置。</span><span lang="en">M0 rarely zoomed on its own. Even when forced to zoom, it often selected a region containing the target and then clicked in the wrong place.</span></p></div>
+        <div class="fh-row"><b><span lang="zh-Hans">数据改动</span><span lang="en">Data change</span></b><p><span lang="zh-Hans">从 GroundCUA 和 GUIAct 构造 6,000 条示范。小控件有 75% 的概率示范放大，大控件为 25%。随机移动裁图中心，避免模型总点正中间。</span><span lang="en">We built 6,000 demonstrations from GroundCUA and GUIAct. The zoom probability was 75% for small targets and 25% for large ones. Offsetting crop centers prevented a center-click shortcut.</span></p></div>
+        <div class="fh-readout"><div><span lang="zh-Hans">ScreenSpot-Pro · 强制放大命中率</span><span lang="en">ScreenSpot-Pro · hit rate with forced zoom</span></div><div class="fh-observation"><span><span lang="zh-Hans">M0 零样本</span><span lang="en">M0 zero-shot</span></span><span class="fh-track" aria-hidden="true"><i style="width:19.67%"></i></span><b>19.67%</b></div><div class="fh-observation"><span><span lang="zh-Hans">M1a · SFT</span><span lang="en">M1a · SFT</span></span><span class="fh-track" aria-hidden="true"><i style="width:38.71%"></i></span><b>38.71%</b></div></div>
+        <div class="fh-row"><b><span lang="zh-Hans">训练后诊断</span><span lang="en">Diagnosis</span></b><p><span lang="zh-Hans">M1b-v3 训练到第 30 步，强制放大命中率为 46.11%，自主选择只有 37.19%。模型能在局部点击，但仍难判断何时值得放大。</span><span lang="en">At M1b-v3 step 30, forced zoom reached 46.11% and adaptive zoom 37.19%. Local clicks improved, but the model still struggled to decide when zooming would help.</span></p></div>
+        <div class="fh-row fh-forward"><button type="button" data-fv-after="M2">→ M2</button><p><span lang="zh-Hans">改用同一任务在两种视野下的表现来筛选示范。</span><span lang="en">Screen each task by comparing performance across two views.</span></p></div>
+       </div><div class="fh-run" id="fv-M2" role="group" aria-labelledby="fv-M2-title">
+        <h3 id="fv-M2-title"><span class="fh-code">M2</span><span lang="zh-Hans">用实际命中情况判断放大需求</span><span lang="en">Measure when zooming helps</span></h3>
+        <div class="fh-row"><b><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></b><p><span lang="zh-Hans">抽查 M1 的 2,624 条候选，36.3% 的任务直点很少命中，放大后也没能点对。控件大小不足以判断放大是否有用。</span><span lang="en">Of 2,624 M1 candidates audited, 36.3% had few direct hits and no hits after zoom. Target size alone was a weak guide to the value of zooming.</span></p></div>
+        <div class="fh-row"><b><span lang="zh-Hans">数据改动</span><span lang="en">Data change</span></b><p><span lang="zh-Hans">对 36,000 条候选测试直点，低命中时再测放大。暂时排除 12,875 条，构造 8,000 条 SFT 示范。12,000 条 RL 任务中，需放大、边界、可直点各占 45%、15%、40%。</span><span lang="en">We tested direct clicks on 36,000 tasks, adding zoom trials for low hit rates. We set aside 12,875 tasks and built 8,000 SFT examples. The 12,000 RL prompts mixed zoom-needed, borderline and direct cases at 45%, 15% and 40%.</span></p></div>
+        <div class="fh-readout"><div><span lang="zh-Hans">ScreenSpot-Pro · 自主选择命中率</span><span lang="en">ScreenSpot-Pro · adaptive hit rate</span></div><div class="fh-observation"><span><span lang="zh-Hans">M2 · SFT</span><span lang="en">M2 · SFT</span></span><span class="fh-track" aria-hidden="true"><i style="width:40.10%"></i></span><b>40.10%</b></div><div class="fh-observation"><span><span lang="zh-Hans">RL 第 30 步</span><span lang="en">RL step 30</span></span><span class="fh-track" aria-hidden="true"><i style="width:44.53%"></i></span><b>44.53%</b></div></div>
+        <div class="fh-row"><b><span lang="zh-Hans">训练后诊断</span><span lang="en">Diagnosis</span></b><p><span lang="zh-Hans">均衡版的视觉 token 用量只有全图基线的 41.5%。但数据仍集中在两个来源，前四个应用占 28%。桌面布局和手机图标覆盖不足。</span><span lang="en">The balanced run used 41.5% of full-resolution visual tokens. Four apps accounted for 28% of the two-source pool. Desktop layouts and mobile icons were underrepresented.</span></p></div>
+        <div class="fh-row fh-forward"><button type="button" data-fv-after="M3">→ M3</button><p><span lang="zh-Hans">补充桌面空间关系，并比较两种裁框示范。</span><span lang="en">Add desktop spatial tasks and compare two ways to specify a crop.</span></p></div>
+       </div><div class="fh-run" id="fv-M3" role="group" aria-labelledby="fv-M3-title">
+        <h3 id="fv-M3-title"><span class="fh-code">M3</span><span lang="zh-Hans">对比选中心与画矩形两种示范</span><span lang="en">Compare point and box demonstrations</span></h3>
+        <div class="fh-row"><b><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></b><p><span lang="zh-Hans">固定裁图可能切掉指令里提到的邻近控件。让模型决定矩形边界，能否保留更多布局线索？</span><span lang="en">A fixed crop could exclude a nearby control mentioned in the instruction. We tested whether predicting the rectangle could preserve those cues.</span></p></div>
+        <div class="fh-row"><b><span lang="zh-Hans">数据改动</span><span lang="en">Data change</span></b><p><span lang="zh-Hans">复用 M2 的筛选记录，按应用配平并补入 ShowUI 桌面任务。示范按三类等额设计。模型可以直点、选中心截取 1/4 面积，或自行画出矩形边界。</span><span lang="en">We rebalanced M2 examples by app and added ShowUI desktop tasks. We targeted equal numbers of direct clicks, point-based quarter crops and free rectangles. Both crop tools were available during training.</span></p></div>
+        <div class="fh-readout"><div><span lang="zh-Hans">ScreenSpot-Pro · 自主选择命中率</span><span lang="en">ScreenSpot-Pro · adaptive hit rate</span></div><div class="fh-observation"><span><span lang="zh-Hans">M3 第 15 步</span><span lang="en">M3 step 15</span></span><span class="fh-track" aria-hidden="true"><i style="width:45.98%"></i></span><b>45.98%</b></div><div class="fh-observation"><span><span lang="zh-Hans">M3 第 45 步</span><span lang="en">M3 step 45</span></span><span class="fh-track" aria-hidden="true"><i style="width:44.34%"></i></span><b>44.34%</b></div></div>
+        <div class="fh-row"><b><span lang="zh-Hans">训练后诊断</span><span lang="en">Diagnosis</span></b><p><span lang="zh-Hans">视觉 token 占比从 46.8% 降到 39.7%，命中率也略降。平均裁图面积回到原图的 25.02%，自由框没有表现出稳定优势。</span><span lang="en">Token use fell from 46.8% to 39.7% of full resolution, with a slight accuracy drop. Crops averaged 25.02% of the image. Free rectangles showed no consistent advantage.</span></p></div>
+        <div class="fh-row fh-forward"><button type="button" data-fv-after="M4">→ M4</button><p><span lang="zh-Hans">保留固定裁图，转向补齐缺失的界面类型。</span><span lang="en">Keep the fixed crop and expand coverage of underrepresented interfaces.</span></p></div>
+       </div><div class="fh-run" id="fv-M4" role="group" aria-labelledby="fv-M4-title">
+        <h3 id="fv-M4-title"><span class="fh-code">M4</span><span lang="zh-Hans">按错误类型补充桌面、网页和手机任务</span><span lang="en">Fill gaps across desktop, web and mobile</span></h3>
+        <div class="fh-row"><b><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></b><p><span lang="zh-Hans">桌面布局题、网页小控件和手机图标仍常出错，部分应用反复出现。</span><span lang="en">Layout instructions, small web controls and mobile icons remained difficult. A few apps dominated training.</span></p></div>
+        <div class="fh-row"><b><span lang="zh-Hans">数据改动</span><span lang="en">Data change</span></b><p><span lang="zh-Hans">构建约 15,800 条六域数据。对 GroundCUA 的 85 个应用均衡采样，补充桌面空间指令、网页复选框、手机图标及 OmniAct 元素。</span><span lang="en">We curated about 15,800 examples across six domains, balancing 85 GroundCUA apps and adding spatial instructions, web checkboxes, mobile icons and OmniAct elements.</span></p></div>
+        <div class="fh-readout"><div><span lang="zh-Hans">OSWorld-G · 510 道可点击任务 · M4 第 45 步</span><span lang="en">OSWorld-G · 510 clickable tasks · M4 step 45</span></div><div class="fh-observation"><span><span lang="zh-Hans">自主选择</span><span lang="en">Adaptive</span></span><span class="fh-track" aria-hidden="true"><i style="width:50.20%"></i></span><b>50.20%</b></div><div class="fh-observation"><span><span lang="zh-Hans">强制放大</span><span lang="en">Forced zoom</span></span><span class="fh-track" aria-hidden="true"><i style="width:57.65%"></i></span><b>57.65%</b></div></div>
+        <div class="fh-row"><b><span lang="zh-Hans">训练后诊断</span><span lang="en">Diagnosis</span></b><p><span lang="zh-Hans">手机图标命中率达到 82%–84%，桌面上自主选择仍落后 7.45 个百分点。M5 调整采样并融合模型后，OSWorld-G 仍有 161 个框住却点错的案例，其中 124 个裁框贴边。</span><span lang="en">Mobile icon accuracy reached 82–84%, but adaptive zoom trailed by 7.45 points on desktop. After M5 increased rollouts and averaged models, 124 of 161 OSWorld-G crops with a visible but misclicked target touched a screen edge.</span></p></div>
+        <div class="fh-row fh-forward"><button type="button" data-fv-after="M6">→ M6</button><p><span lang="zh-Hans">在第二轮补充裁图在整屏中的位置。</span><span lang="en">Show where the crop sits in the full screen.</span></p></div>
+       </div><div class="fh-run" id="fv-M6" role="group" aria-labelledby="fv-M6-title">
+        <h3 id="fv-M6-title"><span class="fh-code">M6</span><span lang="zh-Hans">补回全局位置，并加入不可点击的样本</span><span lang="en">Restore spatial context and teach refusal</span></h3>
+        <div class="fh-row"><b><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></b><p><span lang="zh-Hans">贴边裁图缺少全局参照。OSWorld-G 还有 54 条没有可点击目标的任务，纯点击模型无法答对。</span><span lang="en">Edge crops lacked global context. Another 54 OSWorld-G tasks had no clickable target, so a click-only policy could never solve them.</span></p></div>
+        <div class="fh-row"><b><span lang="zh-Hans">数据改动</span><span lang="en">Data change</span></b><p><span lang="zh-Hans">第二轮加入标有裁框的缩略图和坐标。补充同一应用里的困难负样本，示范何时拒答。从 M5 融合模型出发，用 12,176 条示范做 SFT、16,000 条任务做 RL。</span><span lang="en">A thumbnail and coordinates located each crop on the screen. Hard negatives from the same app demonstrated when to refuse. Starting from the M5 blend, we used 12,176 SFT examples and 16,000 RL tasks.</span></p></div>
+        <div class="fh-readout"><div><span lang="zh-Hans">OSWorld-G · 全部 564 题命中率</span><span lang="en">OSWorld-G · all 564 tasks</span></div><div class="fh-observation"><span><span lang="zh-Hans">M5 融合模型</span><span lang="en">M5 blend</span></span><span class="fh-track" aria-hidden="true"><i style="width:46.99%"></i></span><b>46.99%</b></div><div class="fh-observation"><span><span lang="zh-Hans">M6 融合模型</span><span lang="en">M6 blend</span></span><span class="fh-track" aria-hidden="true"><i style="width:50.35%"></i></span><b>50.35%</b></div></div>
+        <div class="fh-row"><b><span lang="zh-Hans">训练后诊断</span><span lang="en">Diagnosis</span></b><p><span lang="zh-Hans">桌面得分提高，但 M6 在五项基准上误拒了 826 个可点击目标，五榜均分从 52.75% 降至 52.58%。</span><span lang="en">Desktop performance improved, but M6 incorrectly refused 826 clickable targets across the five benchmarks. The mean fell from 52.75% to 52.58%.</span></p></div>
+        <div class="fh-row fh-forward"><button type="button" data-fv-after="M7">→ M7</button><p><span lang="zh-Hans">保留位置参照，移除拒答示范，扩大正样本覆盖。</span><span lang="en">Keep the locator, remove refusal examples and broaden positive coverage.</span></p></div>
+       </div><div class="fh-run" id="fv-M7" role="group" aria-labelledby="fv-M7-title">
+        <h3 id="fv-M7-title"><span class="fh-code">M7</span><span lang="zh-Hans">回到纯点击任务，扩大候选池</span><span lang="en">Expand the pool and return to click-only training</span></h3>
+        <div class="fh-row"><b><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></b><p><span lang="zh-Hans">误拒影响了多个基准。我们希望恢复对可点击目标的覆盖，并纳入更多跨系统界面。</span><span lang="en">False refusals hurt several benchmarks. We wanted to recover clickable targets and cover a wider range of operating systems.</span></p></div>
+        <div class="fh-row"><b><span lang="zh-Hans">数据改动</span><span lang="en">Data change</span></b><p><span lang="zh-Hans">从十个来源收集 49,996 条候选，低清直点或 1/4 裁图命中后保留 23,589 条。从基座重新训练，20,000 条 SFT 示范中 75% 使用放大，另配 9,809 条 RL 任务。</span><span lang="en">Screening 49,996 candidates from ten sources with direct clicks and quarter crops retained 23,589 examples. We restarted from the base model with 20,000 SFT examples (75% zoom) and 9,809 RL tasks.</span></p></div>
+        <div class="fh-readout"><div><span lang="zh-Hans">五榜平均命中率 · 融合模型</span><span lang="en">Five-benchmark mean · model blends</span></div><div class="fh-observation"><span><span lang="zh-Hans">M6</span><span lang="en">M6</span></span><span class="fh-track" aria-hidden="true"><i style="width:52.58%"></i></span><b>52.58%</b></div><div class="fh-observation"><span><span lang="zh-Hans">M7</span><span lang="en">M7</span></span><span class="fh-track" aria-hidden="true"><i style="width:54.35%"></i></span><b>54.35%</b></div></div>
+        <div class="fh-row"><b><span lang="zh-Hans">训练后诊断</span><span lang="en">Diagnosis</span></b><p><span lang="zh-Hans">误拒归零，代价是无法拒答那 54 题。OSWorld-G 布局题命中率为 63.56%，全图为 72.00%。Aria-UI Desktop 仅 6.43% 通过初筛，抽查还发现标注偏移。</span><span lang="en">False refusals disappeared, at the cost of the 54 unclickable tasks. Layout accuracy was 63.56% versus 72.00% with full images. Only 6.43% of Aria-UI Desktop passed screening, and inspection found misaligned labels.</span></p></div>
+        <div class="fh-row fh-forward"><button type="button" data-fv-after="M8">→ M8</button><p><span lang="zh-Hans">排除 Aria，检验扩大视野能否找回两种方式都点错的任务。</span><span lang="en">Exclude Aria and retest misses with a wider view.</span></p></div>
+       </div><div class="fh-run" id="fv-M8" role="group" aria-labelledby="fv-M8-title">
+        <h3 id="fv-M8-title"><span class="fh-code">M8</span><span lang="zh-Hans">让模型在缺少上下文时请求整张原图</span><span lang="en">Offer the full image for missing context</span></h3>
+        <div class="fh-row"><b><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></b><p><span lang="zh-Hans">局部裁图可能截掉参照物。两种视野下都失败的样本，仍可能在原图上解出。</span><span lang="en">A crop may cut off a reference point. An example missed in both earlier views could still be solvable with the full image.</span></p></div>
+        <div class="fh-row"><b><span lang="zh-Hans">数据改动</span><span lang="en">Data change</span></b><p><span lang="zh-Hans">剔除 Aria 后，用全图重筛两次都点错的任务。重新从基座训练，18,000 条示范按局部、全图、直点分配为 50%、25%、25%，再用 12,000 条任务做 RL。</span><span lang="en">After excluding Aria, we retested misses at full resolution. Starting again from the base, we used 18,000 demonstrations (50% local, 25% full image, 25% direct) and 12,000 RL prompts.</span></p></div>
+        <div class="fh-readout"><div><span lang="zh-Hans">五榜平均命中率 · M8 v1 第 30 步</span><span lang="en">Five-benchmark mean · M8 v1 step 30</span></div><div class="fh-observation"><span><span lang="zh-Hans">M7 融合模型</span><span lang="en">M7 blend</span></span><span class="fh-track" aria-hidden="true"><i style="width:54.35%"></i></span><b>54.35%</b></div><div class="fh-observation"><span><span lang="zh-Hans">M8</span><span lang="en">M8</span></span><span class="fh-track" aria-hidden="true"><i style="width:56.37%"></i></span><b>56.37%</b></div></div>
+        <div class="fh-row"><b><span lang="zh-Hans">训练后诊断</span><span lang="en">Diagnosis</span></b><p><span lang="zh-Hans">请求全图无需预测位置，模型有 72.75% 的任务直接请求原图，局部裁切只占 3.07%。视觉 token 用量升至全图基线的 98.55%，几乎没有节省。</span><span lang="en">Full-image requests required no coordinates. The policy requested them on 72.75% of tasks and used local crops on only 3.07%. Token use reached 98.55% of the full-resolution baseline.</span></p></div>
+        <div class="fh-row fh-forward"><button type="button" data-fv-after="M9">→ M9</button><p><span lang="zh-Hans">用必须预测中心的 1/2 面积裁图替代全图请求。</span><span lang="en">Replace full-image access with a half-area crop that requires a center.</span></p></div>
+       </div><div class="fh-run" id="fv-M9" role="group" aria-labelledby="fv-M9-title">
+        <h3 id="fv-M9-title"><span class="fh-code">M9</span><span lang="zh-Hans">用更宽的局部视野找回可学习的样本</span><span lang="en">Recover missed examples with a wider crop</span></h3>
+        <div class="fh-row"><b><span lang="zh-Hans">动机</span><span lang="en">Motivation</span></b><p><span lang="zh-Hans">模型需要更多布局线索，但直接提供原图几乎耗尽了全部视觉预算。</span><span lang="en">The model needed more context, but unrestricted full images consumed almost the entire visual budget.</span></p></div>
+        <div class="fh-row"><b><span lang="zh-Hans">数据改动</span><span lang="en">Data change</span></b><p><span lang="zh-Hans">用 M7 融合模型复筛 16,626 条直点和 1/4 裁图都未命中的样本，改看 1/2 裁图后命中 1,623 条（9.76%）。从 M7 权重起步，8,000 条示范按直点、1/4、1/2 分为 25%、50%、25%，再用 12,000 条任务做 RL。</span><span lang="en">Half-area crops let the M7 blend recover 1,623 of 16,626 examples (9.76%) missed by both direct clicks and quarter crops. Starting from those M7 weights, we trained on 8,000 demonstrations (25% direct, 50% quarter, 25% half) and 12,000 RL tasks.</span></p></div>
+        <div class="fh-readout"><div><span lang="zh-Hans">ScreenSpot-Pro · 自主选择命中率</span><span lang="en">ScreenSpot-Pro · adaptive hit rate</span></div><div class="fh-observation"><span><span lang="zh-Hans">M9 · SFT</span><span lang="en">M9 · SFT</span></span><span class="fh-track" aria-hidden="true"><i style="width:48.39%"></i></span><b>48.39%</b></div><div class="fh-observation"><span><span lang="zh-Hans">RL 第 20 步</span><span lang="en">RL step 20</span></span><span class="fh-track" aria-hidden="true"><i style="width:51.11%"></i></span><b>51.11%</b></div></div>
+        <div class="fh-row"><b><span lang="zh-Hans">训练后诊断</span><span lang="en">Diagnosis</span></b><p><span lang="zh-Hans">五榜均分达到 55.80%，视觉 token 用量为全图的 49.54%。但贪心解码时模型从未选 1/2 裁图，五榜仍有 3,640 个选区正确却点错目标的案例。</span><span lang="en">The mean reached 55.80% using 49.54% of full-image tokens. Greedy decoding never selected half-area crops, and 3,640 predictions still missed a target inside the selected crop.</span></p></div>
+        <div class="fh-row fh-forward"><button type="button" data-fv-after="M10">→ M10</button><p><span lang="zh-Hans">固定模型和首轮选择，单独检查第二轮输入的影响。</span><span lang="en">Hold the model and first decision fixed and isolate the second input.</span></p></div>
+       </div></div>
+     </div>
+     <div class="fh-foot">
+      <strong><span lang="zh-Hans">版本口径</span><span lang="en">Counting revisions</span></strong>
+      <span lang="zh-Hans">按样本来源、筛选规则或示范内容的实质变化计数。沿用报告编号，M0 是基线，M5 调整每题采样次数并融合模型，M10 只改推理。各版还可能同时调整训练方法，分数变化不能全部归因于数据。</span><span lang="en">We count material changes in sources, screening or demonstrations, retaining the report’s experiment IDs. M0 is the baseline, M5 changes rollout sampling and model averaging, and M10 changes inference only. Training also varied, so score changes do not isolate data effects.</span>
+     </div>
+     <details class="fh-comparison">
+      <summary><span lang="zh-Hans">同口径复测 · 五榜均分与视觉开销</span><span lang="en">Matched evaluation · accuracy and visual cost</span></summary>
+      <p><span lang="zh-Hans">M10 固定 M9 权重和第一轮决策。需要放大时，第二轮只看占原图面积 1/4 的高清裁图，移除历史和其他图像。均分再提高 3.12 个百分点，这一项来自推理流程调整。</span><span lang="en">M10 keeps the M9 weights and first decisions fixed. For zoomed cases, the second turn sees only a high-resolution quarter-area crop without other images or history. This inference change adds 3.12 points to the mean.</span></p>
+      <table><thead><tr><th scope="col"><span lang="zh-Hans">实验</span><span lang="en">Run</span></th><th scope="col"><span lang="zh-Hans">五榜均分</span><span lang="en">Mean</span></th><th scope="col"><span lang="zh-Hans">视觉 token 用量</span><span lang="en">Visual tokens</span></th></tr></thead>
+      <tbody><tr><th scope="row">M0 · Full</th><td>55.54%</td><td><div class="fh-token"><span class="fh-track" aria-hidden="true"><i style="width:100.00%"></i></span>100.00%</div></td></tr><tr><th scope="row">M5 · Soup</th><td>52.75%</td><td><div class="fh-token"><span class="fh-track" aria-hidden="true"><i style="width:38.30%"></i></span>38.30%</div></td></tr><tr><th scope="row">M6 · Soup</th><td>52.58%</td><td><div class="fh-token"><span class="fh-track" aria-hidden="true"><i style="width:52.70%"></i></span>52.70%</div></td></tr><tr><th scope="row">M7 · Soup</th><td>54.35%</td><td><div class="fh-token"><span class="fh-track" aria-hidden="true"><i style="width:51.21%"></i></span>51.21%</div></td></tr><tr><th scope="row">M8 · v1 / 30</th><td>56.37%</td><td><div class="fh-token"><span class="fh-track" aria-hidden="true"><i style="width:98.55%"></i></span>98.55%</div></td></tr><tr><th scope="row">M9 · RL / 20</th><td>55.80%</td><td><div class="fh-token"><span class="fh-track" aria-hidden="true"><i style="width:49.54%"></i></span>49.54%</div></td></tr><tr><th scope="row">M10 · 1/4</th><td>58.92%</td><td><div class="fh-token"><span class="fh-track" aria-hidden="true"><i style="width:44.65%"></i></span>44.65%</div></td></tr></tbody></table>
+      <p class="fh-small"><span lang="zh-Hans">五榜均分取 ScreenSpot-Pro、ScreenSpot-v2、OSWorld-G（564 题）、UI-Vision（宏平均）和 MMBench-GUI（微平均）的算术平均。视觉 token 用量以全分辨率直点为 100%。早期 OSWorld-G 的 510 题仅含可点击目标。</span><span lang="en">The mean averages ScreenSpot-Pro, ScreenSpot-v2, OSWorld-G (564 tasks), UI-Vision (macro) and MMBench-GUI (micro). Token usage is relative to direct clicks at full resolution. The early 510-task OSWorld-G split contains only clickable targets.</span></p>
+      <p class="fh-small"><span lang="zh-Hans">依据 FoveaUI v2 技术报告第 2、4、6 节及 M1–M4 数据构建脚本。1/4 和 1/2 均指裁图占原图的面积比例。</span><span lang="en">Source material includes the FoveaUI v2 technical report (§§2, 4, 6) and data builders for M1–M4. Fractions refer to the area of the original image.</span></p>
+     </details>
+    </article></main>
 <script>if(document.documentElement.lang==='en')document.getElementById('brief-back').href='../?lang=en#foveaui-v2'</script>
-<script src="../research-hub/guide.js?v=interview-v2" data-key="foveaui-v2" data-depth="1"></script>
+<script>// Preserve the selected experiment on links and across locale changes.
+;(() => {
+ const box=document.getElementById('data-history');
+ if(!box)return;
+ const rail=box.querySelector('.fh-rail'), all=box.querySelector('.fh-all');
+ const items=Array.from(rail.querySelectorAll('[data-fv-round]'));
+ const pages=items.map(b=>document.getElementById(b.getAttribute('aria-controls')));
+ let selected=0, multi=false;
+ function draw(){
+   all.setAttribute('aria-pressed',String(multi));
+   all.children[0].hidden=multi;
+   all.children[1].hidden=!multi;
+   rail.hidden=multi;
+   box.classList.toggle('fh-expanded',multi);
+   items.forEach((button,i)=>{
+     const active=i===selected;
+     button.setAttribute('aria-pressed',String(active));
+     button.tabIndex=active?0:-1;
+     pages[i].hidden=!multi&&!active;
+   });
+ }
+ function restore(){
+   const url=new URL(location.href);
+   const key=(url.searchParams.get('round')||'').toUpperCase();
+   const anchor=pages.findIndex(p=>'#'+p.id===url.hash);
+   selected=anchor>=0?anchor:Math.max(0,items.findIndex(b=>b.dataset.fvRound===key));
+   multi=key==='ALL'&&anchor<0;
+   draw();
+ }
+ function update(){
+   draw();
+   const url=new URL(location.href);
+   url.searchParams.set('round',multi?'all':items[selected].dataset.fvRound.toLowerCase());
+   url.hash='data-history';
+   try{history.replaceState(history.state,'',url)}catch{}
+   const top=box.querySelector('.fh-top').getBoundingClientRect().top;
+   const head=document.querySelector('header')?.getBoundingClientRect().height || 0;
+   if(top<head-20)box.scrollIntoView({block:'start',behavior:'instant'});
+ }
+ items.forEach((b,i)=>{
+   b.addEventListener('click',()=>{selected=i;update()});
+   b.addEventListener('keydown',e=>{
+     if(e.shiftKey||e.altKey||e.ctrlKey||e.metaKey)return;
+     const n=items.length,step=rail.clientWidth===box.querySelector('.fh-layout').clientWidth?4:1;
+     const options={ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i-step,ArrowDown:i+step,Home:0,End:n-1};
+     if(!Object.hasOwn(options,e.key))return;
+     e.preventDefault();
+     selected=(options[e.key]+n)%n;
+     update();
+     items[selected].focus({preventScroll:true});
+   });
+ });
+ for(const button of box.querySelectorAll('[data-fv-after]')){
+   button.addEventListener('click',()=>{
+     const index=items.findIndex(n=>n.dataset.fvRound===button.dataset.fvAfter);
+     if(index<0){
+       const comparison=box.querySelector('details');
+       comparison.open=true;
+       comparison.scrollIntoView({block:'start',behavior:'instant'});
+       comparison.querySelector('summary').focus({preventScroll:true});
+       return;
+     }
+     selected=index;
+     if(multi){
+       pages[index].scrollIntoView({block:'start',behavior:'instant'});
+     }else{
+       update();
+       box.scrollIntoView({block:'start',behavior:'instant'});
+     }
+     pages[index].tabIndex=-1;
+     pages[index].focus({preventScroll:true});
+   });
+ }
+ all.addEventListener('click',()=>{multi=!multi;update()});
+ restore();
+ all.hidden=false;
+ window.addEventListener('popstate',restore);
+ window.addEventListener('hashchange',restore);
+ const locale=document.querySelectorAll('.brief-nav a[lang]');
+ for(const link of locale)link.addEventListener('click',e=>{
+   if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+   e.preventDefault();
+   const url=new URL(location.href),lang=link.lang==='en'?'zh-Hans':'en';
+   document.documentElement.lang=lang;
+   if(lang==='en')url.searchParams.set('lang','en');else url.searchParams.delete('lang');
+   document.getElementById('brief-back').href='../'+(lang==='en'?'?lang=en':'')+'#foveaui-v2';
+   try{history.replaceState(history.state,'',url)}catch{}
+ });
+})();
+</script><script src="../research-hub/guide.js?v=interview-v2" data-key="foveaui-v2" data-depth="1"></script>
 </body></html>
