@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Jingfan Chen · Learning to Act in Digital and Physical Worlds</title>
 <meta name="description" content="陈竞帆 · 智能体在数字与物理世界中的后训练与评测。Jingfan Chen, The Hong Kong Polytechnic University.">
-<link rel="stylesheet" href="research-hub/home.css?v=feedback-fork-v1"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="research-hub/home.css?v=argument-v1"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
 </head>
 <body id="top" data-mode="web">
@@ -154,16 +154,18 @@
     </div>
   </div>
  </section>
- <section id="insights" aria-labelledby="insight-title">
+ <section id="insights" aria-labelledby="argument-label">
     <div class="page rs-frame">
-     <div class="rs-tools"><div class="kicker"><span lang="zh-Hans">研究思路</span><span lang="en">Research insights</span></div>
-      <a class="taylor-jump" href="#taylor"><span lang="zh-Hans">查看一阶展开</span><span lang="en">Taylor expansion</span><svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+     <div class="rs-tools"><div class="kicker" id="argument-label"><span lang="zh-Hans">研究思路</span><span lang="en">Research insights</span></div>
+      <a class="taylor-jump" href="#taylor"><span lang="zh-Hans">一阶展开</span><span lang="en">Taylor expansion</span><svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+      <a class="taylor-jump" href="#reassessment"><span lang="zh-Hans">评测方法</span><span lang="en">Evaluation</span><svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
       </div>
      <div class="rs-body" id="rs-improver">
-     <div class="gain-heading">
-      <h2 id="insight-title"><span lang="zh-Hans">反馈的两条路径</span><span lang="en">Two paths for feedback</span></h2>
-      <div class="axis turn-switch" role="group" aria-labelledby="turn-label" hidden><span id="turn-label" class="axis-label"><span lang="zh-Hans">交互形式</span><span lang="en">Interaction</span></span><div class="axis-buttons"><button type="button" data-turn="single" aria-pressed="true" aria-controls="rs-improver">Single-turn</button><button type="button" data-turn="multi" aria-pressed="false" aria-controls="rs-improver">Multi-turn</button></div></div><div class="axis method-switch" role="group" aria-labelledby="method-label" hidden><span id="method-label" class="axis-label"><span lang="zh-Hans">训练方法</span><span lang="en">Method</span></span><div class="axis-buttons"><button type="button" data-method="sft" aria-pressed="true" aria-controls="rs-improver">SFT</button><button type="button" data-method="rft" aria-pressed="false" aria-controls="rs-improver">RFT</button><button type="button" data-method="dpo" aria-pressed="false" aria-controls="rs-improver">DPO</button><button type="button" data-method="reinforce" aria-pressed="false" aria-controls="rs-improver">REINFORCE</button><button type="button" data-method="grpo" aria-pressed="false" aria-controls="rs-improver">GRPO</button></div></div>
-      <div class="gain-controls" hidden>
+     <section class="framework" aria-labelledby="insight-title">
+      <div class="gain-heading">
+       <h2 class="part-title" id="insight-title"><span class="part-no">01</span><span>Framework</span><small><span lang="zh-Hans">反馈的两条路径</span><span lang="en">Two paths for feedback</span></small></h2>
+       <div class="axis turn-switch" role="group" aria-labelledby="turn-label" hidden><span id="turn-label" class="axis-label"><span lang="zh-Hans">交互形式</span><span lang="en">Interaction</span></span><div class="axis-buttons"><button type="button" data-turn="single" aria-pressed="true" aria-controls="rs-improver">Single-turn</button><button type="button" data-turn="multi" aria-pressed="false" aria-controls="rs-improver">Multi-turn</button></div></div><div class="axis method-switch" role="group" aria-labelledby="method-label" hidden><span id="method-label" class="axis-label"><span lang="zh-Hans">训练方法</span><span lang="en">Method</span></span><div class="axis-buttons"><button type="button" data-method="sft" aria-pressed="true" aria-controls="rs-improver">SFT</button><button type="button" data-method="rft" aria-pressed="false" aria-controls="rs-improver">RFT</button><button type="button" data-method="dpo" aria-pressed="false" aria-controls="rs-improver">DPO</button><button type="button" data-method="reinforce" aria-pressed="false" aria-controls="rs-improver">REINFORCE</button><button type="button" data-method="grpo" aria-pressed="false" aria-controls="rs-improver">GRPO</button></div></div>
+       <div class="gain-controls" hidden>
      <button type="button" class="gain-play" aria-controls="rs-improver">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause-icon" d="M6 4h2v12H6zM12 4h2v12h-2z"/><path class="play-icon" d="M5 3L17 10L5 17z"/></svg>
       <span class="pause-icon"><span lang="zh-Hans">暂停</span><span lang="en">Pause</span></span><span class="play-icon"><span lang="zh-Hans">播放</span><span lang="en">Play</span></span></button>
@@ -171,10 +173,10 @@
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v5h5M3.5 8a7 7 0 1 1 .5 6"/></svg>
       <span lang="zh-Hans">重播</span><span lang="en">Replay</span></button>
     </div>
-     </div>
-     <div class="training-view">
-      <div class="method-columns" aria-label="Solver and Improver Pipeline">
-       <div class="op-goal" role="group" aria-labelledby="levels-title">
+      </div>
+      <div class="training-view">
+       <div class="method-columns" aria-label="Solver and Improver Pipeline">
+        <div class="op-goal" role="group" aria-labelledby="levels-title">
      <h3 id="levels-title">Bilevel Optimization <small><span lang="zh-Hans">双层优化</span><span lang="en">Objectives</span></small></h3>
      <div class="objective-side outer-objective">
       <h4><span lang="zh-Hans">外层目标</span><span lang="en">Outer Objective</span> <small><span lang="zh-Hans">在预算内最大化最终收益</span><span lang="en">Maximize the final gain within budget</span></small></h4>
@@ -215,7 +217,7 @@
       <p class="gradient-key"><span class="cue" data-term="4"><i>g</i><sub>ik</sub> = ∇<sub>θ</sub> log <i>π</i><sub>θ</sub>(<i>y</i><sub>ik</sub> | <i>h</i><sub>ik</sub>)</span><span lang="zh-Hans">，在当前参数 <i>θ</i><sub>t</sub> 处计算。</span><span lang="en"> evaluated at <i>θ</i><sub>t</sub>.</span></p>
      </div>
     </div>
-       <div class="op-loop" role="group" aria-labelledby="workflow-title">
+        <div class="op-loop" role="group" aria-labelledby="workflow-title">
      <h3 id="workflow-title">Solver &amp; Improver Workflow <small><span lang="zh-Hans">LLM 后训练</span><span lang="en">LLM post-training</span></small></h3>
      <div class="op-role op-solver">
       <h4>Solver <small><span lang="zh-Hans">策略模型</span><span lang="en">Policy model</span></small><span class="op-math"><span class="cue" data-term="1"><i>y</i><sub>ik</sub></span> ∼ <span class="cue" data-term="4"><i>π</i><sub>θ</sub></span>(· | <span class="cue" data-term="1"><i>h</i><sub>ik</sub></span>)</span></h4>
@@ -273,8 +275,13 @@
      </div>
      <p class="workflow-retest"><span lang="zh-Hans">用同一指标复测 Solver。虚线表示可选步骤，即使本轮没更新参数，下一轮仍可按错因补采。</span><span lang="en">Retest with the same metric. The optional dashed path can target errors in the next batch even if the policy stayed fixed.</span></p>
     </div>
-      </div>
-      <div class="batch-lab" id="coefficients">
+       </div>
+       <details class="worked-example" id="coefficients">
+      <summary><span><span lang="zh-Hans">算法算例</span><span lang="en">Worked example</span></span>
+       <span class="case-method"><span data-training-view="sft">SFT</span><span data-training-view="rft" hidden>RFT</span><span data-training-view="dpo" hidden>DPO</span><span data-training-view="reinforce" hidden>REINFORCE</span><span data-training-view="grpo" hidden>GRPO</span> · <span data-turn-view="single"><span lang="zh-Hans">单轮</span><span lang="en">Single-turn</span></span><span data-turn-view="multi" hidden><span lang="zh-Hans">多轮</span><span lang="en">Multi-turn</span></span></span>
+       <span class="case-purpose"><span lang="zh-Hans">同一任务下的 token 系数如何计算</span><span lang="en">How to compute token weights on one task</span></span>
+      </summary>
+      <div class="batch-lab">
      <div class="op-behavior"><h3><span lang="zh-Hans">同一任务下的 token 系数</span><span lang="en">Token coefficients on one task</span> <small><span data-training-view="sft">SFT</span><span data-training-view="rft" hidden>RFT</span><span data-training-view="dpo" hidden>DPO</span><span data-training-view="reinforce" hidden>REINFORCE</span><span data-training-view="grpo" hidden>GRPO</span></small></h3>
       <p><span data-turn-view="single"><span lang="zh-Hans">同一任务的三个正确回答，各有 2、4、8 个输出 token。</span><span lang="en">Three correct answers to one task contain 2, 4 and 8 output tokens.</span></span><span data-turn-view="multi" hidden><span lang="zh-Hans">同一任务的三条成功轨迹，各用 2、4、8 轮。每轮生成 3 个 token，观察不计入长度。</span><span lang="en">Three successful episodes take 2, 4 and 8 turns. Count three assistant tokens per turn and exclude observations.</span></span></p><div class="batch-ledger" aria-live="polite"><span data-training-view="sft"><span data-turn-view="single"><span data-policy="efficient"><div class="batch-row head"><span><span lang="zh-Hans">长度</span><span lang="en">Length</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1/2</span><span>1/4</span><span>1/8</span></div><div class="batch-row signal"><span><i>w</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>1/6</span><span>1/12</span><span>1/24</span></div></span><span data-policy="success" hidden><div class="batch-row head"><span><span lang="zh-Hans">长度</span><span lang="en">Length</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row signal"><span><i>w</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>1/6</span><span>1/12</span><span>1/24</span></div></span></span><span data-turn-view="multi" hidden><span data-policy="efficient"><div class="batch-row head"><span><span lang="zh-Hans">轮数</span><span lang="en">Turns</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row size"><span><i>m</i><sub>i</sub></span><span>6</span><span>12</span><span>24</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1/2</span><span>1/4</span><span>1/8</span></div><div class="batch-row signal"><span><i>w</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>1/18</span><span>1/36</span><span>1/72</span></div></span><span data-policy="success" hidden><div class="batch-row head"><span><span lang="zh-Hans">轮数</span><span lang="en">Turns</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row size"><span><i>m</i><sub>i</sub></span><span>6</span><span>12</span><span>24</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row signal"><span><i>w</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>1/18</span><span>1/36</span><span>1/72</span></div></span></span></span><span data-training-view="rft" hidden><span data-turn-view="single"><span data-policy="efficient"><div class="batch-row head"><span><span lang="zh-Hans">长度</span><span lang="en">Length</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1/2</span><span>1/4</span><span>1/8</span></div><div class="batch-row signal"><span><i>b</i><sub>i</sub></span><span>1</span><span>1</span><span>0</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>1/4</span><span>1/8</span><span>0</span></div></span><span data-policy="success" hidden><div class="batch-row head"><span><span lang="zh-Hans">长度</span><span lang="en">Length</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row signal"><span><i>b</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>1/6</span><span>1/12</span><span>1/24</span></div></span></span><span data-turn-view="multi" hidden><span data-policy="efficient"><div class="batch-row head"><span><span lang="zh-Hans">轮数</span><span lang="en">Turns</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row size"><span><i>m</i><sub>i</sub></span><span>6</span><span>12</span><span>24</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1/2</span><span>1/4</span><span>1/8</span></div><div class="batch-row signal"><span><i>b</i><sub>i</sub></span><span>1</span><span>1</span><span>0</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>1/12</span><span>1/24</span><span>0</span></div></span><span data-policy="success" hidden><div class="batch-row head"><span><span lang="zh-Hans">轮数</span><span lang="en">Turns</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row size"><span><i>m</i><sub>i</sub></span><span>6</span><span>12</span><span>24</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row signal"><span><i>b</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>1/18</span><span>1/36</span><span>1/72</span></div></span></span></span><span data-training-view="dpo" hidden><span data-turn-view="single"><span data-policy="efficient"><div class="batch-row head"><span><span lang="zh-Hans">长度</span><span lang="en">Length</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1/2</span><span>1/4</span><span>1/8</span></div><div class="batch-row signal"><span><span lang="zh-Hans">偏好</span><span lang="en">Rank</span></span><span>+</span><span>·</span><span>−</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>1/2</span><span>0</span><span>−1/2</span></div></span><span data-policy="success" hidden><div class="batch-row head"><span><span lang="zh-Hans">长度</span><span lang="en">Length</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row signal"><span><span lang="zh-Hans">偏好</span><span lang="en">Rank</span></span><span>·</span><span>·</span><span>·</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>0</span><span>0</span><span>0</span></div></span></span><span data-turn-view="multi" hidden><span data-policy="efficient"><div class="batch-row head"><span><span lang="zh-Hans">轮数</span><span lang="en">Turns</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row size"><span><i>m</i><sub>i</sub></span><span>6</span><span>12</span><span>24</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1/2</span><span>1/4</span><span>1/8</span></div><div class="batch-row signal"><span><span lang="zh-Hans">偏好</span><span lang="en">Rank</span></span><span>+</span><span>·</span><span>−</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>1/2</span><span>0</span><span>−1/2</span></div></span><span data-policy="success" hidden><div class="batch-row head"><span><span lang="zh-Hans">轮数</span><span lang="en">Turns</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row size"><span><i>m</i><sub>i</sub></span><span>6</span><span>12</span><span>24</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row signal"><span><span lang="zh-Hans">偏好</span><span lang="en">Rank</span></span><span>·</span><span>·</span><span>·</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>0</span><span>0</span><span>0</span></div></span></span></span><span data-training-view="reinforce" hidden><span data-turn-view="single"><span data-policy="efficient"><div class="batch-row head"><span><span lang="zh-Hans">长度</span><span lang="en">Length</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1/2</span><span>1/4</span><span>1/8</span></div><div class="batch-row signal"><span><i>A</i><sub>i</sub></span><span>1/4</span><span>0</span><span>−1/8</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>1/12</span><span>0</span><span>−1/24</span></div></span><span data-policy="success" hidden><div class="batch-row head"><span><span lang="zh-Hans">长度</span><span lang="en">Length</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row signal"><span><i>A</i><sub>i</sub></span><span>1/2</span><span>1/2</span><span>1/2</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>1/6</span><span>1/6</span><span>1/6</span></div></span></span><span data-turn-view="multi" hidden><span data-policy="efficient"><div class="batch-row head"><span><span lang="zh-Hans">轮数</span><span lang="en">Turns</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row size"><span><i>m</i><sub>i</sub></span><span>6</span><span>12</span><span>24</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1/2</span><span>1/4</span><span>1/8</span></div><div class="batch-row signal"><span><i>A</i><sub>i</sub></span><span>1/4</span><span>0</span><span>−1/8</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>1/12</span><span>0</span><span>−1/24</span></div></span><span data-policy="success" hidden><div class="batch-row head"><span><span lang="zh-Hans">轮数</span><span lang="en">Turns</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row size"><span><i>m</i><sub>i</sub></span><span>6</span><span>12</span><span>24</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row signal"><span><i>A</i><sub>i</sub></span><span>1/2</span><span>1/2</span><span>1/2</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>1/6</span><span>1/6</span><span>1/6</span></div></span></span></span><span data-training-view="grpo" hidden><span data-turn-view="single"><span data-policy="efficient"><div class="batch-row head"><span><span lang="zh-Hans">长度</span><span lang="en">Length</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1/2</span><span>1/4</span><span>1/8</span></div><div class="batch-row signal"><span><i>A</i><sub>i</sub></span><span>1.336</span><span>−0.267</span><span>−1.069</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>0.223</span><span>−0.022</span><span>−0.045</span></div></span><span data-policy="success" hidden><div class="batch-row head"><span><span lang="zh-Hans">长度</span><span lang="en">Length</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row signal"><span><i>A</i><sub>i</sub></span><span>0</span><span>0</span><span>0</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>0</span><span>0</span><span>0</span></div></span></span><span data-turn-view="multi" hidden><span data-policy="efficient"><div class="batch-row head"><span><span lang="zh-Hans">轮数</span><span lang="en">Turns</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row size"><span><i>m</i><sub>i</sub></span><span>6</span><span>12</span><span>24</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1/2</span><span>1/4</span><span>1/8</span></div><div class="batch-row signal"><span><i>A</i><sub>i</sub></span><span>1.336</span><span>−0.267</span><span>−1.069</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>0.074</span><span>−0.007</span><span>−0.015</span></div></span><span data-policy="success" hidden><div class="batch-row head"><span><span lang="zh-Hans">轮数</span><span lang="en">Turns</span></span><span>2</span><span>4</span><span>8</span></div><div class="batch-row size"><span><i>m</i><sub>i</sub></span><span>6</span><span>12</span><span>24</span></div><div class="batch-row score"><span><i>R</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></div><div class="batch-row signal"><span><i>A</i><sub>i</sub></span><span>0</span><span>0</span><span>0</span></div><div class="batch-row coeff"><span><i>c</i><sub>ik</sub></span><span>0</span><span>0</span><span>0</span></div></span></span></span></div>
       <p class="batch-meaning"><span data-training-view="sft"><span lang="zh-Hans">三条核验过的示范等权。改变评分规则会改变外层得分，固定示范和权重时，内层梯度保持不变。</span><span lang="en">The three verified demonstrations have equal weight. Changing the score alters the outer metric but leaves this fixed SFT batch unchanged.</span></span><span data-training-view="rft" hidden><span data-policy="success" hidden><span lang="zh-Hans">阈值 δ = 1/4。三条都达标，分别获得 1/3 的示范权重。</span><span lang="en">All three clear δ = 1/4. Each receives one third of the total weight.</span></span><span data-policy="efficient"><span lang="zh-Hans">阈值 δ = 1/4。前两条通过，分别获得一半权重。第三条低于阈值，全部位置的系数为零。</span><span lang="en">At δ = 1/4, the first two pass. Each receives half the weight. The last is omitted.</span></span></span><span data-training-view="dpo" hidden><span data-policy="success" hidden><span lang="zh-Hans">三条同分，按这个标准无法选出偏好对。本例跳过这一组。</span><span lang="en">Scores tie. This ranking rule produces no preference pair, so the group is skipped.</span></span><span data-policy="efficient"><span lang="zh-Hans">只取最高分和最低分组成一对。令 β = 1，当前策略与参考策略相同，d = 0，故 λ = 1/2。中间一条未配对。</span><span lang="en">Pair the highest and lowest scores only. With β = 1 and identical policies, d = 0 and λ = 1/2. The middle run is unpaired.</span></span></span><span data-training-view="reinforce" hidden><span data-policy="success" hidden><span lang="zh-Hans">取独立基线 1/2。三条都高于基线，每个生成 token 的系数都是 +1/6。</span><span lang="en">All three beat the independent baseline 1/2, giving each generated token a coefficient of +1/6.</span></span><span data-policy="efficient"><span lang="zh-Hans">取独立基线 1/4。第二条恰好达到基线，优势为零。第三条保留，给出负信号。</span><span lang="en">The independent baseline is 1/4. The second run exactly meets it. The last still contributes a negative signal.</span></span></span><span data-training-view="grpo" hidden><span data-policy="success" hidden><span lang="zh-Hans">三条同分，组内优势都为零。这里关闭 KL 正则，所以这组数据没有更新信号。</span><span lang="en">Equal rewards give zero advantage. With the KL term disabled there is no update from this group.</span></span><span data-policy="efficient"><span lang="zh-Hans">按组内总体标准差计算。三条都成功，后两条仍低于组均值。仅第一条的系数为正。</span><span lang="en">Use population standard deviation. All succeed, but the last two fall below the group mean. Only the first coefficient is positive.</span></span></span></p>
@@ -286,73 +293,97 @@
       <div class="token-sources"><span data-training-view="sft"><a href="https://huggingface.co/docs/trl/en/sft_trainer" target="_blank" rel="noopener">TRL · SFT ↗</a>　<a href="https://timxsy.com/blog/frontier-sft/" target="_blank" rel="noopener">Frontier SFT Recipe ↗</a></span><span data-training-view="rft" hidden><a href="https://arxiv.org/abs/2308.01825" target="_blank" rel="noopener">RFT ↗</a>　<a href="https://timxsy.com/blog/frontier-sft/" target="_blank" rel="noopener">Frontier SFT Recipe ↗</a></span><span data-training-view="dpo" hidden><a href="https://arxiv.org/pdf/2305.18290#page=5" target="_blank" rel="noopener">DPO · Eq. 7 ↗</a></span><span data-training-view="reinforce" hidden><a href="https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html" target="_blank" rel="noopener">Spinning Up · Policy Gradient ↗</a></span><span data-training-view="grpo" hidden><a href="https://arxiv.org/html/2402.03300v1" target="_blank" rel="noopener">DeepSeekMath · §4.1 ↗</a>　<a href="https://huggingface.co/docs/trl/en/grpo_trainer" target="_blank" rel="noopener">TRL · GRPO ↗</a></span></div>
      </div>
     </div>
+    </details>
+      </div>
+     </section>
+     <section class="taylor" id="taylor" data-explained="update" aria-labelledby="why-title">
+      <div class="argument-heading"><h2 class="part-title" id="why-title"><span class="part-no">02</span><span>Why It Works</span><small><span lang="zh-Hans">从梯度看任务收益</span><span lang="en">From gradients to task gains</span></small></h2>
+       <a class="part-link" href="#reassessment">03 · <span lang="zh-Hans">查看评测</span><span lang="en">How to Evaluate</span> ↓</a>
+      </div>
+      <div class="why-grid">
+       <div class="taylor-main">
+        <h3 id="taylor-title"><span lang="zh-Hans">一阶泰勒展开</span><span lang="en">First-order Taylor expansion</span>
+          <span class="round-key" data-horizon="update"><span lang="zh-Hans">本轮</span><span lang="en">Now</span> <i>t</i></span>
+          <span class="round-key" data-horizon="next" hidden><span lang="zh-Hans">下轮</span><span lang="en">Next</span> <i>t</i> + 1</span>
+        </h3>
+        <p class="taylor-intro"><span lang="zh-Hans">用更新量与得分梯度的内积估计收益。切换两条路径，查看反馈在哪一轮起作用。</span><span lang="en">Estimate the gain from the dot product of the update and the score gradient. Select a path to see which round it affects.</span></p>
+        <div id="round-formula" aria-live="polite"><div class="horizon-formula" data-horizon="update">
+     <div class="op-math gain-expansion" role="math">
+      <span>Δ<i>J</i><sub>p,t</sub></span><span>=</span><span><i>J</i><sub>p</sub>(<i>θ</i><sub>t+1</sub>) − <i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)</span>
+      <span>≈</span><span>⟨<span class="selected-rule">∇<i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)</span>, <span class="change-term">Δ<i>θ</i><sub>t</sub></span>⟩</span>
      </div>
-      <div class="rounds">
-      <div>
-       <h3><span lang="zh-Hans">总收益等于各轮收益之和</span><span lang="en">Total gain across rounds</span></h3>
-       <div class="op-math" role="math"><i>J</i><sub>p</sub>(<i>θ</i><sub>T</sub>) − <i>J</i><sub>p</sub>(<i>θ</i><sub>0</sub>) = <span class="round-sum"><span>∑</span><sup><i>T</i>−1</sup><sub><i>t</i>=0</sub></span> Δ<i>J</i><sub>p,t</sub></div>
-       <p><span lang="zh-Hans">每轮更新都会改变下一轮的起点。逐轮追求最大即时收益，未必能让最终得分最高。</span><span lang="en">Every update changes the next starting point. Maximizing each round’s gain can miss the best final score.</span></p>
-      </div>
-      <div>
-       <h3><span lang="zh-Hans">本轮更新带来的收益</span><span lang="en">Gain from one update</span></h3>
-       <div class="op-math" role="math">Δ<i>J</i><sub>p,t</sub> = <i>J</i><sub>p</sub>(<i>I</i><sub>t</sub>(<i>θ</i><sub>t</sub>, <i>p</i>, <i>b</i><sub>t</sub>)) − <i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)</div>
-       <p><span lang="zh-Hans">把训练方案 <i>I</i><sub>t</sub> 产生的参数代入外层目标，就能比较更新前后的期望得分。</span><span lang="en">Evaluate the parameters produced by <i>I</i><sub>t</sub> under the same objective to compare scores before and after training.</span></p>
-      </div>
-    </div>
-      <div class="taylor" id="taylor" role="group" aria-labelledby="taylor-title">
-      <div class="taylor-main">
-       <h3 id="taylor-title"><span lang="zh-Hans">一阶泰勒展开</span><span lang="en">First-order Taylor expansion</span></h3>
-       <p class="taylor-intro"><span lang="zh-Hans">这一步改变了模型的选择，外层得分会提高吗？</span><span lang="en">Will the change in token choices raise the task score?</span></p>
-       <div class="expansion op-math" role="math">
-        <span>Δ<i>J</i><sub>p,t</sub></span><span>=</span><span><i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub> + Δ<i>θ</i><sub>t</sub>) − <i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)</span>
-        <span>≈</span><span>⟨<span class="selected-rule">∇<i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)</span>, <span class="weight-rule">Δ<i>θ</i><sub>t</sub></span>⟩</span>
+     <div class="taylor-result op-math" role="math">
+      <span>Δ<i>J</i><sub>p,t</sub> ≈ <i>η</i></span><span class="term-selection"><span class="sum-under"><span>∑</span><sub>i,k</sub></span></span>
+      <span class="term-weight"><i>c</i><sub>ik</sub><sup>t</sup></span><span class="term-inner">⟨<span class="selected-rule">∇<i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)</span>, <span class="term-sample"><i>g</i><sub>ik</sub><sup>t</sup></span>⟩</span>
+     </div>
+     <div class="score-grad op-math" role="math"><span class="term-sample"><i>g</i><sub>ik</sub><sup>t</sup></span> = ∇<sub>θ</sub> log <i>π</i><sub>θ</sub>(<span class="term-sample"><i>y</i><sub>ik</sub><sup>t</sup> | <i>h</i><sub>ik</sub><sup>t</sup></span>)<span class="eval-bar">|</span><sub>θ=<i>θ</i><sub>t</sub></sub></div>
+    </div><div class="horizon-formula" data-horizon="next" hidden>
+     <div class="op-math gain-expansion" role="math">
+      <span>Δ<i>J</i><sub>p,t+1</sub></span><span>=</span><span><i>J</i><sub>p</sub>(<i>θ</i><sub>t+2</sub>) − <i>J</i><sub>p</sub>(<i>θ</i><sub>t+1</sub>)</span>
+      <span>≈</span><span>⟨<span class="selected-rule">∇<i>J</i><sub>p</sub>(<i>θ</i><sub>t+1</sub>)</span>, <span class="change-term">Δ<i>θ</i><sub>t+1</sub></span>⟩</span>
+     </div>
+     <div class="taylor-result op-math" role="math">
+      <span>Δ<i>J</i><sub>p,t+1</sub> ≈ <i>η</i></span><span class="term-selection"><span class="sum-under"><span>∑</span><sub>i,k</sub></span></span>
+      <span class="term-weight"><i>c</i><sub>ik</sub><sup>t+1</sup></span><span class="term-inner">⟨<span class="selected-rule">∇<i>J</i><sub>p</sub>(<i>θ</i><sub>t+1</sub>)</span>, <span class="term-sample"><i>g</i><sub>ik</sub><sup>t+1</sup></span>⟩</span>
+     </div>
+     <div class="score-grad op-math" role="math"><span class="term-sample"><i>g</i><sub>ik</sub><sup>t+1</sup></span> = ∇<sub>θ</sub> log <i>π</i><sub>θ</sub>(<span class="term-sample"><i>y</i><sub>ik</sub><sup>t+1</sup> | <i>h</i><sub>ik</sub><sup>t+1</sup></span>)<span class="eval-bar">|</span><sub>θ=<i>θ</i><sub>t+1</sub></sub></div>
+    </div></div>
+        <div class="path-options" role="group" aria-label="Feedback">
+         <button type="button" data-show-path="update" aria-pressed="true" aria-controls="round-formula angle-demo">
+       <span class="path-title"><span><span lang="zh-Hans">本轮 · 更新 Solver</span><span lang="en">Now · Update the Solver</span></span><span class="op-math"><i>F</i><sub>t</sub> → <span class="term-weight"><i>c</i><sub>ik</sub><sup>t</sup></span> → Δ<i>θ</i><sub>t</sub></span></span>
+       <span class="path-text"><span lang="zh-Hans">固定当前样本，反馈用于构造权重。权重的绝对值控制力度，负号使该项反向，零权重跳过该项。</span><span lang="en">With the batch fixed, feedback sets each token’s weight. Its magnitude scales the term. A negative sign reverses it and zero removes it.</span></span>
+    </button><button type="button" data-show-path="next" aria-pressed="false" aria-controls="round-formula angle-demo">
+       <span class="path-title"><span><span lang="zh-Hans">下轮 · 调整提案</span><span lang="en">Next · Change the proposal</span></span><span class="op-math"><i>F</i><sub>t</sub> ⇢ (<i>h</i><sub>ik</sub><sup>t+1</sup>, <i>y</i><sub>ik</sub><sup>t+1</sup>) → <i>g</i><sub>ik</sub><sup>t+1</sup></span></span>
+       <span class="path-text"><span lang="zh-Hans">按错因补采会改变上下文和目标 token，进而改变下轮可用的梯度。新样本经评估、赋权和更新后，才可能带来收益。</span><span lang="en">Resampling changes contexts and targets, giving the next round different gradients. Gains can follow only after scoring, weighting and training on the new data.</span></span>
+    </button>
+        </div>
        </div>
-       <div class="taylor-result op-math" role="math">
-        <span class="result-prefix">Δ<i>J</i><sub>p,t</sub> ≈ <i>η</i></span>
-        <span class="term term-selection"><span class="grad-sum"><span>∑</span><span>i,k</span></span><small><span lang="zh-Hans">位置</span><span lang="en">Tokens</span></small></span>
-        <span class="term term-inner"><span>⟨<span class="selected-rule">∇<i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)</span>, <span class="term-weight"><i>c</i><sub>ik</sub></span> <i>g</i><sub>ik</sub>⟩</span><small><span lang="zh-Hans">每个位置的一阶贡献</span><span lang="en">First-order contribution per token</span></small></span>
-       </div>
-       <p class="meaning"><span data-training-view="sft"><span lang="zh-Hans">示范权重越大，相应 token 对更新的影响越大。能否提分还取决于方向。</span><span lang="en">Higher demonstration weights scale the contribution. The direction still determines the sign of the gain.</span></span><span data-training-view="rft" hidden><span lang="zh-Hans">未入选的轨迹对这一批的梯度贡献为零。调整筛选阈值还会改变其余轨迹的归一化权重。</span><span lang="en">Rejected runs contribute zero. Changing the cutoff also rescales the retained runs.</span></span><span data-training-view="dpo" hidden><span lang="zh-Hans">同一对的两侧方向相反。优选侧的梯度减去另一侧的梯度，才是这一对的更新方向。</span><span lang="en">A pair contributes the gradient of the preferred log probability minus that of the rejected one, scaled by λ.</span></span><span data-training-view="reinforce" hidden><span lang="zh-Hans">负优势会翻转该项的方向。如果翻转后与外层梯度成锐角，低分轨迹也能带来正的一阶收益。</span><span lang="en">Negative advantage reverses a contribution. If it then points toward the score gradient, a low-scoring run can help.</span></span><span data-training-view="grpo" hidden><span lang="zh-Hans">同组中的相对得分决定符号。被裁剪的位置对当前策略项没有梯度贡献。</span><span lang="en">Relative rewards set the sign. A clipped position contributes no gradient to this policy term.</span></span></p>
-       <p class="assumptions"><span lang="zh-Hans">假设期望得分可微，使用足够小的一步梯度下降。图中选取非零项，整批的实际收益仍需复测。</span><span lang="en">Assume a differentiable score and a small gradient step. The diagram shows a nonzero term. Retest to measure the actual gain.</span></p>
-      </div>
-      <figure class="alignment-view" data-sign="positive" aria-labelledby="angle-title">
-       <figcaption id="angle-title"><span lang="zh-Hans">改变夹角，观察内积</span><span lang="en">Vary the angle between directions</span></figcaption>
+       <figure class="alignment-view" id="angle-demo" data-sign="positive" aria-labelledby="angle-title">
+       <figcaption id="angle-title"><span lang="zh-Hans">一个 token 对得分的贡献</span><span lang="en">How one token contributes to the score</span>
+          <small><span lang="zh-Hans">几何示意</span><span lang="en">Illustration</span></small></figcaption>
        <div class="vector-key">
         <span><span lang="zh-Hans">外层得分梯度</span><span lang="en">Score gradient</span> <i>∇J<sub>p</sub></i></span>
-        <span><span lang="zh-Hans">单项更新方向</span><span lang="en">Token update</span> <i>c</i><sub>ik</sub> <i>g</i><sub>ik</sub></span>
+        <span><span lang="zh-Hans">样本梯度</span><span lang="en">Sample gradient</span> <i>g<sub>ik</sub></i></span>
        </div>
-       <svg viewBox="0 0 372 196" class="direction-plot" aria-hidden="true" fill="none">
+       <svg viewBox="0 0 372 210" class="direction-plot" aria-hidden="true" fill="none">
         <g stroke="#c3d2e5" stroke-width="1.2" stroke-dasharray="4 5">
          <path d="M38 160a148 148 0 0 1 296 0M186 6V160M21 160H350"/>
          <path d="M112 160a74 74 0 0 1 148 0"/>
         </g>
         <path class="arc" d="M186 160H234A48 48 0 0 0 219.94 126.06Z" fill="#d1e3f8" />
-        <path class="drop" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.5" d="M290.65 55.35V160"/>
-        <g class="score-arrow" fill="currentColor" stroke="currentColor"><path d="M186 160H326" stroke-width="3.3"/><path d="M337 160L322 154L324 160L322 166Z"/></g>
-        <g class="sample-arrow" transform="rotate(-45 186 160)" fill="#00816e" stroke="#00816e"><path d="M186 160H325" stroke-width="3.6"/><path d="M334 160L319 154L321 160L319 166Z"/></g>
+        <path class="drop" stroke="#3e64b7" stroke-dasharray="4 4" stroke-width="1.5" d="M290.65 55.35V160"/>
+        <g class="score-arrow" fill="currentColor" stroke="currentColor"><path d="M186 160H326" stroke-width="3.3"/><path d="M337 160L322 154L322 166Z"/></g>
+        <g class="sample-arrow" transform="rotate(-45 186 160)" fill="#2454ba" stroke="#2454ba"><path d="M186 160H325" stroke-width="3.6"/><path d="M334 160L319 154L319 166Z"/></g>
         <circle cx="186" cy="160" r="4" fill="#193956"/>
-        <path class="projection" d="M186 170H290.65" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-        <circle class="projection-tip" cx="290.65" cy="170" r="3.5" fill="currentColor"/>
-        <g font-size="13.5" font-family="DM, sans-serif" text-anchor="middle" fill="#5d738a"><text x="38" y="191">−1</text><text x="186" y="191">0</text><text x="334" y="191">+1</text></g>
+        <path d="M38 177H334" stroke="#c4d2e1" stroke-width="3" stroke-linecap="round"/>
+        <path class="projection" d="M186 177H290.65" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+        <circle class="projection-tip" cx="290.65" cy="177" r="4.8" fill="currentColor"/>
+        <g font-size="13.5" font-family="DM, sans-serif" text-anchor="middle" fill="#5d738a"><text x="38" y="201">−1</text><text x="186" y="201">0</text><text x="334" y="201">+1</text></g>
        </svg>
-       <div class="angle-input"><label for="direction-angle"><span lang="zh-Hans">夹角</span><span lang="en">Angle</span> <b class="angle-value">45°</b></label>
-        <input type="range" id="direction-angle" min="0" max="180" step="1" value="45" aria-describedby="unit-caption"></div>
-       <div class="dot-readout">
-        <span><span lang="zh-Hans">内积</span><span lang="en">Dot product</span> <b class="dot-value">+0.71</b></span>
-        <span data-angle="positive"><span lang="zh-Hans">一阶贡献为正</span><span lang="en">Positive term</span></span>
-        <span data-angle="zero" hidden><span lang="zh-Hans">一阶项为零</span><span lang="en">Zero to first order</span></span>
-        <span data-angle="negative" hidden><span lang="zh-Hans">一阶贡献为负</span><span lang="en">Negative term</span></span>
+       <div class="angle-input input-coef"><label for="token-weight"><span lang="zh-Hans">权重</span><span lang="en">Weight</span> <i>c</i><sub>ik</sub></label>
+        <input type="range" id="token-weight" min="-1" max="1" step="0.05" value="1" aria-describedby="unit-caption"><output for="token-weight" class="weight-value">+1.00</output></div>
+       <div class="angle-input input-direction"><label for="direction-angle"><span lang="zh-Hans">夹角</span><span lang="en">Angle</span> <i>α</i></label>
+        <input type="range" id="direction-angle" min="0" max="180" step="1" value="45" aria-describedby="unit-caption"><output for="direction-angle" class="angle-value">45°</output></div>
+       <div class="dot-readout" aria-live="polite">
+        <span class="op-math"><i>c</i><sub>ik</sub> cos <i>α</i> = <b class="dot-value">+0.71</b></span>
+        <span data-angle="positive"><span lang="zh-Hans">一阶贡献为正</span><span lang="en">Positive contribution</span></span>
+        <span data-angle="zero"><span lang="zh-Hans">一阶贡献为零</span><span lang="en">Zero contribution</span></span>
+        <span data-angle="negative"><span lang="zh-Hans">一阶贡献为负</span><span lang="en">Negative contribution</span></span>
        </div>
-       <p id="unit-caption"><span lang="zh-Hans">示意图将两个向量的长度设为 1，此时内积等于夹角的余弦。</span><span lang="en">Both vectors have unit length here, so their dot product equals the cosine of the angle.</span></p>
+       <p id="unit-caption"><span lang="zh-Hans">图中两条箭头均取单位长度，下方横条表示加权投影。拖动权重和夹角可观察其变化。SFT 和 RFT 只使用非负权重。</span><span lang="en">Both gradients have unit length. Vary the weight and angle to see the signed projection, before the learning rate. SFT and RFT use nonnegative weights.</span></p>
      </figure>
+      </div>
+      <p class="assumptions"><span lang="zh-Hans">一阶展开假设期望得分可微、更新步长足够小，只估计单步收益。补采是否值得，要在后续训练中验证。</span><span lang="en">This approximation assumes a differentiable expected score and a small gradient step. It covers one update. To assess new proposals, measure gains after training on them.</span></p>
+      <div class="math-notes">
       <details class="derivation"><summary><span><span lang="zh-Hans">查看完整推导</span><span lang="en">Show the derivation</span></span></summary>
        <div class="details-body"><h4><span lang="zh-Hans">从每个 token 的梯度到外层收益</span><span lang="en">From token gradients to task gain</span></h4>
-        <p><span lang="zh-Hans">在当前参数处，固定已采集的上下文、目标和本次计算的系数。求导时只对策略的对数概率反向传播。</span><span lang="en">Hold the sampled contexts, targets and current coefficients fixed. Differentiate only the policy log probabilities.</span></p>
+        <p><span lang="zh-Hans">以第 <i>t</i> 轮为例，省略样本的轮次上标。固定已采集的上下文、目标和本次计算的系数。求导时只对策略的对数概率反向传播。</span><span lang="en">For round <i>t</i>, omit the round superscripts. Hold the sampled contexts, targets and current coefficients fixed. Differentiate only the policy log probabilities.</span></p>
         <div class="op-math exact-gain"><i>g</i><sub>ik</sub> = ∇<sub>θ</sub> log <i>π</i><sub>θ</sub>(<i>y</i><sub>ik</sub> | <i>h</i><sub>ik</sub>)</div>
         <div class="op-math exact-gain">Δ<i>θ</i><sub>t</sub> = −<i>η</i> ∇ℒ<sub>local</sub> = <i>η</i> ∑ <i>c</i><sub>ik</sub> <i>g</i><sub>ik</sub></div>
         <p><span lang="zh-Hans">在当前参数处对外层得分做一阶展开，再利用内积对求和的线性性。</span><span lang="en">Linearize the task score at the current parameters and distribute the dot product over the sum.</span></p>
         <div class="op-math exact-gain">Δ<i>J</i><sub>p,t</sub> ≈ ⟨∇<i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>), Δ<i>θ</i><sub>t</sub>⟩</div>
         <div class="op-math exact-gain">= <i>η</i> ∑ ⟨∇<i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>), <i>c</i><sub>ik</sub> <i>g</i><sub>ik</sub>⟩</div>
+        <p class="method-reading"><strong><span data-training-view="sft">SFT</span><span data-training-view="rft" hidden>RFT</span><span data-training-view="dpo" hidden>DPO</span><span data-training-view="reinforce" hidden>REINFORCE</span><span data-training-view="grpo" hidden>GRPO</span></strong>　<span data-training-view="sft"><span lang="zh-Hans">示范权重越大，相应 token 对更新的影响越大。能否提分还取决于方向。</span><span lang="en">Higher demonstration weights scale the contribution. The direction still determines the sign of the gain.</span></span><span data-training-view="rft" hidden><span lang="zh-Hans">未入选的轨迹对这一批的梯度贡献为零。调整筛选阈值还会改变其余轨迹的归一化权重。</span><span lang="en">Rejected runs contribute zero. Changing the cutoff also rescales the retained runs.</span></span><span data-training-view="dpo" hidden><span lang="zh-Hans">同一对的两个系数一正一负。两侧的对数概率梯度之差乘以 λ，得到这对样本的更新方向。</span><span lang="en">A pair contributes the gradient of the preferred log probability minus that of the rejected one, scaled by λ.</span></span><span data-training-view="reinforce" hidden><span lang="zh-Hans">负优势会翻转该项的方向。如果翻转后与外层梯度成锐角，低分轨迹也能带来正的一阶收益。</span><span lang="en">Negative advantage reverses a contribution. If it then points toward the score gradient, a low-scoring run can help.</span></span><span data-training-view="grpo" hidden><span lang="zh-Hans">同组中的相对得分决定符号。被裁剪的位置对当前策略项没有梯度贡献。</span><span lang="en">Relative rewards set the sign. A clipped position contributes no gradient to this policy term.</span></span></p>
         <p><span lang="zh-Hans">DPO 和 GRPO 的系数会随策略变化。这里统一的是当前梯度，每次更新前都要重算系数。</span><span lang="en">DPO and GRPO coefficients depend on the policy. This is a local gradient identity. Recompute coefficients before every update.</span></p>
        </div>
       </details>
@@ -366,14 +397,25 @@
         <p><span lang="zh-Hans">只有该示范的方向导数超过当前加权均值，提高它的权重才会增加预测收益。</span><span lang="en">Upweighting helps to first order only when the derivative exceeds the current weighted mean.</span></p>
        </div>
       </details>
-    </div>
-      <div class="op-shift op-gain" id="reassessment" role="group" aria-labelledby="retest-title">
-     <h3 id="retest-title"><span lang="zh-Hans">用相同指标复测 Solver</span><span lang="en">Reassess the updated policy</span></h3>
-     <div class="op-math" role="math">Δ<i>J</i><sub>p,t</sub> = <i>J</i><sub>p</sub>(<i>θ</i><sub>t+1</sub>) − <i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)</div>
-     <p><span lang="zh-Hans">固定偏好 <i>p</i> 和推理预算，用未参与训练的同一组任务复测。平均分之差就是本轮增益。</span><span lang="en">Keep preference <i>p</i> and the inference budget fixed. Compare mean scores before and after training on the same held-out tasks.</span></p>
-     <p class="op-compare"><span lang="zh-Hans">从同一个 Solver 出发，给两种方案相同的训练预算 <i>b</i><sub>t</sub>，比较单位成本收益。</span><span lang="en">Starting with the same Solver, give pre-training and post-training the same budget <i>b</i><sub>t</sub> and compare gains per unit cost.</span></p>
-    </div>
-      <figure class="obj-chart">
+      </div>
+    </section>
+     <section id="reassessment" class="validation" aria-labelledby="evaluation-title">
+      <div class="argument-heading"><h2 class="part-title" id="evaluation-title"><span class="part-no">03</span><span>How to Evaluate</span><small><span lang="zh-Hans">用相同指标复测</span><span lang="en">Retest on the same metric</span></small></h2>
+       <a class="part-link" href="#insights">↑ <span lang="zh-Hans">返回框架</span><span lang="en">Framework</span></a>
+      </div>
+      <div class="validation-grid">
+       <div class="op-shift op-gain">
+        <h3><span lang="zh-Hans">在留出任务上比较两条路径</span><span lang="en">Test both paths on held-out tasks</span></h3>
+        <p><span lang="zh-Hans">固定偏好 <i>p</i> 和推理预算，用未参与训练的同一组任务复测。用平均分之差估计本轮增益。</span><span lang="en">Fix preference <i>p</i> and the inference budget. Retest on the same held-out tasks. The difference in means estimates the gain.</span></p>
+        <div class="op-math" role="math">Δ<i>J</i><sub>p,t</sub> = <i>J</i><sub>p</sub>(<i>θ</i><sub>t+1</sub>) − <i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)</div>
+        <div class="test-row now"><h4><span lang="zh-Hans">本轮 · 改变权重</span><span lang="en">Now · Change the weights</span></h4>
+         <p><span lang="zh-Hans">从同一个 Solver 出发，固定候选数据和优化器，在相同的训练预算 <i>b</i><sub>t</sub> 下，只改筛选或赋权规则，比较更新后的得分。</span><span lang="en">Start from the same checkpoint with the same candidates, optimizer and training budget. Change only the filtering or weighting rule and compare scores after the update.</span></p>
+        </div>
+        <div class="test-row next"><h4><span lang="zh-Hans">下轮 · 改变提案</span><span lang="en">Next · Change the proposal</span></h4>
+         <p><span lang="zh-Hans">从同一检查点 <i>θ</i><sub>t+1</sub> 出发，对比常规采样与按错因补采。固定更新规则，把诊断、采样和训练都计入预算，再比较后续得分。</span><span lang="en">Start both runs at <i>θ</i><sub>t+1</sub>. Compare standard sampling with error-guided sampling under the same update rule. Match total budgets including diagnosis, sampling and training, then compare later scores.</span></p>
+        </div>
+       </div>
+       <figure class="obj-chart">
       <figcaption>
        <span><span lang="zh-Hans">单位训练成本的得分增量</span><span lang="en">Score gain per unit cost</span> <span class="op-math">Δ<i>J</i><sub>p,t</sub> / <i>b</i><sub>t</sub></span><small><span lang="zh-Hans">示意</span><span lang="en">Illustration</span></small></span>
        <span class="gain-state" aria-live="off">
@@ -397,8 +439,10 @@
         <input class="gain-slider" type="range" min="0" max="1000" value="500" step="1" aria-label="Solver 能力" hidden>
       </div>
       <div class="obj-x"><span class="drag-hint"><span lang="zh-Hans">拖动比较</span><span lang="en">Drag to compare</span></span><span><span lang="zh-Hans">Solver 能力</span><span lang="en">Solver capability</span></span></div>
-      <p class="plot-context"><span lang="zh-Hans">基础能力较弱时，通用语料能补足多项任务需要的知识。随着同类语料提供的新信息减少，针对性反馈可能更有效。</span><span lang="en">Broad data can fill gaps shared across tasks. As it offers less new information, targeted feedback may yield larger gains.</span></p>
+      <p class="plot-context"><span lang="zh-Hans">同样可以比较每单位训练成本带来的提分。随着同类语料提供的新信息减少，针对性反馈可能更有效。两条曲线仅作示意，交点需由实验确定。</span><span lang="en">Apply the same test per unit cost to compare training stages. Broad data may offer less new information as capability grows. These curves are illustrative. The crossover requires measurement.</span></p>
     </figure>
+      </div>
+    </section>
     </div><!-- end-improver -->
     </div>
     <div class="page rs-next"><a href="#digital">01　Digital World <svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a></div>
@@ -514,6 +558,6 @@
  <div class="endlinks"><a href="mailto:jingfan.chen@connect.polyu.hk"><svg class="ic ic-mail" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>jingfan.chen@connect.polyu.hk</a>
  <a href="#top"><span lang="zh-Hans">回到顶部</span><span lang="en">Back to top</span> ↑</a></div>
 </div></footer>
-<script src="research-hub/guide.js?v=feedback-fork-v1" data-mode="web" data-key="home"></script>
-<script src="research-hub/home.js?v=feedback-fork-v1"></script>
+<script src="research-hub/guide.js?v=argument-v1" data-mode="web" data-key="home"></script>
+<script src="research-hub/home.js?v=argument-v1"></script>
 </body></html>

@@ -12,8 +12,18 @@ if(entry.searchParams.has('insight')){
  if(!entry.hash)entry.hash='insights';
  try{history.replaceState(history.state,'',entry)}catch{}
 }
-// A direct link can be restored before the overview above it has finished layout.
-if(['#insights','#reassessment','#taylor'].includes(entry.hash)){
+// Deep links to an example should reveal it, while the talk starts with it folded.
+function revealCase(){
+ if(location.hash==='#coefficients')$('coefficients').open=true;
+}
+revealCase();
+window.addEventListener('hashchange',revealCase);
+$('coefficients').addEventListener('toggle',event=>{
+ const example=event.target;
+ if(example.open&&example.getBoundingClientRect().top>innerHeight*.45)
+   example.scrollIntoView({block:'start',behavior:'instant'});
+});
+if(['#insights','#reassessment','#taylor','#coefficients'].includes(entry.hash)){
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)requestAnimationFrame(()=>{
    if(location.hash===entry.hash)$(entry.hash.slice(1)).scrollIntoView({block:'start',behavior:'instant'})
@@ -32,7 +42,7 @@ const locale=()=>{
 lang.onclick=()=>{
  const u=new URL(location.href);
  const section=$('insights'), rect=section.getBoundingClientRect();
- const currentPart=['taylor','reassessment'].map($).find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.45&&r.bottom>innerHeight*.45});
+ const currentPart=['coefficients','taylor','reassessment'].map($).find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.45&&r.bottom>innerHeight*.45});
  const keepInsight=(rect.top<innerHeight*.4&&rect.bottom>innerHeight*.4)||
    (location.hash==='#insights'&&rect.top>=0&&rect.top<innerHeight);
  if(isEN()){root.lang='zh-Hans';u.searchParams.delete('lang')}else{root.lang='en';u.searchParams.set('lang','en')}
@@ -308,11 +318,26 @@ locale();oldPage()
       };
       columns.addEventListener('pointerover',hoverStep);
       columns.addEventListener('pointerout',hoverStep);
+      // A manual choice of feedback path follows the reader between the framework
+      // and the Taylor expansion. Playback and hovering never change the math in mid-read.
+      const why=panel.querySelector('#taylor');
+      function showHorizon(route){
+        if(!why)return;
+        why.dataset.explained=route;
+        for(const n of why.querySelectorAll('[data-horizon]'))n.hidden=n.dataset.horizon!==route;
+        for(const b of why.querySelectorAll('[data-show-path]'))
+          b.setAttribute('aria-pressed',String(b.dataset.showPath===route));
+        const url=new URL(location.href);
+        if(route==='next')url.searchParams.set('path','next');
+        else url.searchParams.delete('path');
+        if(url.href!==location.href)try{history.replaceState(history.state,'',url)}catch{}
+      }
       for(const el of markers)el.addEventListener('click',()=>{
         pin=pin===keyOf(el)?'':keyOf(el);
         fromWorkflow=!!el.closest('.op-loop');
         hover='';
         if(pin){
+          showHorizon(pin==='next'?'next':'update');
           manual=true;intent=false;
           elapsed=pin==='next'?returnStart:pin==='update'?returnStart-1:(Number(pin)-1)*stepDuration;
           render();sync();
@@ -322,6 +347,17 @@ locale();oldPage()
           render();sync();
         }
         mark();
+      });
+      function tracePath(route){
+        const head=columns.querySelector('.branch-head[data-route="'+route+'"]');
+        if(pin!==route)head.click();
+        else showHorizon(route);
+      }
+      for(const b of panel.querySelectorAll('[data-show-path]'))b.addEventListener('click',()=>{
+        const top=why.getBoundingClientRect().top;
+        tracePath(b.dataset.showPath);
+        const dy=why.getBoundingClientRect().top-top;
+        if(Math.abs(dy)>.5)window.scrollBy({top:dy,behavior:'instant'});
       });
       function unpin(){pin='';hover='';mark()}
       for(const el of [play,restart,slider])el.addEventListener('click',unpin,true);
@@ -333,7 +369,7 @@ locale();oldPage()
         const value=[...buttons].some(b=>b.dataset[key]===requested)?requested:buttons[0].dataset[key];
         const state=key==='method'?'training':'turns';
         if(panel.dataset[state]===value)return;
-        const anchor=write&&['.inner-objective','.op-loop','.batch-lab','.rounds','.taylor','.op-gain'].map(s=>panel.querySelector(s)).find(el=>{
+        const anchor=write&&['.inner-objective','.op-loop','.worked-example','.taylor','.validation'].map(s=>panel.querySelector(s)).find(el=>{
           const r=el.getBoundingClientRect();
           return r.top<bar.getBoundingClientRect().bottom+48 && r.bottom>innerHeight*.33;
         });
@@ -356,6 +392,7 @@ locale();oldPage()
         axis.buttons[0].closest('.axis').hidden=false;
       }
       if(params.get('pref')==='success')choices[0].click();
+      if(params.get('path')==='next')tracePath('next');
       for(const b of choices)b.addEventListener('click',()=>{
         const url=new URL(location.href);
         url.searchParams.set('pref',b.dataset.pref);
@@ -369,36 +406,40 @@ locale();oldPage()
   localize(); render(); sync();
 })();
 
-
-// Geometric illustration only. Neither vector is estimated from the demonstration batch.
+// A unit-vector illustration of c <gradient J, g>. It uses no measured training data.
 ;(() => {
   const view = document.querySelector('.alignment-view');
   if (!view) return;
   const select = q => view.querySelector(q);
-  const range = select('#direction-angle');
+  const angle = select('#direction-angle'), weight = select('#token-weight');
   const arrow=select('.sample-arrow'), drop=select('.drop'), arc=select('.arc');
   const projection=select('.projection'), tip=select('.projection-tip');
+  const signed = x => (x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2);
   function draw() {
-    const degrees=Number(range.value), angle=degrees*Math.PI/180;
-    const cosine=degrees===90 ? 0 : Math.cos(angle);
-    const sign=cosine===0 ? 'zero' : cosine>0 ? 'positive' : 'negative';
-    const px=186+148*cosine, py=160-148*Math.sin(angle);
+    const degrees=Number(angle.value), radians=degrees*Math.PI/180, c=Number(weight.value);
+    const cosine=degrees===90?0:Math.cos(radians), projectionValue=c*cosine;
+    const sign=projectionValue===0?'zero':projectionValue>0?'positive':'negative';
+    const px=186+148*cosine,py=160-148*Math.sin(radians);
     arrow.setAttribute('transform','rotate('+(-degrees)+' 186 160)');
-    arc.setAttribute('d','M186 160H234A48 48 0 0 0 '+(186+48*cosine)+' '+(160-48*Math.sin(angle))+'Z');
-    drop.setAttribute('d','M'+px+' '+py+'V166');
-    projection.setAttribute('d','M186 170H'+px);
-    tip.setAttribute('cx',px);
+    arc.setAttribute('d','M186 160H234A48 48 0 0 0 '+(186+48*cosine)+' '+(160-48*Math.sin(radians))+'Z');
+    drop.setAttribute('d','M'+px+' '+py+'V160');
+    const cx=186+148*projectionValue;
+    projection.setAttribute('d','M186 177H'+cx);
+    tip.setAttribute('cx',cx);
     view.dataset.sign=sign;
     select('.angle-value').textContent=degrees+'°';
-    const value=(cosine<0?'−':cosine>0?'+':'')+Math.abs(cosine).toFixed(2);
-    select('.dot-value').textContent=value;
-    for(const tag of view.querySelectorAll('[data-angle]')) tag.hidden=tag.dataset.angle!==sign;
-    const lang=document.documentElement.lang==='en'?'en':'zh-Hans';
-    const desc=select('[data-angle="'+sign+'"] [lang="'+lang+'"]').textContent;
-    range.setAttribute('aria-valuetext', degrees+'°, '+(lang==='en'?'dot product ':'内积 ')+value+', '+desc);
+    select('.weight-value').textContent=signed(c);
+    select('.dot-value').textContent=projectionValue!==0&&Math.abs(projectionValue)<.005
+      ?(projectionValue>0?'+':'−')+Math.abs(projectionValue).toFixed(4):signed(projectionValue);
+    for (const tag of view.querySelectorAll('[data-angle]')) tag.hidden=tag.dataset.angle!==sign;
+    const en=document.documentElement.lang==='en';
+    angle.setAttribute('aria-valuetext',degrees+'°');
+    weight.setAttribute('aria-valuetext',(en?'Weight ':'权重 ')+signed(c));
   }
-  range.addEventListener('input',draw);
-  range.addEventListener('keydown',e=>{if(/^(Arrow|Home|End|Page)/.test(e.key)) e.stopPropagation()});
+  for (const slider of [weight,angle]){
+    slider.addEventListener('input',draw);
+    slider.addEventListener('keydown',e=>{if(/^(Arrow|Home|End|Page)/.test(e.key))e.stopPropagation()});
+  }
   new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   draw();
 })();
