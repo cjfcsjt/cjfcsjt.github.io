@@ -13,7 +13,7 @@ if(entry.searchParams.has('insight')){
  try{history.replaceState(history.state,'',entry)}catch{}
 }
 // A direct link can be restored before the overview above it has finished layout.
-if(['#insights','#reassessment'].includes(entry.hash)){
+if(['#insights','#reassessment','#taylor'].includes(entry.hash)){
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)requestAnimationFrame(()=>{
    if(location.hash===entry.hash)$(entry.hash.slice(1)).scrollIntoView({block:'start',behavior:'instant'})
@@ -32,11 +32,12 @@ const locale=()=>{
 lang.onclick=()=>{
  const u=new URL(location.href);
  const section=$('insights'), rect=section.getBoundingClientRect();
+ const currentPart=['taylor','reassessment'].map($).find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.45&&r.bottom>innerHeight*.45});
  const keepInsight=(rect.top<innerHeight*.4&&rect.bottom>innerHeight*.4)||
    (location.hash==='#insights'&&rect.top>=0&&rect.top<innerHeight);
  if(isEN()){root.lang='zh-Hans';u.searchParams.delete('lang')}else{root.lang='en';u.searchParams.set('lang','en')}
  history.replaceState(null,'',u);locale();
- if(keepInsight)requestAnimationFrame(()=>section.scrollIntoView({block:'start',behavior:'instant'}))
+ if(keepInsight)requestAnimationFrame(()=>(currentPart||section).scrollIntoView({block:'start',behavior:'instant'}))
 };
 const sections=[...document.querySelectorAll('.chapter')],buttons=[...document.querySelectorAll('.chapters a')];
 function highlight(){
@@ -162,12 +163,18 @@ locale();oldPage()
   function startOver() {
     elapsed=0;lastTime=null;intent=true;manual=false;render();sync();
   }
+  function showProcess() {
+    if(slide || active) return;
+    panel.querySelector('.op-loop').scrollIntoView({block:'center',behavior:media.matches?'instant':'smooth'});
+    intent=false;
+  }
   play.addEventListener('click', () => {
+    showProcess();
     if (!intent && elapsed >= finish) return startOver();
     intent=!intent; manual=!intent;
     sync();
   });
-  restart.addEventListener('click',startOver);
+  restart.addEventListener('click',()=>{showProcess();startOver()});
   function scrub() {
     const t = Number(slider.value)/1000;
     intent=false; manual=true; sync();
@@ -209,12 +216,18 @@ locale();oldPage()
     slider.setAttribute('aria-label',language()?'Solver capability':'Solver 能力');
     if (panel.dataset.best) traceGraph(Number(slider.value)/1000,true);
   }
+  let started = false;
   const observer = new IntersectionObserver(entries=>{
     const entry=entries[entries.length-1];
-    active=entry.isIntersecting && entry.intersectionRatio >= .2;
+    if (!slide && !started && entry.isIntersecting && entry.intersectionRatio >= .2) {
+      started=true;
+      observer.unobserve(entry.target);
+      observer.observe(panel);
+    }
+    active=entry.isIntersecting && entry.intersectionRatio >= (started ? .02 : .2);
     sync();
-  },{threshold:[0,.2]});
-  observer.observe(panel);
+  },{threshold:[0,.02,.2]});
+  observer.observe(slide ? panel : panel.querySelector(".op-loop"));
   document.addEventListener('visibilitychange',sync);
   if(slide){
     const layout=new MutationObserver(()=>{
@@ -232,4 +245,38 @@ locale();oldPage()
   media.addEventListener('change',()=>{if(media.matches){intent=false;manual=true;elapsed=finish;render();sync();}});
   controls.hidden=false; slider.hidden=false; panel.dataset.ready='';
   localize(); render(); sync();
+})();
+
+
+// Geometric illustration only. Neither vector is estimated from the demonstration batch.
+;(() => {
+  const view = document.querySelector('.alignment-view');
+  if (!view) return;
+  const select = q => view.querySelector(q);
+  const range = select('#direction-angle');
+  const arrow=select('.sample-arrow'), drop=select('.drop'), arc=select('.arc');
+  const projection=select('.projection'), tip=select('.projection-tip');
+  function draw() {
+    const degrees=Number(range.value), angle=degrees*Math.PI/180;
+    const cosine=degrees===90 ? 0 : Math.cos(angle);
+    const sign=cosine===0 ? 'zero' : cosine>0 ? 'positive' : 'negative';
+    const px=186+148*cosine, py=160-148*Math.sin(angle);
+    arrow.setAttribute('transform','rotate('+(-degrees)+' 186 160)');
+    arc.setAttribute('d','M186 160H234A48 48 0 0 0 '+(186+48*cosine)+' '+(160-48*Math.sin(angle))+'Z');
+    drop.setAttribute('d','M'+px+' '+py+'V166');
+    projection.setAttribute('d','M186 170H'+px);
+    tip.setAttribute('cx',px);
+    view.dataset.sign=sign;
+    select('.angle-value').textContent=degrees+'°';
+    const value=(cosine<0?'−':cosine>0?'+':'')+Math.abs(cosine).toFixed(2);
+    select('.dot-value').textContent=value;
+    for(const tag of view.querySelectorAll('[data-angle]')) tag.hidden=tag.dataset.angle!==sign;
+    const lang=document.documentElement.lang==='en'?'en':'zh-Hans';
+    const desc=select('[data-angle="'+sign+'"] [lang="'+lang+'"]').textContent;
+    range.setAttribute('aria-valuetext', degrees+'°, '+(lang==='en'?'dot product ':'内积 ')+value+', '+desc);
+  }
+  range.addEventListener('input',draw);
+  range.addEventListener('keydown',e=>{if(/^(Arrow|Home|End|Page)/.test(e.key)) e.stopPropagation()});
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  draw();
 })();
