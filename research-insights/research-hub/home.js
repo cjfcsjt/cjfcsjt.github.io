@@ -14,6 +14,7 @@ if(entry.searchParams.has('insight')){
 }
 // Deep links to an example should reveal it, while the talk starts with it folded.
 function revealCase(){
+ if(location.hash==='#training-references')$('training-references').open=true;
  if(location.hash==='#coefficients')$('coefficients').open=true;
 }
 revealCase();
@@ -23,7 +24,7 @@ $('coefficients').addEventListener('toggle',event=>{
  if(example.open&&example.getBoundingClientRect().top>innerHeight*.45)
    example.scrollIntoView({block:'start',behavior:'instant'});
 });
-if(['#insights','#reassessment','#taylor','#coefficients','#budget'].includes(entry.hash)){
+if(['#insights','#reassessment','#training-graph','#training-references','#taylor','#coefficients','#budget'].includes(entry.hash)){
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)requestAnimationFrame(()=>{
    if(location.hash===entry.hash)$(entry.hash.slice(1)).scrollIntoView({block:'start',behavior:'instant'})
@@ -42,7 +43,7 @@ const locale=()=>{
 lang.onclick=()=>{
  const u=new URL(location.href);
  const section=$('insights'), rect=section.getBoundingClientRect();
- const currentPart=['coefficients','taylor','reassessment'].map($).find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.45&&r.bottom>innerHeight*.45});
+ const currentPart=['coefficients','training-graph','taylor','reassessment'].map($).find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.45&&r.bottom>innerHeight*.45});
  const keepInsight=(rect.top<innerHeight*.4&&rect.bottom>innerHeight*.4)||
    (location.hash==='#insights'&&rect.top>=0&&rect.top<innerHeight);
  if(isEN()){root.lang='zh-Hans';u.searchParams.delete('lang')}else{root.lang='en';u.searchParams.set('lang','en')}
@@ -418,7 +419,7 @@ locale();oldPage()
         const value=[...buttons].some(b=>b.dataset[key]===requested)?requested:buttons[0].dataset[key];
         const state=key==='method'?'training':'turns';
         if(panel.dataset[state]===value)return;
-        const anchor=write&&['.inner-objective','.op-loop','.worked-example','.taylor','.validation'].map(s=>panel.querySelector(s)).find(el=>{
+        const anchor=write&&['.inner-objective','.op-loop','.worked-example','.training-dag','.taylor','.validation'].map(s=>panel.querySelector(s)).find(el=>{
           const r=el.getBoundingClientRect();
           return r.top<bar.getBoundingClientRect().bottom+48 && r.bottom>innerHeight*.33;
         });
@@ -494,4 +495,60 @@ locale();oldPage()
   }
   new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   draw();
+})();
+
+// The diagram is a worked graph, independent of the method used in the equation explorer.
+;(() => {
+  const graph = document.getElementById('training-graph');
+  if (!graph) return;
+  const all = selector => graph.querySelectorAll(selector);
+  const defaults = {model:'ab',data:'a',feedback:'b'};
+  const sources = {...defaults};
+  const params = new URL(location.href).searchParams;
+  const valid = item => ['a','b','ab'].includes(item);
+  for(const lane of Object.keys(sources)){
+    const requested = params.get('dag-'+lane);
+    if (valid(requested)) sources[lane] = requested;
+  }
+  function render(node,write=true){
+    for(const button of all('[data-dag-node]'))
+      button.setAttribute('aria-pressed',String(button.dataset.dagNode===node));
+    for(const panel of all('[data-dag-focus]'))
+      panel.hidden = panel.dataset.dagFocus!==node;
+    for(const edge of all('[data-dag-edge]')){
+      const [lane,source]=edge.dataset.dagEdge.split('-');
+      edge.toggleAttribute('hidden',!sources[lane].includes(source));
+    }
+    for(const button of all('[data-dag-source]')){
+      const [lane,source]=button.dataset.dagSource.split('-');
+      button.setAttribute('aria-pressed',String(sources[lane]===source));
+    }
+    for(const copy of all('[data-dag-copy]')){
+      const [lane,source]=copy.dataset.dagCopy.split('-');
+      copy.hidden = sources[lane]!==source;
+    }
+    if(!write)return;
+    const link=new URL(location.href);
+    for (const [key,value] of Object.entries({...sources,node})){
+      if(value===(defaults[key]||'c'))link.searchParams.delete('dag-'+key);
+      else link.searchParams.set('dag-'+key,value);
+    }
+    link.hash='training-graph';
+    try{history.replaceState(history.state,'',link)}catch{}
+  }
+  for(const button of all('[data-dag-node]'))
+    button.addEventListener('click',()=>render(button.dataset.dagNode));
+  for(const button of all('[data-dag-source]')){
+    button.addEventListener('click',()=>{
+      const [lane,source]=button.dataset.dagSource.split('-');
+      sources[lane]=source;
+      render('c');
+    });
+  }
+  graph.querySelector('.dag-reset').addEventListener('click',()=>{
+    Object.assign(sources,defaults);
+    render('c');
+  });
+  const node=params.get('dag-node');
+  render(['a','b'].includes(node)?node:'c',false);
 })();
