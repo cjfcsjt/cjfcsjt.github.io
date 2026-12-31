@@ -1774,3 +1774,23 @@ html[lang=en] #insights .method-columns .formula-line{grid-template-columns:6.8e
  #insights .feedback-graph .curve-key{column-gap:.6em}
  #insights [data-band]{font-size:.8em}
 }
+/* Match each part of the Proposal formula to the same sample in the workflow. */
+#insights .sample-origin{display:block;margin-bottom:.14em}
+#insights .sample-field{display:grid;grid-template-columns:5.3em minmax(0,1fr);align-items:baseline;gap:.25em;line-height:1.55}
+#insights .sample-field+.sample-field{margin-top:.06em}
+#insights .sample-key{font-size:.94em;font-weight:625;white-space:nowrap}
+#insights .sample-index{display:inline-block;font:normal 1.08em/1.11 var(--math);color:var(--proposal);white-space:nowrap}
+#insights .sample-index sub{font:italic .69em/0 var(--math);vertical-align:sub}
+#insights .sample-key,#insights .sample-key .sample-index{color:var(--proposal)}
+#insights .sample-key .sample-index{font-size:1.2em}
+#insights .op-loop .sample-field{font-size:.966em}
+#insights .formula-line [data-piece],#insights .sample-field{border-radius:3px}
+html[lang=en] #insights .sample-field{grid-template-columns:6.18em minmax(0,1fr)}
+@media(hover:hover){
+ #insights .method-columns:has([data-piece=context]:hover) [data-piece=context],
+ #insights .method-columns:has([data-piece=target]:hover) [data-piece=target]{background-color:#deebff;box-shadow:0 0 0 2px #deebff}
+}
+@container(max-width:450px){
+ #insights .sample-field{grid-template-columns:4.9em minmax(0,1fr)}
+ #insights .sample-field+.sample-field{margin-top:.28em}
+}

@@ -322,7 +322,12 @@ locale();oldPage()
         }
         const row=columns.querySelector('.formula-line[data-follow="'+pin+'"]');
         prompt.dataset.term=pin;
-        prompt.textContent=stages[Number(pin)-1].querySelector('.op-annotation').innerText;
+        const note=stages[Number(pin)-1].querySelector('.op-annotation');
+        if(pin==='1'){
+          // The mobile copy retains subscripts and both field labels for the active sample only.
+          const sample=note.querySelector('[data-training-view]:not([hidden]) [data-turn-view]:not([hidden])');
+          prompt.replaceChildren(...Array.from(sample.children,visibleCopy));
+        }else prompt.textContent=note.innerText;
         if(row.nextElementSibling!==prompt)row.after(prompt);
       }
       new MutationObserver(explain).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
