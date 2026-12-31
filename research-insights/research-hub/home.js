@@ -101,48 +101,24 @@ locale();oldPage()
   }
   preference.hidden = false;
   const plot = panel.querySelector('.obj-plot');
-  const feedbackGraph = plot.closest('.feedback-graph');
-  const slider = plot.querySelector('.gain-slider');
+  const nodeWorkflow = !slide && !!panel.querySelector('#reassessment');
+  const slider = plot?.querySelector('.gain-slider');
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
   const language = () => !slide && document.documentElement.lang === 'en';
   const clamp = n => Math.max(0, Math.min(1, n));
   const smooth = x => x * x * (3 - 2*x);
   // The graph view illustrates a retry before the single parameter update.
   // The standalone slide has its own four-step timeline.
-  const stepDuration = 1950, returnStart = stepDuration*(feedbackGraph?2:4);
+  const stepDuration = 1950, returnStart = stepDuration*(nodeWorkflow?2:4);
   const secondPass = returnStart + 1650;
-  const creditStart = feedbackGraph ? secondPass + 2*stepDuration + 1250 : 2*stepDuration;
-  const gradientStart = feedbackGraph ? creditStart+2*stepDuration : returnStart+1800;
-  const retestStart = gradientStart+(feedbackGraph?0:5500), graphStart = retestStart+(feedbackGraph?1500:4000);
-  const half = 4550, hold = 1700, finish = feedbackGraph ? graphStart : graphStart+2*half+hold;
+  const creditStart = nodeWorkflow ? secondPass + 2*stepDuration + 1250 : 2*stepDuration;
+  const gradientStart = nodeWorkflow ? creditStart+2*stepDuration : returnStart+1800;
+  const retestStart = gradientStart+(nodeWorkflow?0:5500), graphStart = retestStart+(nodeWorkflow?1500:4000);
+  const half = 4550, hold = 1700, finish = nodeWorkflow ? graphStart : graphStart+2*half+hold;
   let elapsed = media.matches ? finish : 0;
   let intent = !media.matches, active = false, lastTime = null, raf = 0, manual = false;
 
-  function traceFeedback(t) {
-    // Each half of the illustration is a cubic with linear x. These heights
-    // follow the actual SVG paths. The drawing has no empirical cutoffs.
-    const arc=smooth(2*Math.min(t,1-t));
-    const ca=176-146*arc, pr=42+122*arc;
-    const region=Math.abs(ca-pr)<8?'tie':ca<pr?'mixed':t<.5?'low':'high';
-    const route=region==='tie'?'':region==='mixed'?'update':'next';
-    const box=feedbackGraph.closest('.validation');
-    slider.value=String(Math.round(t*1000));
-    plot.style.setProperty('--position',100*t+'%');
-    plot.style.setProperty('--ca',100*ca/210+'%');
-    plot.style.setProperty('--pr',100*pr/210+'%');
-    feedbackGraph.dataset.regionActive=region;
-    box.dataset.explained=route;
-    for(const note of feedbackGraph.querySelectorAll('[data-region]'))note.hidden=note.dataset.region!==region;
-    for(const button of feedbackGraph.querySelectorAll('[data-band]'))
-      button.setAttribute('aria-pressed',String(button.dataset.band===region));
-    for(const button of box.querySelectorAll('[data-eval-path]'))
-      button.setAttribute('aria-pressed',String(button.dataset.evalPath===route));
-    const description=language()?{low:'Mostly failures',mixed:'Mixed outcomes',high:'Mostly correct',tie:'Similar returns'}
-      :{low:'几乎全错',mixed:'有成有败',high:'几乎全对',tie:'两条路径收益接近'};
-    slider.setAttribute('aria-valuetext',description[region]+(route?' · '+(route==='next'?'Collect first':'Train first'):''));
-  }
   function traceGraph(t, force = false) {
-    if(feedbackGraph)return traceFeedback(t);
     // The x control points in both SVG cubics are evenly spaced, so t=x/width.
     const y = smooth(t);
     const status = Math.abs(t-.5) < .016 ? 'tie' : t < .5 ? 'pre' : 'post';
@@ -160,19 +136,19 @@ locale();oldPage()
   }
   function render() {
     let n = elapsed / stepDuration;
-    if(feedbackGraph) {
+    if(nodeWorkflow) {
       if (elapsed>=creditStart) n=2+(elapsed-creditStart)/stepDuration;
       else if (elapsed>=secondPass) n=Math.min(2,(elapsed-secondPass)/stepDuration);
       else n=Math.min(2,n);
     }
     const showing = elapsed >= graphStart;
-    const scene = feedbackGraph
+    const scene = nodeWorkflow
       ? (showing ? 'compare' : elapsed>=retestStart ? 'retest' : elapsed>=creditStart ? 'apply'
           : elapsed>=creditStart-1250 ? 'admit' : elapsed>=secondPass ? 'retry'
           : elapsed>=returnStart ? 'return' : 'flow')
       : showing ? 'compare' : elapsed >= retestStart ? 'retest' : elapsed >= gradientStart ? 'gradient' : elapsed >= returnStart ? 'return' : 'flow';
     if (scene !== panel.dataset.scene) panel.dataset.scene = scene;
-    const checking=feedbackGraph && (scene==='return'||scene==='admit');
+    const checking=nodeWorkflow && (scene==='return'||scene==='admit');
     stages.forEach((step, i) => {
       step.toggleAttribute('data-lit',n>=i && (!checking || i<2));
       step.toggleAttribute('data-current',!checking && n>=i && n<i+1);
@@ -180,8 +156,8 @@ locale();oldPage()
       step.style.setProperty('--advance',smooth(clamp((n-i-.36)/.64)));
     });
     panel.style.setProperty('--trace', 1-smooth(clamp((elapsed-returnStart)/1700)));
-    // The web chart is driven by checkpoint selection, independently of playback.
-    if (feedbackGraph) return;
+    // The standalone slide alone has a moving curve.
+    if (nodeWorkflow) return;
     if (showing) {
       const d = elapsed-graphStart;
       const t = d < half ? .09+.41*smooth(clamp(d/half)) :
@@ -227,9 +203,9 @@ locale();oldPage()
     sync();
   });
   restart.addEventListener('click',()=>{showProcess();startOver()});
+  if(slider){
   function scrub() {
     const t = Number(slider.value)/1000;
-    if(feedbackGraph)return traceFeedback(t);
     intent=false; manual=true; sync();
     // Positions outside the automatic sweep still allow manual comparison.
     const f = clamp(t <= .5 ? (t-.09)/.41 : (t-.50)/.41);
@@ -265,9 +241,11 @@ locale();oldPage()
       slider.releasePointerCapture(event.pointerId);
     }
   });
+  }
   function localize() {
+    if(!slider)return;
     slider.setAttribute('aria-label',language()?'Solver capability':'Solver 能力');
-    if (panel.dataset.best || feedbackGraph) traceGraph(Number(slider.value)/1000,true);
+    if (panel.dataset.best) traceGraph(Number(slider.value)/1000,true);
   }
   let started = false;
   const observer = new IntersectionObserver(entries=>{
@@ -368,7 +346,7 @@ locale();oldPage()
       };
       columns.addEventListener('pointerover',hoverStep);
       columns.addEventListener('pointerout',hoverStep);
-      // Selecting a path in the derivation points to a matching case on the graph.
+      // Highlight the same first action in the derivation and evaluation protocol.
       const why=panel.querySelector('#taylor');
       const evaluation=panel.querySelector('#reassessment');
       function showHorizon(route){
@@ -377,13 +355,17 @@ locale();oldPage()
         for(const n of why.querySelectorAll('[data-horizon]'))n.hidden=n.dataset.horizon!==route;
         for(const b of why.querySelectorAll('[data-show-path]'))
           b.setAttribute('aria-pressed',String(b.dataset.showPath===route));
-        if(feedbackGraph && evaluation.dataset.explained!==route)
-          traceFeedback(route==='next' ? .12 : .5);
+        if(evaluation){
+          evaluation.dataset.explained=route;
+          for(const b of evaluation.querySelectorAll('[data-eval-path]'))
+            b.setAttribute('aria-pressed', String(b.dataset.evalPath===route));
+          for(const note of evaluation.querySelectorAll('[data-estimand]'))
+            note.hidden=note.dataset.estimand!==route;
+        }
         const url=new URL(location.href);
         if(route==='next')url.searchParams.set('path','retry');
         else url.searchParams.delete('path');
-        if(feedbackGraph?.dataset.regionActive==='high')url.searchParams.set('band','high');
-        else url.searchParams.delete('band');
+        url.searchParams.delete('band');
         if(url.href!==location.href)try{history.replaceState(history.state,'',url)}catch{}
       }
       for(const el of markers)el.addEventListener('click',()=>{
@@ -418,15 +400,6 @@ locale();oldPage()
       for(const b of panel.querySelectorAll('[data-show-path],[data-eval-path]'))b.addEventListener('click',()=>{
         linkRoute(b,b.dataset.showPath || b.dataset.evalPath);
       });
-      if(feedbackGraph){
-        for(const b of feedbackGraph.querySelectorAll('[data-band]'))b.addEventListener('click',()=>{
-          traceFeedback({low:.12,mixed:.5,high:.88}[b.dataset.band]);
-          linkRoute(b,evaluation.dataset.explained);
-        });
-        const commitCurve=()=>linkRoute(plot,evaluation.dataset.explained);
-        slider.addEventListener('change',commitCurve);
-        slider.addEventListener('pointerup',commitCurve);
-      }
       function unpin(){pin='';hover='';mark()}
       for(const el of [play,restart])el.addEventListener('click',unpin,true);
       columns.addEventListener('keydown',e=>{if(e.key==='Escape' && pin){unpin(); if(!media.matches)startOver()}});
@@ -460,7 +433,6 @@ locale();oldPage()
       }
       if(params.get('pref')==='success')choices[0].click();
       if(['next','retry'].includes(params.get('path'))){
-        if(feedbackGraph && params.get('band')==='high')traceFeedback(.88);
         tracePath('next');
       }
       for(const b of choices)b.addEventListener('click',()=>{
@@ -472,7 +444,7 @@ locale();oldPage()
     }
   }
   media.addEventListener('change',()=>{if(media.matches){intent=false;manual=true;elapsed=finish;render();sync();}});
-  controls.hidden=false; slider.hidden=false; panel.dataset.ready='';
+  controls.hidden=false; if(slider)slider.hidden=false; panel.dataset.ready='';
   localize(); render(); sync();
 })();
 
@@ -581,50 +553,9 @@ locale();oldPage()
   render(['a','b'].includes(node)?node:'c',false);
 })();
 
-
-// Matched, illustrative alternatives. A node costs one unit. Both continuations use GRPO.
+// Keep the method selected by the reader when moving between the workflow and DAG.
 ;(()=>{
- const plan=document.getElementById('node-decision');
- if(!plan)return;
- const initial=new URL(location.href).searchParams;
- const cases=[
-   {base:40,sft:[44,47],grpo:[41,43]},
-   {base:60,sft:[63,64],grpo:[62,67]}
- ];
- const demo=plan.querySelector('.nd-demo');
- const entry=plan.querySelector('.nd-inside');
- const set=(k,n)=>plan.querySelector('[data-estimate="'+k+'"]').textContent=n;
- let state=initial.get('signal')==='rare'?0:1;
- let budget=initial.get('horizon')==='1'?0:1;
- let best='grpo';
- function draw(write){
-   for(const [axis,v] of [['state',state],['budget',budget]]){
-     for(const b of plan.querySelectorAll('[data-plan-'+axis+']'))
-       b.setAttribute('aria-pressed',String(Number(b.getAttribute('data-plan-'+axis))===v));
-   }
-   demo.dataset.length=String(budget+1);
-   const scores=cases[state];
-   best=scores.grpo[budget]>scores.sft[budget]?'grpo':'sft';
-   plan.querySelectorAll('[data-nd-state]').forEach(p=>p.hidden=Number(p.dataset.ndState)!==state);
-   plan.querySelectorAll('[data-nd-reason]').forEach(p=>p.hidden=p.dataset.ndReason!==String(state)+budget);
-   set('base',scores.base);
-   for(const k of ['sft','grpo']){
-     set(k+'-1',scores[k][0]);set(k+'-2',scores[k][1]);
-     set(k+'-gain','+'+(scores[k][budget]-scores.base));
-     plan.querySelector('.nd-'+k).classList.toggle('is-best',k===best);
-   }
-   set('choice',best.toUpperCase());
-   if(write){
-     const url=new URL(location.href);
-     if(state===0)url.searchParams.set('signal','rare');else url.searchParams.delete('signal');
-     if(budget===0)url.searchParams.set('horizon','1');else url.searchParams.delete('horizon');
-     url.hash='insights';
-     try{history.replaceState(history.state,'',url)}catch{}
-   }
- }
- plan.querySelectorAll('[data-plan-state]').forEach(b=>b.addEventListener('click',()=>{state=Number(b.dataset.planState);draw(true)}));
- plan.querySelectorAll('[data-plan-budget]').forEach(b=>b.addEventListener('click',()=>{budget=Number(b.dataset.planBudget);draw(true)}));
- draw(false);
+ if(!document.getElementById('node-decision'))return;
  const openStage=(key,target)=>{
    const selector=target==='node-workflow'?'[data-method="'+key+'"]':'[data-dag-flow="'+key+'"]';
    const button=document.querySelector(selector);
@@ -638,7 +569,6 @@ locale();oldPage()
    if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
    e.preventDefault();action();
  });
- clickTo(entry,()=>openStage(best,'node-workflow'));
  for(const a of document.querySelectorAll('#node-workflow a[href="#training-graph"]'))
   clickTo(a,()=>openStage(document.querySelector('[data-method][aria-pressed="true"]').dataset.method,'training-graph'));
  clickTo(document.querySelector('.dag-open-node'),()=>openStage(document.querySelector('[data-dag-flow][aria-pressed="true"]').dataset.dagFlow,'node-workflow'));

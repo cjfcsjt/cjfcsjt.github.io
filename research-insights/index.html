@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Jingfan Chen · Learning to Act in Digital and Physical Worlds</title>
 <meta name="description" content="陈竞帆 · 智能体在数字与物理世界中的后训练与评测。Jingfan Chen, The Hong Kong Polytechnic University.">
-<link rel="stylesheet" href="research-hub/home.css?v=node-choice-v1"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="research-hub/home.css?v=node-value-v2"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
 </head>
 <body id="top" data-mode="web">
@@ -165,65 +165,68 @@
      <div class="rs-body" id="rs-improver">
      <section id="node-decision" aria-labelledby="nd-title">
       <div class="nd-intro">
-       <h2 id="nd-title"><span class="part-no">01</span><span lang="zh-Hans">训练预算有限，下一节点怎么选？</span><span lang="en">Which training node should come next?</span></h2>
-       <p><span lang="zh-Hans">在 Training DAG 中，每个节点代表一次训练。训练既改变模型的得分，也为后续节点提供新的模型、数据和反馈。</span><span lang="en">Each training run is one node. It changes today’s score and the models, data and feedback available to later runs.</span></p>
+       <h2 id="nd-title"><span class="part-no">01</span><span lang="zh-Hans">Training DAG 上的序贯决策</span><span lang="en">Sequential decisions on a training DAG</span></h2>
+       <p><span lang="zh-Hans">Improver 根据 Solver 的能力、已有数据与评测反馈，决定下一节点从哪里开始、怎样训练、投入多少预算。</span><span lang="en">Each node changes the Solver and leaves data and feedback. The Improver uses these results to decide what to inherit, how to train and how much to spend.</span></p>
       </div>
       <div class="nd-grid">
        <div class="nd-logic">
-        <h3><span lang="zh-Hans">外层目标</span><span lang="en">Outer objective</span> <small><span lang="zh-Hans">在总预算内最大化最终收益</span><span lang="en">Maximize the final gain within budget</span></small></h3>
-        <div class="nd-equation" role="math">
-         <span class="nd-global"><span class="nd-max">max<sub>𝒢</sub></span> 𝔼[<span class="nd-j"><i>J</i><sub>p</sub>(<i>θ</i><sub>out</sub>) − <i>J</i><sub>p</sub>(<i>θ</i><sub>0</sub>)</span>]</span>
-         <span class="nd-budget">∑<sub>v∈𝒢</sub> <i>b</i><sub>v</sub> ≤ <i>B</i></span>
+        <h3><span lang="zh-Hans">外层目标 · Improver</span><span lang="en">Outer objective · Improver</span> <small><span lang="zh-Hans">在预算内最大化最终收益</span><span lang="en">Maximize the final gain within budget</span></small></h3>
+        <div class="nd-equation nd-global" role="math">
+         <span><span class="nd-max">max<sub>μ</sub></span> 𝔼<sub>μ</sub>[<span class="nd-j"><i>J</i><sub>p</sub>(<i>θ</i><sub>out</sub>) − <i>J</i><sub>p</sub>(<i>θ</i><sub>0</sub>)</span>]</span>
+         <span class="nd-budget">∑<sub>v∈𝒢<sub>μ</sub></sub> <i>b</i><sub>v</sub> ≤ <i>B</i></span>
         </div>
-        <p><span lang="zh-Hans">在同一组任务上，按偏好 <i>p</i> 比较<span class="nd-j">最终模型与初始模型的期望得分</span>。训练图 𝒢 中每个节点的<span class="nd-budget">成本 <i>b</i><sub>v</sub></span> 都计入总预算 <i>B</i>，共享步骤只计一次。</span><span lang="en">Score the final and initial models on the same tasks under preference <i>p</i>. Charge each node’s cost <i>b</i><sub>v</sub> in 𝒢 to <span class="nd-budget">budget <i>B</i></span>. Count shared work once.</span></p>
-        <div class="nd-pivot"><span lang="zh-Hans">过去的投入已经确定。<b>从当前状态出发，哪种选择能让最终模型得分最高？</b></span><span lang="en">Past costs and gains are fixed. <b>Which next move adds the most to the final score?</b></span></div>
-        <div class="nd-vars">
-         <p><b><i>S</i><sub>t</sub></b><span><span lang="zh-Hans"><strong>当前状态</strong>　可用的模型与数据、复测结果和错因记录。</span><span lang="en"><strong>State</strong>　Available models, datasets, evaluation scores and error reports.</span></span></p>
-         <p><b><i>a</i></b><span><span lang="zh-Hans"><strong>候选节点</strong>　继承哪些产物，采用什么训练流程，投入多少预算。</span><span lang="en"><strong>Action</strong>　Choose inputs, a training workflow and its cost.</span></span></p>
-        </div>
-        <div class="nd-equation nd-value" role="math"><span><i>Q</i><sub>next</sub>(<i>S</i><sub>t</sub>, <i>a</i>, <i>B</i><sub>t</sub>)</span><span>= 𝔼[<i>J</i><sub>p</sub>(<i>θ</i><sub>out</sub>) − <i>J</i><sub>p</sub>(<i>θ</i><sub>keep</sub>) ∣ <i>S</i><sub>t</sub>, <i>a</i>, <i>B</i><sub>t</sub>]</span></div>
-        <p><span lang="zh-Hans">以此刻停止会保留的模型 <i>θ</i><sub>keep</sub> 为基线。固定剩余预算 <i>B</i><sub>t</sub> 和后续决策规则，先执行 <i>a</i>，一直比较到训练结束。<strong>选预期增益最大的可行节点，若都不为正就停止。</strong></span><span lang="en">Use the model kept if training stopped now as the baseline. Give each first move the same remaining budget and continuation rule. <strong>Choose the feasible move with the highest expected final gain, or stop if none is positive.</strong></span></p>
-       </div>
-       <div class="nd-demo" data-length="2">
-        <h3><span lang="zh-Hans">同一起点，两条训练路径</span><span lang="en">Two paths from the same state</span> <small><span lang="zh-Hans">假设分数 · 非实测</span><span lang="en">Illustrative scores</span></small></h3>
-        <div class="nd-controls">
-        <div class="nd-switch"><b id="nd-state"><span lang="zh-Hans">训练反馈</span><span lang="en">Feedback</span></b><div role="group" aria-labelledby="nd-state"><button type="button" data-plan-state="0" aria-controls="nd-forecast" aria-pressed="false"><span lang="zh-Hans">很少成功</span><span lang="en">Rare success</span></button><button type="button" data-plan-state="1" aria-controls="nd-forecast" aria-pressed="true"><span lang="zh-Hans">有成有败</span><span lang="en">Mixed outcomes</span></button></div></div>
-        <div class="nd-switch"><b id="nd-budget"><span lang="zh-Hans">剩余预算</span><span lang="en">Budget</span></b><div role="group" aria-labelledby="nd-budget"><button type="button" data-plan-budget="0" aria-controls="nd-forecast" aria-pressed="false"><span lang="zh-Hans">够跑 1 个节点</span><span lang="en">1 node</span></button><button type="button" data-plan-budget="1" aria-controls="nd-forecast" aria-pressed="true"><span lang="zh-Hans">够跑 2 个节点</span><span lang="en">2 nodes</span></button></div></div>
-        </div>
-        <div id="nd-forecast" aria-live="polite">
-         <p class="nd-state" data-nd-state="0" hidden><span lang="zh-Hans">当前模型很少成功，组内常常全错。假设有合格的教师示范可供 SFT 使用。</span><span lang="en">The current policy rarely succeeds. Groups often contain only failures. Verified teacher examples are available for SFT.</span></p>
-         <p class="nd-state" data-nd-state="1"><span lang="zh-Hans">当前模型对同一题有时答对、有时答错。SFT 可以继续学示范，GRPO 可以利用组内的得分差异。</span><span lang="en">The policy sometimes solves the same task and sometimes fails. SFT can use demonstrations, while GRPO can use score differences within groups.</span></p>
-         <div class="nd-paths">
-          <div class="nd-labels"><span><span lang="zh-Hans">当前</span><span lang="en">Now</span></span><span><span lang="zh-Hans">下一节点</span><span lang="en">Next node</span></span><span class="nd-tail"><span lang="zh-Hans">再训练一次</span><span lang="en">Then train</span></span><span><span lang="zh-Hans">总增益</span><span lang="en">Gain</span></span></div>
-          <div class="nd-picture">
-           <div class="nd-start" data-estimate="base">60</div>
-           <svg class="nd-arrow" aria-hidden="true" viewBox="0 0 100 120" preserveAspectRatio="none">
-            <path d="M0 60H15C55 60 33 30 70 30H96M86 26L98 30L86 34"/>
-            <path d="M0 60H15C55 60 33 90 70 90H96M86 86L98 90L86 94"/>
-           </svg>
-           <div class="nd-chain nd-sft">
-        <div class="nd-option"><b>SFT</b><strong data-estimate="sft-1">63</strong></div>
-        <div class="nd-later"><span>GRPO</span><i></i></div>
-        <div class="nd-end"><strong data-estimate="sft-2">64</strong></div>
-        <div class="nd-total" data-estimate="sft-gain">+4</div></div>
-           <div class="nd-chain nd-grpo">
-        <div class="nd-option"><b>GRPO</b><strong data-estimate="grpo-1">62</strong></div>
-        <div class="nd-later"><span>GRPO</span><i></i></div>
-        <div class="nd-end"><strong data-estimate="grpo-2">67</strong></div>
-        <div class="nd-total" data-estimate="grpo-gain">+7</div></div>
+        <p><span lang="zh-Hans">按偏好 <i>p</i> 定义任务指标 <i>J</i><sub>p</sub>，衡量<span class="nd-j">最终模型相对初始模型的提升</span>。决策规则 <i>μ</i> 逐步生成训练图 𝒢<sub>μ</sub>，所有节点的<span class="nd-budget">总成本不超过 <i>B</i></span>。</span><span lang="en">Measure <span class="nd-j">improvement over the initial model</span> on the same task metric <i>J</i><sub>p</sub>. Decision rule <i>μ</i> builds the graph 𝒢<sub>μ</sub> incrementally within <span class="nd-budget">budget <i>B</i></span>.</span></p>
+        <div class="nd-state">
+          <h3><span lang="zh-Hans">从训练状态到下一节点</span><span lang="en">From state to next node</span></h3>
+          <div class="nd-transition" role="math">
+           <div><span>(<i>S</i><sub>t</sub>, <i>B</i><sub>t</sub>)</span><small><span lang="zh-Hans">当前状态与预算</span><span lang="en">State & budget</span></small></div>
+           <div><span><i>a</i> = <i>μ</i>(<i>S</i><sub>t</sub>, <i>B</i><sub>t</sub>)</span><i class="nd-to" aria-hidden="true"></i><small><span lang="zh-Hans">选择并执行节点</span><span lang="en">Select & run</span></small></div>
+           <div><span>(<i>S</i><sub>t+1</sub>, <i>B</i><sub>t+1</sub>)</span><small><span lang="zh-Hans">更新后重新决策</span><span lang="en">Decide again</span></small></div>
           </div>
-         </div>
-         <div class="nd-result">
-          <div><span><span lang="zh-Hans">下一节点</span><span lang="en">Next node</span></span><strong data-estimate="choice">GRPO</strong><a href="#node-workflow" class="nd-inside"><span lang="zh-Hans">查看节点内部</span><span lang="en">Inside the node</span> ↓</a></div>
-          <p data-nd-reason="11"><span lang="zh-Hans">SFT 先多得 1 分。两路都再做一次 GRPO 后，先选 GRPO 的路径最终多得 3 分。</span><span lang="en">SFT leads by 1 at first. After one more GRPO run on each path, starting with GRPO finishes 3 points ahead.</span></p>
-          <p data-nd-reason="10" hidden><span lang="zh-Hans">只够训练一次，本次的分数就是终点。SFT 提高 3 分，GRPO 提高 2 分。</span><span lang="en">With one run left, the immediate score is final. SFT gains 3 points and GRPO gains 2.</span></p>
-          <p data-nd-reason="01" hidden><span lang="zh-Hans">先学示范再做 GRPO，最终多得 7 分。连续做两次 GRPO，最终多得 3 分。</span><span lang="en">SFT followed by GRPO gains 7 points. Two successive GRPO runs gain 3.</span></p>
-          <p data-nd-reason="00" hidden><span lang="zh-Hans">预算只够训练一次。按这里的估计，学习示范能多得 4 分，直接做 GRPO 能多得 1 分。</span><span lang="en">With one run left, SFT gains 4 points while GRPO gains 1 in this illustration.</span></p>
-         </div>
+          <div class="nd-vars">
+            <p><span class="nd-symbol"><i>S</i><sub>t</sub></span><span><span lang="zh-Hans"><strong>状态</strong>　已有训练图、模型、数据和评测反馈。</span><span lang="en"><strong>State</strong>　The graph so far, models, data and feedback.</span></span></p>
+            <p><span class="nd-symbol"><i>a</i></span><span><span lang="zh-Hans"><strong>节点设计</strong>　选取或合并历史产物，指定训练流程与成本。</span><span lang="en"><strong>Node design</strong>　Choose or merge inputs, select a workflow and set its cost.</span></span></p>
+            <p><span class="nd-symbol"><i>B</i><sub>t+1</sub></span><span><span lang="zh-Hans"><strong>剩余预算</strong>　<span class="nd-short"><i>B</i><sub>t+1</sub> = <i>B</i><sub>t</sub> − <i>b</i>(<i>a</i>)</span>，只扣除新增成本。</span><span lang="en"><strong>Remaining budget</strong>　Subtract the new cost, <i>B</i><sub>t+1</sub> = <i>B</i><sub>t</sub> − <i>b</i>(<i>a</i>).</span></span></p>
+            <p><span class="nd-symbol"><span class="nd-stop"><i>R</i>(<i>S</i>)</span></span><span><span lang="zh-Hans"><strong>停止基线</strong>　在状态 <i>S</i> 停止时，所保留模型的得分 <span class="nd-short"><i>J</i><sub>p</sub>(<i>θ</i><sub>keep</sub>(<i>S</i>))</span>。</span><span lang="en"><strong>Stop score</strong>　<i>J</i><sub>p</sub>(<i>θ</i><sub>keep</sub>(<i>S</i>)) for the model retained if we stop at <i>S</i>.</span></span></p>
+          </div>
         </div>
-        <p class="nd-caution"><span lang="zh-Hans">假设每个节点成本相同。分数用于演示决策，实际排序要从同一状态分支训练，再按相同指标复测。</span><span lang="en">Assume equal node costs. The numbers illustrate a decision. Estimate the actual ranking with matched runs from the same starting state.</span></p>
+       </div>
+       <div class="nd-theory">
+        <h3><span lang="zh-Hans">节点价值分解</span><span lang="en">Value of a training node</span> <small><span lang="zh-Hans">以现在停止训练为基线</span><span lang="en">Relative to stopping now</span></small></h3>
+        <div class="nd-equation nd-value" role="math">
+          <span><i>Q</i><sub>next</sub>(<i>S</i><sub>t</sub>, <i>a</i>, <i>B</i><sub>t</sub>)</span>
+          <span>= 𝔼[<span class="nd-j">Δ<i>R</i><sub>t</sub></span> + <span class="nd-budget"><i>V</i>(<i>S</i><sub>t+1</sub>, <i>B</i><sub>t+1</sub>)</span> ∣ <i>S</i><sub>t</sub>, <i>a</i>, <i>B</i><sub>t</sub>]</span>
+        </div>
+        <div class="nd-terms">
+          <div class="nd-now">
+           <h4><span lang="zh-Hans">本轮增益</span><span lang="en">Immediate gain</span> <span>Δ<i>R</i><sub>t</sub> = <i>R</i>(<i>S</i><sub>t+1</sub>) − <i>R</i>(<i>S</i><sub>t</sub>)</span></h4>
+           <p><span lang="zh-Hans">在同一组任务上，比较执行节点前后分别停止训练时所保留的模型。两者的得分差就是本轮增益。</span><span lang="en">Compare the models retained immediately before and after the node on the same tasks. The difference in their scores is the immediate gain.</span></p>
+          </div>
+          <div class="nd-future">
+           <h4><span lang="zh-Hans">后续价值</span><span lang="en">Continuation value</span> <span><i>V</i>(<i>S</i><sub>t+1</sub>, <i>B</i><sub>t+1</sub>)</span></h4>
+           <p><span lang="zh-Hans">后续价值是用剩余预算能再获得的最大期望增益。即使本轮得分不变，新增的数据和反馈也可能让后续训练更有效。</span><span lang="en">The new models, data and feedback change what can be trained next. This term measures the best expected additional gain under the remaining budget.</span></p>
+          </div>
+        </div>
+        <div class="nd-rule">
+         <h3><span lang="zh-Hans">选择与停止</span><span lang="en">Choose or stop</span> <a class="nd-inside" href="#node-workflow"><span lang="zh-Hans">节点内部</span><span lang="en">Inside a node</span> ↓</a></h3>
+         <div class="nd-equation nd-optimal" role="math">
+          <span><i>V</i>(<i>S</i><sub>t</sub>, <i>B</i><sub>t</sub>) = max&#123;0,</span>
+          <span><span class="nd-max">max<sub>a∈𝒜<sub>t</sub></sub></span> <i>Q</i><sub>next</sub>(<i>S</i><sub>t</sub>, <i>a</i>, <i>B</i><sub>t</sub>)&#125;</span>
+         </div>
+         <p><span lang="zh-Hans">停止的额外收益为零。在可行节点集合 𝒜<sub>t</sub> 中，选预期总增益最大的节点。若集合为空或最大增益不为正，就停止训练。</span><span lang="en">Choose the feasible node in 𝒜<sub>t</sub> with the highest expected gain. Stopping adds zero. Stop if no node is feasible or the best gain is nonpositive.</span></p>
+        </div>
        </div>
       </div>
+      <details class="nd-identity">
+       <summary><span lang="zh-Hans">推导 · 为什么本轮增益与后续价值可以相加？</span><span lang="en">Derivation · Why can the two gains be added?</span></summary>
+       <div>
+        <div class="nd-equation" role="math">
+         <span><i>R</i>(<i>S</i><sub>T</sub>) − <i>R</i>(<i>S</i><sub>t</sub>)</span><span>= <span class="nd-j">[<i>R</i>(<i>S</i><sub>t+1</sub>) − <i>R</i>(<i>S</i><sub>t</sub>)]</span></span>
+         <span>+ <span class="nd-budget">[<i>R</i>(<i>S</i><sub>T</sub>) − <i>R</i>(<i>S</i><sub>t+1</sub>)]</span></span>
+        </div>
+        <p><span lang="zh-Hans">把第一个节点结束时的得分加上再减去，就把总提升拆成了两段。固定第一步，对后半段在剩余预算内做最优决策，再对第一步的随机结果取期望，就得到 <i>Q</i><sub>next</sub>。这里假设训练轮数和候选节点数有限，状态保留了后续决策所需的信息。</span><span lang="en">Add and subtract the score after the first node. Fix that node, optimize the remaining decisions within budget, then average over its outcomes to obtain <i>Q</i><sub>next</sub>. We assume a finite horizon, finite action sets and a state sufficient for future decisions.</span></p>
+       </div>
+      </details>
      </section>
      <section id="node-workflow" class="framework" aria-labelledby="insight-title">
       <div class="gain-heading">
@@ -589,7 +592,7 @@
       <div class="validation-grid" id="budget">
        <div class="op-shift op-gain">
         <h3><span lang="zh-Hans">如何验证下一步的选择？</span><span lang="en">How do we test the next decision?</span></h3>
-        <p><span lang="zh-Hans">比较候选节点时，从同一个 Solver 出发，共用起始数据和反馈，按相同预算和后续规则训练到终点。固定节点后，也可以用这个办法比较它内部的两种选择。</span><span lang="en">Test candidate nodes from the same state with the same budget and continuation rule. Inside a fixed node, use the same comparison for two alternative first actions.</span></p>
+        <p><span lang="zh-Hans">从同一个 Solver 出发，固定已有数据、反馈和剩余预算。只改变第一步，后续按相同规则训练到终点。</span><span lang="en">Test candidate nodes from the same state with the same budget and continuation rule. Inside a fixed node, use the same comparison for two alternative first actions.</span></p>
         <div class="path-options" role="group" aria-label="Feedback">
          <button type="button" class="test-row now" data-eval-path="update" aria-pressed="true" aria-controls="feedback-gain">
           <span class="path-title"><span><i>Q</i><sub>int</sub> · <span lang="zh-Hans">先内化</span><span lang="en">Train first</span></span><span>Credit Assignment → Update</span></span>
@@ -600,44 +603,34 @@
           <span class="path-text"><span lang="zh-Hans">先固定 Solver，按错因补采并复评。新增反馈可能改善更新方向，但会占用后续训练预算。</span><span lang="en">Keep the Solver fixed and collect new feedback. A better update direction may come at the cost of fewer updates.</span></span>
          </button>
         </div>
-        <p><span lang="zh-Hans">以当前 Solver 为基线。对每种首步选择 <i>a</i> 重复 <i>K</i> 次实验，用相同指标复测。用最终得分相对基线的平均增量估计路径价值。</span><span lang="en">Use the current Solver as the baseline. Retest on the same held-out tasks. Average the final gains across repeated runs for each first action <i>a</i>.</span></p>
+        <p><span lang="zh-Hans">以当前 Solver 为基线。固定后续决策规则，用相同指标复测 <i>K</i> 对实验。每条路径的平均增益估计该规则下的价值。</span><span lang="en">Use the current Solver as the baseline and fix the continuation rule. Retest on the same held-out tasks. Average the final gains over <i>K</i> paired runs.</span></p>
         <div class="op-math budget-contrast" role="math">Q̂<sub>a</sub> = <span class="return-frac"><span>1</span><span><i>K</i></span></span> ∑<sub>k</sub> [<i>J</i><sub>p</sub>(<span class="eval-end"><i>θ</i><sup>a,k</sup><sub>out</sub></span>) − <i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)]</div>
        </div>
-       <figure class="obj-chart">
-      <figcaption id="curve-caption">
-       <span><span lang="zh-Hans">同一剩余预算下的预期提分</span><span lang="en">Expected gain with the same budget</span></span>
-       <small><span lang="zh-Hans">假设示意 · 非实测</span><span lang="en">Hypothesis · illustrative only</span></small>
-      </figcaption>
-      <div id="feedback-gain" class="feedback-graph" data-region-active="mixed">
-       <div class="curve-key">
-        <span class="key-ca"><i>Q</i><sub>int</sub> · <span lang="zh-Hans">先内化</span><span lang="en">Train first</span></span><span class="key-pr"><i>Q</i><sub>acq</sub> · <span lang="zh-Hans">先获取</span><span lang="en">Collect first</span></span>
-       </div>
-       <div class="obj-plot">
-        <svg viewBox="0 0 600 210" preserveAspectRatio="none" aria-hidden="true" fill="none">
-         <path class="plot-guide" d="M150 0V210 M450 0V210" stroke-dasharray="4 5"/>
-         <path class="pr-fill" d="M0 42C50 42 100 72.5 150 103C100 139.5 50 176 0 176Z M600 42C550 42 500 72.5 450 103C500 139.5 550 176 600 176Z"/>
-         <path class="ca-fill" d="M150 103C200 66.5 250 30 300 30S400 66.5 450 103C400 133.5 350 164 300 164S200 133.5 150 103Z"/>
-         <path class="obj-line ca-line" d="M0 176C100 176 200 30 300 30S500 176 600 176"/>
-         <path class="obj-line pr-line" d="M0 42C100 42 200 164 300 164S500 42 600 42"/>
-        </svg>
-        <span class="gain-pointer" aria-hidden="true"><i class="dot-ca"></i><i class="dot-pr"></i></span>
-        <input class="gain-slider" type="range" min="0" max="1000" value="500" step="5" aria-label="Solver 能力" aria-describedby="path-interpretation" hidden>
-       </div>
-       <div class="skill-axis"><span class="scrub-hint">↔ <span lang="zh-Hans">拖动比较</span><span lang="en">Drag to compare</span></span><span><span lang="zh-Hans">Solver 起点得分</span><span lang="en">Initial Solver score</span> <span class="op-math"><i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)</span> →</span></div>
-       <div class="score-bands" role="group" aria-labelledby="curve-caption">
-        <button type="button" data-band="low" aria-pressed="false"><span lang="zh-Hans">几乎全错</span><span lang="en">Mostly failures</span></button>
-        <button type="button" data-band="mixed" aria-pressed="true"><span lang="zh-Hans">有成有败</span><span lang="en">Mixed outcomes</span></button>
-        <button type="button" data-band="high" aria-pressed="false"><span lang="zh-Hans">几乎全对</span><span lang="en">Mostly correct</span></button>
-       </div>
-       <div id="path-interpretation" aria-live="polite" aria-atomic="true"><span data-region="mixed"><strong><span lang="zh-Hans">先内化</span><span lang="en">Train first</span></strong><span><span lang="zh-Hans">同一道题有成功也有失败。对比两类轨迹在哪一步做出了不同选择，有助于判断哪些动作值得强化。</span><span lang="en">Successes and failures on the same task let us compare key decisions and identify actions to reinforce.</span></span></span><span data-region="low" hidden><strong><span lang="zh-Hans">先获取</span><span lang="en">Collect first</span></strong><span><span lang="zh-Hans">几乎没有成功轨迹可供对照。可以引入教师示范，或先采样更容易完成的子任务。</span><span lang="en">Almost all runs fail. A demonstration or an easier subtask can supply a successful trajectory to learn from.</span></span></span><span data-region="high" hidden><strong><span lang="zh-Hans">先获取</span><span lang="en">Collect first</span></strong><span><span lang="zh-Hans">已有任务很少再出错。可以围绕剩余错误补采难例，让下一批轨迹更有区分度。</span><span lang="en">Most runs succeed. Sample harder cases around the remaining errors to expose gaps in the next batch.</span></span></span><span data-region="tie" hidden><strong><span lang="zh-Hans">两条路径收益接近</span><span lang="en">Similar returns</span></strong><span><span lang="zh-Hans">在这个起点，图中两种投入的收益接近。需要重复实验，确认差值能否与噪声区分。</span><span lang="en">At this checkpoint the proposed returns are close. Repeat the comparison to distinguish a real difference from noise.</span></span></span></div>
+       <div class="nd-comparison" id="feedback-gain">
+      <h3><span lang="zh-Hans">同预算下的收益差</span><span lang="en">Paired gain at matched cost</span></h3>
+      <div class="nd-equation nd-contrast" role="math">
+       <span>Δ<i>Q</i> = <span class="nd-j"><i>Q</i><sub>acq</sub></span> − <span class="nd-budget"><i>Q</i><sub>int</sub></span></span>
       </div>
-    </figure>
+      <div class="nd-choice-note" aria-live="polite">
+       <p data-estimand="update"><span lang="zh-Hans">先内化会提前改变 Solver 的参数。后续训练可以利用更新后的模型，也会继承这次更新带来的偏差。</span><span lang="en">Training first changes the Solver immediately. Later runs inherit both the improvement and any bias introduced by that update.</span></p>
+       <p data-estimand="next" hidden><span lang="zh-Hans">先获取会改变候选数据和反馈。补采占用的预算也必须计入，因此要比较两条路径最后交付的模型。</span><span lang="en">Collecting first changes the data and feedback. Charge that collection to the budget and compare the final models.</span></p>
       </div>
-      <p class="curve-condition"><span lang="zh-Hans">曲线仅演示一种可能的排序。相同的起点得分可能对应不同的错误分布和数据覆盖率，不能据此直接推断哪条路径更优。</span><span lang="en">The curves show one possible ordering. At the same starting score, error patterns and data coverage may differ. The score alone cannot rank the paths.</span></p>
+      <div class="nd-pair">
+       <h4><span lang="zh-Hans">配对复测</span><span lang="en">Paired evaluation</span></h4>
+       <div class="nd-equation" role="math">
+        <span>ΔQ̂ = <span class="return-frac"><span>1</span><span><i>K</i></span></span> ∑<sub>k</sub></span>
+        <span>[<span class="nd-j"><i>J</i><sub>p</sub>(<i>θ</i><sub>out</sub><sup>acq,k</sup>)</span> − <span class="nd-budget"><i>J</i><sub>p</sub>(<i>θ</i><sub>out</sub><sup>int,k</sup>)</span>]</span>
+       </div>
+       <p><span lang="zh-Hans">每对实验使用相同的起点和留出任务。先计算两条路径的最终得分差，再对所有配对取平均，并报告差值的置信区间。</span><span lang="en">Match initial states and held-out tasks. Subtract the final scores within each pair, average the differences and report a confidence interval.</span></p>
+      </div>
+      <p class="nd-interpret"><span lang="zh-Hans">Δ<i>Q</i> 为正时，先获取的期望收益更高。为负时，先内化更高。若两者的期望增益都不为正，可直接停止。</span><span lang="en">A positive Δ<i>Q</i> favors collecting first. A negative value favors training first. Stop if neither has positive expected gain.</span></p>
+     </div>
+      </div>
+      <p class="curve-condition"><span lang="zh-Hans">固定后续规则的实验只能估计该规则下的收益。第一节的 <i>V</i> 描述最优后续决策的价值，需要比较不同规则才能逼近。</span><span lang="en">A fixed continuation rule estimates returns under that rule. Approximating the optimal value <i>V</i> in Section 1 requires comparing continuation rules.</span></p>
       <details class="eval-protocol">
        <summary><span lang="zh-Hans">如何估计两个价值函数，避免把噪声当成提分？</span><span lang="en">How do we distinguish a real gain from noise?</span></summary>
        <div>
-        <p><span lang="zh-Hans"><strong>对齐预算和终点。</strong> 计入诊断、采样、评估和训练成本。若实验只追踪到节点结束时，估计的是节点内收益。要对应最初的外层目标，还需跟踪到整个训练计划结束。未更新就结束的分支计零分增量。</span><span lang="en"><strong>Match costs and endpoints.</strong> Count diagnosis, sampling, evaluation and training. Stopping at node exit estimates a local gain. Follow both runs through the training plan to measure the outer objective. An unchanged model contributes zero gain.</span></p>
+        <p><span lang="zh-Hans"><strong>对齐预算和终点。</strong> 计入诊断、采样、评估和训练成本。若实验只追踪到节点结束时，估计的是节点内收益。要对应最初的外层目标，还需跟踪到整个训练计划结束。若停止时保留原模型，得分增量为零。</span><span lang="en"><strong>Match costs and endpoints.</strong> Count diagnosis, sampling, evaluation and training. Stopping at node exit estimates a local gain. Follow both runs through the training plan to measure the outer objective. An unchanged model contributes zero gain.</span></p>
         <p><span lang="zh-Hans"><strong>配对复测。</strong> 固定偏好 <i>p</i> 和推理预算，在未参与训练的相同验证任务上计算平均分之差。用多组配对随机种子估计两条路径差值的置信区间，用独立测试集报告最终结果。</span><span lang="en"><strong>Pair the comparisons.</strong> Fix the preference and inference budget. Compare mean scores on matching validation tasks. Use paired seeds to estimate uncertainty in the gap and reserve a separate test set for final reporting.</span></p>
        </div>
       </details>
@@ -757,6 +750,6 @@
  <div class="endlinks"><a href="mailto:jingfan.chen@connect.polyu.hk"><svg class="ic ic-mail" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>jingfan.chen@connect.polyu.hk</a>
  <a href="#top"><span lang="zh-Hans">回到顶部</span><span lang="en">Back to top</span> ↑</a></div>
 </div></footer>
-<script src="research-hub/guide.js?v=node-choice-v1" data-mode="web" data-key="home"></script>
-<script src="research-hub/home.js?v=node-choice-v1"></script>
+<script src="research-hub/guide.js?v=node-value-v2" data-mode="web" data-key="home"></script>
+<script src="research-hub/home.js?v=node-value-v2"></script>
 </body></html>
