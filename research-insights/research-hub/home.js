@@ -240,32 +240,93 @@ locale();oldPage()
     layout.observe(document.body,{attributes:true,attributeFilter:['class']});
   } else {
     new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-    const picker=panel.querySelector('.method-switch');
+    const picker = panel.querySelector('.method-switch');
     if (picker) {
-      const buttons=picker.querySelectorAll('button[data-method]');
-      const views=panel.querySelectorAll('[data-training-view]');
-      const anchors=['.op-loop','.rounds','.taylor','.op-gain'].map(s=>panel.querySelector(s));
-      function chooseMethod(method, fromClick) {
-        if (panel.dataset.training===method) return;
-        // Keep the current part in view when switching in the middle of a derivation.
-        const anchor=fromClick && anchors.find(el=>{
-          const r=el.getBoundingClientRect();
-          return r.top<innerHeight*.45 && r.bottom>innerHeight*.45;
-        });
-        const y=anchor && anchor.getBoundingClientRect().top;
-        panel.dataset.training=method;
-        for (const btn of buttons) btn.setAttribute('aria-pressed',String(btn.dataset.method===method));
-        for (const view of views) view.hidden=view.dataset.trainingView!==method;
-        if (!fromClick) return;
-        const url=new URL(location.href);
-        url.searchParams.set('method',method);
-        try { history.replaceState(history.state,'',url) } catch {}
-        if (anchor) window.scrollBy({top:anchor.getBoundingClientRect().top-y,behavior:'instant'});
-        if (!manual && !media.matches && panel.querySelector('.op-loop').getBoundingClientRect().bottom>0) startOver();
+      const bar = panel.querySelector('.gain-heading');
+      const columns = panel.querySelector('.method-columns');
+      const axes = [
+        {key:'turn', param:'turn', view:'turnView',buttons:panel.querySelectorAll('[data-turn]'),views:panel.querySelectorAll('[data-turn-view]')},
+        {key:'method',param:'method',view:'trainingView',buttons:panel.querySelectorAll('[data-method]'),views:panel.querySelectorAll('[data-training-view]')}
+      ];
+      const markers=columns.querySelectorAll('[data-follow]');
+      const prompt=document.createElement('div');
+      prompt.className='mobile-phase';
+      prompt.setAttribute('aria-live','polite');
+      function explain(){
+        if(!pin){prompt.remove();return}
+        const row=columns.querySelector('.formula-line[data-follow="'+pin+'"]');
+        prompt.dataset.term=pin;
+        prompt.textContent=stages[Number(pin)-1].querySelector('.op-annotation').innerText;
+        row.after(prompt);
       }
-      for (const btn of buttons) btn.addEventListener('click',()=>chooseMethod(btn.dataset.method,true));
-      chooseMethod(new URL(location.href).searchParams.get('method')==='rl'?'rl':'sft',false);
-      picker.hidden=false;
+      new MutationObserver(explain).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+      let pin='', hover='';
+      function mark() {
+        explain();
+        const current=hover||pin||columns.querySelector('[data-current]')?.dataset.step||'';
+        if (columns.dataset.highlight!==current) columns.dataset.highlight=current;
+        for (const el of markers) el.setAttribute('aria-pressed',String(pin===el.dataset.follow));
+      }
+      new MutationObserver(mark).observe(columns,{subtree:true,attributes:true,attributeFilter:['data-current']});
+      const stageOf=e=>e?.closest?.('[data-step],[data-term]');
+      const hoverStep=e=>{
+        if(e.pointerType!=='mouse')return;
+        const el=stageOf(e.type==='pointerout'?e.relatedTarget:e.target);
+        const next=el?.dataset.step||el?.dataset.term||'';
+        if(hover!==next){hover=next;mark()}
+      };
+      columns.addEventListener('pointerover',hoverStep);
+      columns.addEventListener('pointerout',hoverStep);
+      for(const el of markers)el.addEventListener('click',()=>{
+        pin=pin===el.dataset.follow?'':el.dataset.follow;
+        if(pin){
+          manual=true;intent=false;elapsed=(Number(pin)-1)*stepDuration;render();sync();
+        }else{
+          manual=media.matches;intent=!manual;
+          if(manual)elapsed=finish;
+          render();sync();
+        }
+        mark();
+      });
+      function unpin(){pin='';hover='';mark()}
+      for(const el of [play,restart,slider])el.addEventListener('click',unpin,true);
+      slider.addEventListener('input',unpin,true);
+      columns.addEventListener('keydown',e=>{if(e.key==='Escape' && pin){unpin(); if(!media.matches)startOver()}});
+      function choose(axis,requested,write) {
+        const {key,param,view,views,buttons}=axis;
+        if(key==='method' && requested==='rl')requested='reinforce';
+        const value=[...buttons].some(b=>b.dataset[key]===requested)?requested:buttons[0].dataset[key];
+        const state=key==='method'?'training':'turns';
+        if(panel.dataset[state]===value)return;
+        const anchor=write&&['.inner-objective','.op-loop','.batch-lab','.rounds','.taylor','.op-gain'].map(s=>panel.querySelector(s)).find(el=>{
+          const r=el.getBoundingClientRect();
+          return r.top<bar.getBoundingClientRect().bottom+48 && r.bottom>innerHeight*.33;
+        });
+        const y=anchor&&anchor.getBoundingClientRect().top;
+        panel.dataset[state]=value;
+        for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset[key]===value));
+        for(const item of views)item.hidden=item.dataset[view]!==value;
+        if(!write)return;
+        const url=new URL(location.href);
+        url.searchParams.set(param,value);
+        try{history.replaceState(history.state,'',url)}catch{}
+        if(anchor)window.scrollBy({top:anchor.getBoundingClientRect().top-y,behavior:'instant'});
+        if(!manual && !media.matches && columns.getBoundingClientRect().bottom>0)startOver();
+        mark();
+      }
+      const params=new URL(location.href).searchParams;
+      for(const axis of axes){
+        for(const b of axis.buttons)b.addEventListener('click',()=>choose(axis,b.dataset[axis.key],true));
+        choose(axis,params.get(axis.param),false);
+        axis.buttons[0].closest('.axis').hidden=false;
+      }
+      if(params.get('pref')==='success')choices[0].click();
+      for(const b of choices)b.addEventListener('click',()=>{
+        const url=new URL(location.href);
+        url.searchParams.set('pref',b.dataset.pref);
+        try{history.replaceState(history.state,'',url)}catch{}
+      });
+      mark();
     }
   }
   media.addEventListener('change',()=>{if(media.matches){intent=false;manual=true;elapsed=finish;render();sync();}});
