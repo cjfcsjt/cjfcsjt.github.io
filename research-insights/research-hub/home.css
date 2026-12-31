@@ -470,49 +470,13 @@ html[lang=en] .entry .brief>div{grid-template-columns:5em minmax(0,1fr)}
 @media print{.entry .project-labels .tag{print-color-adjust:exact}}
 
 
-/* Continue the argument in the same reading order as the animated chart. */
+/* Continue from the chart to the first project. */
 #insights .rs-frame{min-height:0;padding-bottom:clamp(18px,3.2vh,40px)}
 #insights .rs-next{padding:0 0 2em}
-#multistage{--inset:0px;--gap:clamp(18px,2.2vw,29px);border-top:1px solid #c8d7e9;padding:clamp(22px,3.2vh,40px) 0 0;font:450 clamp(16px,1.37vw,19px)/1.6 var(--sans);color:var(--ink)}
-#ms-title{font:675 clamp(23px,2.6vw,36px)/1.34 var(--sans);letter-spacing:-.015em;color:var(--ink);margin-bottom:.43em}
-.ms-body{padding:0 var(--inset) calc(var(--gap) * 1.2);color:#334965}
-.ms-body p{margin:0;text-wrap:pretty}
-.ms-body h3{font:680 1.12em/1.4 var(--sans);letter-spacing:-.01em;color:#142e51;margin:0 0 .35em}
-.ms-body :is(b,strong){font-weight:680;color:#1a3766}
-.ms-body i,.ms-body sub{font-family:"Cambria Math","Times New Roman",serif}
-.ms-body sub{font-size:.69em;line-height:0}
-.ms-formula{display:flex;align-items:center;justify-content:center;gap:1.25em;flex-wrap:wrap;margin:.6em 0 var(--gap);background:#f2f6ff;padding:.68em .42em;color:#153f92;font:400 clamp(23px,2.45vw,30px)/1.25 "Cambria Math","Times New Roman",serif}
-.ms-formula sub{font-style:italic}
-.ms-example{margin-top:var(--gap);border-top:1px solid #d3deed;padding-top:var(--gap)}
-.ms-example table{border-collapse:collapse;text-align:center;width:100%;font-variant-numeric:tabular-nums;margin-bottom:.74em;line-height:1.35}
-.ms-example caption{text-align:left;color:#506581;margin:0 0 .78em;font-size:.91em}
-.ms-example :is(th,td){padding:.34em .6em;border-bottom:1px solid #dbe4f2}
-.ms-example th{font-weight:610;font-size:.93em;text-wrap:balance}
-.ms-example th:first-child{text-align:left;width:22%}
-.ms-example thead{background:#f5f7fb;color:#40577b}
-.ms-example td{font-size:1.06em;font-weight:550}
-.ms-example .ms-first{color:#204fb9;background:#edf3ff;font-weight:740}
-.ms-example .ms-best{color:#006958;background:#ddf6ee;font-weight:740}
-.ms-body .ms-conclusion{margin-top:var(--gap);padding-left:.85em;border-left:3px solid var(--digital)}
-@media(max-width:650px){
- .ms-example :is(th,td){padding:.42em .28em}
- .ms-example th{font-size:.89em}
- .ms-example thead th{width:25%}
- .ms-example th:first-child{width:22%}
-}
-@media(max-width:450px){
- .ms-formula{font-size:clamp(20px,5.6vw,24px)}
- .ms-example table{table-layout:fixed}
- .ms-example th{overflow-wrap:anywhere}
-}
-#multistage .ms-formula{margin-top:.78em}
-#multistage .ms-example td{padding-block:.48em}
 @media(max-width:540px){
  #insights .rs-body{font-size:16px}
  .rs-body .op-return>span{font-size:clamp(12px,3.65vw,16px)}
  .rs-body .op-role h4{gap:.22em;flex-wrap:wrap}
- .ms-example th{padding-inline:.12em}
- #multistage .ms-formula{font-size:clamp(19px,5.2vw,23px)}
  .rs-body .obj-chart .curve-name{font-size:.88em}
  .rs-body .op-role h4 small{font-size:.72em}
  .rs-body .op-goal .obj-formula{font-size:clamp(15.5px,5.22vw,22px)}
@@ -605,11 +569,11 @@ html[lang=en] #insight-title{font:610 clamp(28px,3.5cqw,46px)/1.07 var(--serif);
 .rs-body .obj-max{margin-inline:.23em .25em}
 .rs-body :is(.op-goal p,.op-compare) sub{font:italic .72em/0 var(--math)}
 .rs-body .op-role h4 .op-math sub sub{font-size:.78em}
-.rs-body .op-math .round-sum,.ms-body .round-sum{display:inline-grid;grid-template-columns:auto auto;vertical-align:-.18em;align-items:center;line-height:1.15}
+.rs-body .op-math .round-sum{display:inline-grid;grid-template-columns:auto auto;vertical-align:-.18em;align-items:center;line-height:1.15}
 .round-sum>span{grid-row:1/3;grid-column:1;font-size:1.13em}
-.rs-body .op-math .round-sum :is(sub,sup),.ms-body .ms-formula .round-sum :is(sub,sup){grid-column:2;font:normal .54em/1.1 "Cambria Math","Times New Roman",serif;margin:0 .02em}
-.rs-body .op-math .round-sum sup,.ms-body .round-sum sup{grid-row:1}
-.rs-body .op-math .round-sum sub,.ms-body .round-sum sub{grid-row:2}
+.rs-body .op-math .round-sum :is(sub,sup){grid-column:2;font:normal .54em/1.1 "Cambria Math","Times New Roman",serif;margin:0 .02em}
+.rs-body .op-math .round-sum sup{grid-row:1}
+.rs-body .op-math .round-sum sub{grid-row:2}
 .obj-formula .obj-constraint{margin-left:.34em;font-size:.74em}
 .rs-body .op-role{margin-top:.9em}
 .rs-body .op-role h4{display:flex;align-items:baseline;font:690 1.26em/1.28 var(--face);letter-spacing:-.02em;color:var(--hue)}
@@ -636,6 +600,11 @@ html[lang=en] #insight-title{font:610 clamp(28px,3.5cqw,46px)/1.07 var(--serif);
 .rs-body .cycle-stage strong{display:block;font:680 1.24em/1.26 var(--face);color:var(--ink)}
 .rs-body .cycle-stage .op-annotation{display:block;font:660 1.04em/1.4 var(--face);color:var(--hue)}
 .rs-body .cycle-stage p{font-size:.99em;margin-top:.32em;line-height:1.49;text-wrap:pretty}
+.rs-body .op-math.inline-var{font-size:1.08em;color:inherit;line-height:1}
+.rs-body .op-behavior i{font:italic 1.08em/1 var(--math)}
+.rs-body .op-math.solver-loss{display:block;color:var(--teal);font-size:1.31em;line-height:1.04;margin:0 0 .20em}
+.rs-body .solver-loss .loss-min{display:inline-block;position:relative;font-size:.86em;margin-right:.06em}
+.rs-body .solver-loss .loss-min sub{position:absolute;left:50%;top:114%;transform:translateX(-50%);margin:0;font-size:.7em}
 .rs-body .cycle-stage[data-lit] .op-node>span{background:var(--hue);border-color:var(--hue);color:#fff}
 .rs-body .cycle-stage[data-current] .op-node>span{box-shadow:0 0 0 .32em var(--soft)}
 .rs-body .cycle-stage[data-current] strong{color:var(--hue)}
@@ -668,8 +637,9 @@ html[lang=en] #insight-title{font:610 clamp(28px,3.5cqw,46px)/1.07 var(--serif);
 @container(max-width:509px){
  .op-retest{grid-template-columns:1fr;row-gap:1.04em;padding:1em 0}
  .rs-body .op-retest p{line-height:1.55}
+ .rs-body .op-retest .op-delta{display:block}
  .rs-body .op-retest h3{line-height:1.43;gap:.3em}
- .rs-body .op-retest .op-math{display:block;width:100%;margin:.12em auto;font-size:1.23em}
+ .rs-body .op-retest h3 .op-math{display:block;width:100%;margin:.12em auto;font-size:1.23em}
  .rs-body .op-return>span{line-height:1.35;text-align:center;padding-bottom:.36em;max-width:95%}
 }
 /* Compare training methods at each starting Solver, using a common score. */

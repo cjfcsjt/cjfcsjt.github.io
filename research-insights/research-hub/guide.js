@@ -74,10 +74,7 @@ const where=()=>{
 function destination(direction){
  if(home) {
    const pos=where();
-   if(atInsights()){
-    const onPlan=document.getElementById('multistage').getBoundingClientRect().top<innerHeight*.33;
-    return onPlan?(direction>0?'#'+rows[0].id:'#insights'):(direction>0?'#multistage':'#top')
-   }
+   if(atInsights())return direction>0?'#'+rows[0].id:'#top';
    if(pos<0)return direction>0?'#insights':'#top';
    return direction<0?(pos?'#'+rows[pos-1].id:'#insights'):(pos===rows.length-1?'#discussion':'#'+rows[pos+1].id)
  }

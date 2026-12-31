@@ -1,8 +1,9 @@
 (()=>{
 const $=id=>document.getElementById(id), lang=$('lang'), root=document.documentElement;
 // Retired insight links point to the unified view.
+const retired=hash=>/^#(?:insights-(?:flow|shift)|multistage)$/.test(hash);
 const entry=new URL(location.href);
-if(/^#insights-(flow|shift)$/.test(entry.hash)){
+if(retired(entry.hash)){
  entry.hash='insights';
  history.replaceState(history.state,'',entry)
 }
@@ -12,7 +13,7 @@ if(entry.searchParams.has('insight')){
  try{history.replaceState(history.state,'',entry)}catch{}
 }
 // A direct link can be restored before the overview above it has finished layout.
-if(['#insights','#reassessment','#multistage'].includes(entry.hash)){
+if(['#insights','#reassessment'].includes(entry.hash)){
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)requestAnimationFrame(()=>{
    if(location.hash===entry.hash)$(entry.hash.slice(1)).scrollIntoView({block:'start',behavior:'instant'})
@@ -30,7 +31,7 @@ const locale=()=>{
 };
 lang.onclick=()=>{
  const u=new URL(location.href);
- const section=$('multistage').getBoundingClientRect().top<innerHeight*.4?$('multistage'):$('insights'), rect=section.getBoundingClientRect();
+ const section=$('insights'), rect=section.getBoundingClientRect();
  const keepInsight=(rect.top<innerHeight*.4&&rect.bottom>innerHeight*.4)||
    (location.hash==='#insights'&&rect.top>=0&&rect.top<innerHeight);
  if(isEN()){root.lang='zh-Hans';u.searchParams.delete('lang')}else{root.lang='en';u.searchParams.set('lang','en')}
@@ -49,7 +50,7 @@ function highlight(){
 document.addEventListener('scroll',highlight,{passive:true});
 window.addEventListener('resize',highlight);window.addEventListener('pageshow',highlight);highlight();
 function oldPage(){
- if(/^#insights-(flow|shift)$/.test(location.hash)){
+ if(retired(location.hash)){
   history.replaceState(history.state,'','#insights');$('insights').scrollIntoView({block:'start'});return
  }
  const old=location.hash.match(/^#p(\d+)$/i);
