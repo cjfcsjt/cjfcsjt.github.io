@@ -24,7 +24,7 @@ $('coefficients').addEventListener('toggle',event=>{
  if(example.open&&example.getBoundingClientRect().top>innerHeight*.45)
    example.scrollIntoView({block:'start',behavior:'instant'});
 });
-if(['#insights','#reassessment','#training-graph','#training-references','#taylor','#coefficients','#budget'].includes(entry.hash)){
+if(['#insights','#node-workflow','#node-decision','#reassessment','#training-graph','#training-references','#taylor','#coefficients','#budget'].includes(entry.hash)){
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)requestAnimationFrame(()=>{
    if(location.hash===entry.hash)$(entry.hash.slice(1)).scrollIntoView({block:'start',behavior:'instant'})
@@ -43,7 +43,7 @@ const locale=()=>{
 lang.onclick=()=>{
  const u=new URL(location.href);
  const section=$('insights'), rect=section.getBoundingClientRect();
- const currentPart=['coefficients','training-graph','taylor','reassessment'].map($).find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.45&&r.bottom>innerHeight*.45});
+ const currentPart=['coefficients','node-workflow','training-graph','taylor','reassessment'].map($).find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.45&&r.bottom>innerHeight*.45});
  const keepInsight=(rect.top<innerHeight*.4&&rect.bottom>innerHeight*.4)||
    (location.hash==='#insights'&&rect.top>=0&&rect.top<innerHeight);
  if(isEN()){root.lang='zh-Hans';u.searchParams.delete('lang')}else{root.lang='en';u.searchParams.set('lang','en')}
@@ -527,7 +527,15 @@ locale();oldPage()
     const requested = params.get('dag-'+lane);
     if (valid(requested)) sources[lane] = requested;
   }
+  const flows=Array.from(all('[data-dag-flow]'));
+  let flow=flows.find(b=>b.dataset.dagFlow===params.get('dag-flow'))?.dataset.dagFlow||'sft';
   function render(node,write=true){
+    for(const b of flows)b.setAttribute('aria-pressed',String(b.dataset.dagFlow===flow));
+    for(const copy of all('[data-c-view]'))copy.hidden=copy.dataset.cView!==flow;
+    for(const name of all('.dag-c-name')){
+      name.textContent=flow.toUpperCase();
+      name.classList.toggle('dag-c-long',flow==='reinforce');
+    }
     for(const button of all('[data-dag-node]'))
       button.setAttribute('aria-pressed',String(button.dataset.dagNode===node));
     for(const panel of all('[data-dag-focus]'))
@@ -550,6 +558,8 @@ locale();oldPage()
       if(value===(defaults[key]||'c'))link.searchParams.delete('dag-'+key);
       else link.searchParams.set('dag-'+key,value);
     }
+    if(flow==='sft')link.searchParams.delete('dag-flow');
+    else link.searchParams.set('dag-flow',flow);
     link.hash='training-graph';
     try{history.replaceState(history.state,'',link)}catch{}
   }
@@ -562,10 +572,74 @@ locale();oldPage()
       render('c');
     });
   }
+  for(const b of flows)b.addEventListener('click',()=>{flow=b.dataset.dagFlow;render('c')});
   graph.querySelector('.dag-reset').addEventListener('click',()=>{
-    Object.assign(sources,defaults);
+    flow='sft'; Object.assign(sources,defaults);
     render('c');
   });
   const node=params.get('dag-node');
   render(['a','b'].includes(node)?node:'c',false);
+})();
+
+
+// Matched, illustrative alternatives. A node costs one unit. Both continuations use GRPO.
+;(()=>{
+ const plan=document.getElementById('node-decision');
+ if(!plan)return;
+ const initial=new URL(location.href).searchParams;
+ const cases=[
+   {base:40,sft:[44,47],grpo:[41,43]},
+   {base:60,sft:[63,64],grpo:[62,67]}
+ ];
+ const demo=plan.querySelector('.nd-demo');
+ const entry=plan.querySelector('.nd-inside');
+ const set=(k,n)=>plan.querySelector('[data-estimate="'+k+'"]').textContent=n;
+ let state=initial.get('signal')==='rare'?0:1;
+ let budget=initial.get('horizon')==='1'?0:1;
+ let best='grpo';
+ function draw(write){
+   for(const [axis,v] of [['state',state],['budget',budget]]){
+     for(const b of plan.querySelectorAll('[data-plan-'+axis+']'))
+       b.setAttribute('aria-pressed',String(Number(b.getAttribute('data-plan-'+axis))===v));
+   }
+   demo.dataset.length=String(budget+1);
+   const scores=cases[state];
+   best=scores.grpo[budget]>scores.sft[budget]?'grpo':'sft';
+   plan.querySelectorAll('[data-nd-state]').forEach(p=>p.hidden=Number(p.dataset.ndState)!==state);
+   plan.querySelectorAll('[data-nd-reason]').forEach(p=>p.hidden=p.dataset.ndReason!==String(state)+budget);
+   set('base',scores.base);
+   for(const k of ['sft','grpo']){
+     set(k+'-1',scores[k][0]);set(k+'-2',scores[k][1]);
+     set(k+'-gain','+'+(scores[k][budget]-scores.base));
+     plan.querySelector('.nd-'+k).classList.toggle('is-best',k===best);
+   }
+   set('choice',best.toUpperCase());
+   if(write){
+     const url=new URL(location.href);
+     if(state===0)url.searchParams.set('signal','rare');else url.searchParams.delete('signal');
+     if(budget===0)url.searchParams.set('horizon','1');else url.searchParams.delete('horizon');
+     url.hash='insights';
+     try{history.replaceState(history.state,'',url)}catch{}
+   }
+ }
+ plan.querySelectorAll('[data-plan-state]').forEach(b=>b.addEventListener('click',()=>{state=Number(b.dataset.planState);draw(true)}));
+ plan.querySelectorAll('[data-plan-budget]').forEach(b=>b.addEventListener('click',()=>{budget=Number(b.dataset.planBudget);draw(true)}));
+ draw(false);
+ const openStage=(key,target)=>{
+   const selector=target==='node-workflow'?'[data-method="'+key+'"]':'[data-dag-flow="'+key+'"]';
+   const button=document.querySelector(selector);
+   if(!button)return;
+   button.click();
+   const u=new URL(location.href);u.hash=target;
+   try{history.replaceState(history.state,'',u)}catch{}
+   document.getElementById(target).scrollIntoView({block:'start',behavior:'instant'});
+ };
+ const clickTo=(a,action)=>a.addEventListener('click',e=>{
+   if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+   e.preventDefault();action();
+ });
+ clickTo(entry,()=>openStage(best,'node-workflow'));
+ for(const a of document.querySelectorAll('#node-workflow a[href="#training-graph"]'))
+  clickTo(a,()=>openStage(document.querySelector('[data-method][aria-pressed="true"]').dataset.method,'training-graph'));
+ clickTo(document.querySelector('.dag-open-node'),()=>openStage(document.querySelector('[data-dag-flow][aria-pressed="true"]').dataset.dagFlow,'node-workflow'));
 })();
