@@ -96,7 +96,7 @@ locale();oldPage()
   const clamp = n => Math.max(0, Math.min(1, n));
   const smooth = x => x * x * (3 - 2*x);
   const stepDuration = 1950, returnStart = stepDuration*4;
-  const gradientStart = returnStart+1800, retestStart = gradientStart+5500, graphStart = retestStart+4000;
+  const gradientStart = returnStart+(slide?1800:3600), retestStart = gradientStart+5500, graphStart = retestStart+4000;
   const half = 4550, hold = 1700, finish = graphStart+2*half+hold;
   let elapsed = media.matches ? finish : 0;
   let intent = !media.matches, active = false, lastTime = null, raf = 0, manual = false;
@@ -248,39 +248,74 @@ locale();oldPage()
         {key:'turn', param:'turn', view:'turnView',buttons:panel.querySelectorAll('[data-turn]'),views:panel.querySelectorAll('[data-turn-view]')},
         {key:'method',param:'method',view:'trainingView',buttons:panel.querySelectorAll('[data-method]'),views:panel.querySelectorAll('[data-training-view]')}
       ];
-      const markers=columns.querySelectorAll('[data-follow]');
+      const markers=columns.querySelectorAll('[data-follow],[data-route]');
+      const keyOf=el=>el.dataset.route||el.dataset.follow;
       const prompt=document.createElement('div');
       prompt.className='mobile-phase';
       prompt.setAttribute('aria-live','polite');
+      let fromWorkflow=false, lastPrompt='';
+      function visibleCopy(node) {
+        const copy=node.cloneNode(true);
+        copy.querySelectorAll('[hidden]').forEach(x=>x.remove());
+        return copy;
+      }
       function explain(){
+        const signature=[pin,fromWorkflow,panel.dataset.turns,panel.dataset.training,language()].join('/');
+        if(signature===lastPrompt)return;
+        lastPrompt=signature;
         if(!pin){prompt.remove();return}
+        prompt.className='mobile-phase';
+        if(pin==='update'||pin==='next'){
+          const next=pin==='next';
+          const row=columns.querySelector(fromWorkflow?'.feedback-branches':next?'#proposal-eq':'.formula-line[data-follow="4"]');
+          prompt.dataset.term=next?'1':'4';
+          if(fromWorkflow){
+            prompt.classList.add('mirror-equation');
+            const eq=next?'#proposal-eq .op-math':'.formula-line:is([data-follow="3"],[data-follow="4"]) .op-math';
+            prompt.replaceChildren(...Array.from(columns.querySelectorAll(eq),visibleCopy));
+          }else if(next){
+            prompt.classList.add('mirror-plan');
+            prompt.replaceChildren(...Array.from(columns.querySelectorAll('.proposal-plan p'),visibleCopy));
+          }else{
+            prompt.replaceChildren(...stages.slice(2).map(x=>visibleCopy(x.querySelector('.op-annotation'))));
+          }
+          if(row.nextElementSibling!==prompt)row.after(prompt);
+          return;
+        }
         const row=columns.querySelector('.formula-line[data-follow="'+pin+'"]');
         prompt.dataset.term=pin;
         prompt.textContent=stages[Number(pin)-1].querySelector('.op-annotation').innerText;
-        row.after(prompt);
+        if(row.nextElementSibling!==prompt)row.after(prompt);
       }
       new MutationObserver(explain).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
       let pin='', hover='';
       function mark() {
         explain();
-        const current=hover||pin||columns.querySelector('[data-current]')?.dataset.step||'';
+        const timed=panel.dataset.scene==='return'?'next':columns.querySelector('[data-current]')?.dataset.step;
+        const current=hover||pin||timed||'';
         if (columns.dataset.highlight!==current) columns.dataset.highlight=current;
-        for (const el of markers) el.setAttribute('aria-pressed',String(pin===el.dataset.follow));
+        columns.dataset.branch=['3','4','update'].includes(current)?'update':current==='next'?'next':'';
+        for (const el of markers) el.setAttribute('aria-pressed',String(pin===keyOf(el)));
       }
       new MutationObserver(mark).observe(columns,{subtree:true,attributes:true,attributeFilter:['data-current']});
-      const stageOf=e=>e?.closest?.('[data-step],[data-term]');
+      new MutationObserver(mark).observe(panel,{attributes:true,attributeFilter:['data-scene']});
+      const stageOf=e=>e?.closest?.('[data-route]')||e?.closest?.('[data-step],[data-term]');
       const hoverStep=e=>{
         if(e.pointerType!=='mouse')return;
         const el=stageOf(e.type==='pointerout'?e.relatedTarget:e.target);
-        const next=el?.dataset.step||el?.dataset.term||'';
+        const next=el?.dataset.route||el?.dataset.step||el?.dataset.term||'';
         if(hover!==next){hover=next;mark()}
       };
       columns.addEventListener('pointerover',hoverStep);
       columns.addEventListener('pointerout',hoverStep);
       for(const el of markers)el.addEventListener('click',()=>{
-        pin=pin===el.dataset.follow?'':el.dataset.follow;
+        pin=pin===keyOf(el)?'':keyOf(el);
+        fromWorkflow=!!el.closest('.op-loop');
+        hover='';
         if(pin){
-          manual=true;intent=false;elapsed=(Number(pin)-1)*stepDuration;render();sync();
+          manual=true;intent=false;
+          elapsed=pin==='next'?returnStart:pin==='update'?returnStart-1:(Number(pin)-1)*stepDuration;
+          render();sync();
         }else{
           manual=media.matches;intent=!manual;
           if(manual)elapsed=finish;
