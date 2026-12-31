@@ -3,8 +3,8 @@ const $=id=>document.getElementById(id), lang=$('lang'), root=document.documentE
 // Retired insight links point to the unified view.
 const retired=hash=>/^#(?:insights-(?:flow|shift)|multistage)$/.test(hash);
 const entry=new URL(location.href);
-if(retired(entry.hash)){
- entry.hash='insights';
+if(retired(entry.hash) || entry.hash==='#budget'){
+ entry.hash=entry.hash==='#budget'?'reassessment':'insights';
  history.replaceState(history.state,'',entry)
 }
 if(entry.searchParams.has('insight')){
@@ -14,11 +14,11 @@ if(entry.searchParams.has('insight')){
 }
 // Deep links to an example should reveal it, while the talk starts with it folded.
 function revealCase(){
- if(['#coefficients','#budget'].includes(location.hash))$(location.hash.slice(1)).open=true;
+ if(location.hash==='#coefficients')$('coefficients').open=true;
 }
 revealCase();
 window.addEventListener('hashchange',revealCase);
-for(const id of ['coefficients','budget'])$(id).addEventListener('toggle',event=>{
+$('coefficients').addEventListener('toggle',event=>{
  const example=event.target;
  if(example.open&&example.getBoundingClientRect().top>innerHeight*.45)
    example.scrollIntoView({block:'start',behavior:'instant'});
@@ -42,7 +42,7 @@ const locale=()=>{
 lang.onclick=()=>{
  const u=new URL(location.href);
  const section=$('insights'), rect=section.getBoundingClientRect();
- const currentPart=['coefficients','taylor','budget','reassessment'].map($).find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.45&&r.bottom>innerHeight*.45});
+ const currentPart=['coefficients','taylor','reassessment'].map($).find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.45&&r.bottom>innerHeight*.45});
  const keepInsight=(rect.top<innerHeight*.4&&rect.bottom>innerHeight*.4)||
    (location.hash==='#insights'&&rect.top>=0&&rect.top<innerHeight);
  if(isEN()){root.lang='zh-Hans';u.searchParams.delete('lang')}else{root.lang='en';u.searchParams.set('lang','en')}
@@ -100,7 +100,7 @@ locale();oldPage()
   }
   preference.hidden = false;
   const plot = panel.querySelector('.obj-plot');
-  const budgetComparison = plot.closest('details');
+  const feedbackGraph = plot.closest('.feedback-graph');
   const slider = plot.querySelector('.gain-slider');
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
   const language = () => !slide && document.documentElement.lang === 'en';
@@ -108,11 +108,35 @@ locale();oldPage()
   const smooth = x => x * x * (3 - 2*x);
   const stepDuration = 1950, returnStart = stepDuration*4;
   const gradientStart = returnStart+(slide?1800:3600), retestStart = gradientStart+5500, graphStart = retestStart+4000;
-  const half = 4550, hold = 1700, finish = graphStart+2*half+hold;
+  const half = 4550, hold = 1700, finish = feedbackGraph ? graphStart : graphStart+2*half+hold;
   let elapsed = media.matches ? finish : 0;
   let intent = !media.matches, active = false, lastTime = null, raf = 0, manual = false;
 
+  function traceFeedback(t) {
+    // Each half of the illustration is a cubic with linear x. These heights
+    // follow the actual SVG paths. The drawing has no empirical cutoffs.
+    const arc=smooth(2*Math.min(t,1-t));
+    const ca=176-146*arc, pr=42+122*arc;
+    const region=Math.abs(ca-pr)<8?'tie':ca<pr?'mixed':t<.5?'low':'high';
+    const route=region==='tie'?'':region==='mixed'?'update':'next';
+    const box=feedbackGraph.closest('.validation');
+    slider.value=String(Math.round(t*1000));
+    plot.style.setProperty('--position',100*t+'%');
+    plot.style.setProperty('--ca',100*ca/210+'%');
+    plot.style.setProperty('--pr',100*pr/210+'%');
+    feedbackGraph.dataset.regionActive=region;
+    box.dataset.explained=route;
+    for(const note of feedbackGraph.querySelectorAll('[data-region]'))note.hidden=note.dataset.region!==region;
+    for(const button of feedbackGraph.querySelectorAll('[data-band]'))
+      button.setAttribute('aria-pressed',String(button.dataset.band===region));
+    for(const button of box.querySelectorAll('[data-eval-path]'))
+      button.setAttribute('aria-pressed',String(button.dataset.evalPath===route));
+    const description=language()?{low:'Mostly failures',mixed:'Mixed outcomes',high:'Mostly correct',tie:'Similar returns'}
+      :{low:'几乎全错',mixed:'有成有败',high:'几乎全对',tie:'两条路径收益接近'};
+    slider.setAttribute('aria-valuetext',description[region]+(route?' · '+(route==='next'?'Proposal':'Credit Assignment'):''));
+  }
   function traceGraph(t, force = false) {
+    if(feedbackGraph)return traceFeedback(t);
     // The x control points in both SVG cubics are evenly spaced, so t=x/width.
     const y = smooth(t);
     const status = Math.abs(t-.5) < .016 ? 'tie' : t < .5 ? 'pre' : 'post';
@@ -140,13 +164,13 @@ locale();oldPage()
       step.style.setProperty('--advance',smooth(clamp((n-i-.36)/.64)));
     });
     panel.style.setProperty('--trace', 1-smooth(clamp((elapsed-returnStart)/1700)));
+    // The web chart is driven by checkpoint selection, independently of playback.
+    if (feedbackGraph) return;
     if (showing) {
       const d = elapsed-graphStart;
       const t = d < half ? .09+.41*smooth(clamp(d/half)) :
                 .5+.41*smooth(clamp((d-half-hold)/half));
       traceGraph(t);
-    } else if (budgetComparison?.open) {
-      traceGraph(.73);
     } else if (panel.dataset.best) {
       delete panel.dataset.best;
       slider.value = '500';
@@ -189,6 +213,7 @@ locale();oldPage()
   restart.addEventListener('click',()=>{showProcess();startOver()});
   function scrub() {
     const t = Number(slider.value)/1000;
+    if(feedbackGraph)return traceFeedback(t);
     intent=false; manual=true; sync();
     // Positions outside the automatic sweep still allow manual comparison.
     const f = clamp(t <= .5 ? (t-.09)/.41 : (t-.50)/.41);
@@ -197,9 +222,6 @@ locale();oldPage()
     render(); traceGraph(t);
   }
   slider.addEventListener('input',scrub);
-  budgetComparison?.addEventListener('toggle',()=>{
-    if(budgetComparison.open && !panel.dataset.best)traceGraph(.73);
-  });
   slider.addEventListener('keydown', e=>{
     if (/^(Arrow|Home|End|Page)/.test(e.key)) e.stopPropagation();
   });
@@ -229,7 +251,7 @@ locale();oldPage()
   });
   function localize() {
     slider.setAttribute('aria-label',language()?'Solver capability':'Solver 能力');
-    if (panel.dataset.best) traceGraph(Number(slider.value)/1000,true);
+    if (panel.dataset.best || feedbackGraph) traceGraph(Number(slider.value)/1000,true);
   }
   let started = false;
   const observer = new IntersectionObserver(entries=>{
@@ -324,7 +346,7 @@ locale();oldPage()
       };
       columns.addEventListener('pointerover',hoverStep);
       columns.addEventListener('pointerout',hoverStep);
-      // Only an explicit route selection changes the derivation and the matched trial.
+      // Selecting a path in the derivation points to a matching case on the graph.
       const why=panel.querySelector('#taylor');
       const evaluation=panel.querySelector('#reassessment');
       function showHorizon(route){
@@ -333,15 +355,13 @@ locale();oldPage()
         for(const n of why.querySelectorAll('[data-horizon]'))n.hidden=n.dataset.horizon!==route;
         for(const b of why.querySelectorAll('[data-show-path]'))
           b.setAttribute('aria-pressed',String(b.dataset.showPath===route));
-        if(evaluation){
-          evaluation.dataset.explained=route;
-          for(const n of evaluation.querySelectorAll('[data-trial]'))n.hidden=n.dataset.trial!==route;
-          for(const b of evaluation.querySelectorAll('[data-eval-path]'))
-            b.setAttribute('aria-pressed',String(b.dataset.evalPath===route));
-        }
+        if(feedbackGraph && evaluation.dataset.explained!==route)
+          traceFeedback(route==='next' ? .12 : .5);
         const url=new URL(location.href);
         if(route==='next')url.searchParams.set('path','next');
         else url.searchParams.delete('path');
+        if(feedbackGraph?.dataset.regionActive==='high')url.searchParams.set('band','high');
+        else url.searchParams.delete('band');
         if(url.href!==location.href)try{history.replaceState(history.state,'',url)}catch{}
       }
       for(const el of markers)el.addEventListener('click',()=>{
@@ -365,15 +385,27 @@ locale();oldPage()
         if(pin!==route)head.click();
         else showHorizon(route);
       }
-      for(const b of panel.querySelectorAll('[data-show-path],[data-eval-path]'))b.addEventListener('click',()=>{
-        const top=b.getBoundingClientRect().top;
-        tracePath(b.dataset.showPath || b.dataset.evalPath);
-        const dy=b.getBoundingClientRect().top-top;
+      function linkRoute(anchor,route){
+        if(!route)return;
+        const top=anchor.getBoundingClientRect().top;
+        tracePath(route);
+        const dy=anchor.getBoundingClientRect().top-top;
         if(Math.abs(dy)>.5)window.scrollBy({top:dy,behavior:'instant'});
+      }
+      for(const b of panel.querySelectorAll('[data-show-path],[data-eval-path]'))b.addEventListener('click',()=>{
+        linkRoute(b,b.dataset.showPath || b.dataset.evalPath);
       });
+      if(feedbackGraph){
+        for(const b of feedbackGraph.querySelectorAll('[data-band]'))b.addEventListener('click',()=>{
+          traceFeedback({low:.12,mixed:.5,high:.88}[b.dataset.band]);
+          linkRoute(b,evaluation.dataset.explained);
+        });
+        const commitCurve=()=>linkRoute(plot,evaluation.dataset.explained);
+        slider.addEventListener('change',commitCurve);
+        slider.addEventListener('pointerup',commitCurve);
+      }
       function unpin(){pin='';hover='';mark()}
-      for(const el of [play,restart,slider])el.addEventListener('click',unpin,true);
-      slider.addEventListener('input',unpin,true);
+      for(const el of [play,restart])el.addEventListener('click',unpin,true);
       columns.addEventListener('keydown',e=>{if(e.key==='Escape' && pin){unpin(); if(!media.matches)startOver()}});
       function choose(axis,requested,write) {
         const {key,param,view,views,buttons}=axis;
@@ -404,7 +436,10 @@ locale();oldPage()
         axis.buttons[0].closest('.axis').hidden=false;
       }
       if(params.get('pref')==='success')choices[0].click();
-      if(params.get('path')==='next')tracePath('next');
+      if(params.get('path')==='next'){
+        if(feedbackGraph && params.get('band')==='high')traceFeedback(.88);
+        tracePath('next');
+      }
       for(const b of choices)b.addEventListener('click',()=>{
         const url=new URL(location.href);
         url.searchParams.set('pref',b.dataset.pref);
@@ -454,32 +489,4 @@ locale();oldPage()
   }
   new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   draw();
-})();
-
-// Equal budgets, one shared checkpoint. All numbers are adjustable illustrations.
-;(() => {
-  const plot=document.querySelector('#feedback-gain');
-  if(!plot)return;
-  const input=plot.querySelector('#trial-score');
-  const start=60, baseline=64, span=Number(input.max)-Number(input.min);
-  const signed=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
-  function fill(selector,value){
-    for(const node of plot.querySelectorAll(selector))node.textContent=value;
-  }
-  function compare(){
-    const score=Number(input.value), total=score-start, extra=score-baseline;
-    const result=extra>0?'positive':extra===0?'zero':total>0?'smaller':'loss';
-    plot.style.setProperty('--trial-shift',100*total/span+'%');
-    fill('[data-final]',score);
-    fill('[data-improvement]',signed(total));
-    fill('[data-increment]',signed(extra));
-    fill('[data-distance]',Math.abs(extra));
-    for(const tag of plot.querySelectorAll('[data-result]'))tag.hidden=tag.dataset.result!==result;
-    const en=document.documentElement.lang==='en';
-    input.setAttribute('aria-valuetext',en?score+' out of 100, extra gain '+signed(extra):score+' 分，额外收益 '+signed(extra)+' 分');
-  }
-  input.addEventListener('input',compare);
-  input.addEventListener('keydown',e=>{if(/^(Arrow|Home|End|Page)/.test(e.key))e.stopPropagation()});
-  new MutationObserver(compare).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  compare();
 })();

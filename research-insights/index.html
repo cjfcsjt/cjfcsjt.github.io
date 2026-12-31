@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Jingfan Chen · Learning to Act in Digital and Physical Worlds</title>
 <meta name="description" content="陈竞帆 · 智能体在数字与物理世界中的后训练与评测。Jingfan Chen, The Hong Kong Polytechnic University.">
-<link rel="stylesheet" href="research-hub/home.css?v=eval-gain-v1"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="research-hub/home.css?v=feedback-curves-v1"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
 </head>
 <body id="top" data-mode="web">
@@ -179,7 +179,7 @@
         <div class="op-goal" role="group" aria-labelledby="levels-title">
      <h3 id="levels-title">Bilevel Optimization <small><span lang="zh-Hans">双层优化</span><span lang="en">Objectives</span></small></h3>
      <div class="objective-side outer-objective">
-      <h4><span lang="zh-Hans">外层目标</span><span lang="en">Outer Objective</span> <small><span lang="zh-Hans">在预算内最大化最终收益</span><span lang="en">Maximize the final gain within budget</span></small></h4>
+      <h4><span><span lang="zh-Hans">外层目标</span><span lang="en">Outer Objective</span> · <b>Improver</b></span> <small><span lang="zh-Hans">在预算内最大化最终收益</span><span lang="en">Maximize the final gain within budget</span></small></h4>
       <div class="obj-formula op-math" role="math">
        <span class="obj-max">max<span class="obj-choices plan-ink">{<i>I</i><sub>t</sub>, <i>b</i><sub>t</sub>}</span></span>
        <span class="cue" data-term="2">[<i>J</i><sub>p</sub>(<i>θ</i><sub>T</sub>) − <i>J</i><sub>p</sub>(<i>θ</i><sub>0</sub>)]</span><span class="obj-constraint">s.t.</span><span class="budget-ink"><span class="round-sum"><span>∑</span><sup><i>T</i>−1</sup><sub><i>t</i>=0</sub></span> <i>b</i><sub>t</sub> ≤ <i>B</i></span>
@@ -202,7 +202,7 @@
       </div>
      </div>
      <div class="objective-side inner-objective" id="ntp">
-      <h4><span lang="zh-Hans">内层目标</span><span lang="en">Inner Objective</span> <small><span lang="zh-Hans">加权 NTP · 单步梯度等价</span><span lang="en">Weighted NTP · same gradient for this step</span></small></h4>
+      <h4><span><span lang="zh-Hans">内层目标</span><span lang="en">Inner Objective</span> · <b>Solver</b></span> <small><span lang="zh-Hans">加权 NTP · 单步梯度等价</span><span lang="en">Weighted NTP · same gradient for this step</span></small></h4>
       <div class="token-formula op-math" role="math">ℒ<sub>local</sub>(<i>θ</i>) = − <span class="sum-under"><span>∑</span><sub>i,k</sub></span> <span class="cue" data-term="3">sg(<i>c</i><sub>ik</sub>)</span> log <span class="cue" data-term="4"><i>π</i><sub>θ</sub></span>(<span class="cue" data-term="1"><i>y</i><sub>ik</sub> | <i>h</i><sub>ik</sub></span>)</div>
       <p class="objective-note"><span lang="zh-Hans"><span class="cue" data-term="4">策略 <i>π</i><sub>θ</sub></span> 根据<span class="cue" data-term="1">上下文 <i>h</i><sub>ik</sub> 预测目标 token <i>y</i><sub>ik</sub></span>。<span class="cue" data-term="3">系数 <i>c</i><sub>ik</sub></span> 为正时鼓励该选择，为负时抑制，为零时跳过。sg 表示本次反传固定系数。</span><span lang="en">The <span class="cue" data-term="4">policy <i>π</i><sub>θ</sub></span> predicts <span class="cue" data-term="1"><i>y</i><sub>ik</sub> given context <i>h</i><sub>ik</sub></span>. A positive <span class="cue" data-term="3"><i>c</i><sub>ik</sub></span> favors the token, a negative value discourages it, and zero skips it. sg holds the weight fixed during backpropagation.</span></p>
       <div class="weight-derivation"><button type="button" data-term="1" data-follow="1" aria-pressed="false" aria-controls="phase-1" class="formula-line">
@@ -400,96 +400,64 @@
       </div>
     </section>
      <section id="reassessment" class="validation" data-explained="update" aria-labelledby="evaluation-title">
-      <div class="argument-heading"><h2 class="part-title" id="evaluation-title"><span class="part-no">03</span><span>How to Evaluate</span><small><span lang="zh-Hans">用相同指标复测</span><span lang="en">Retest on the same metric</span></small></h2>
+      <div class="argument-heading"><h2 class="part-title" id="evaluation-title"><span class="part-no">03</span><span>How to Evaluate</span><small><span lang="zh-Hans">两条反馈路径的收益</span><span lang="en">Returns on feedback</span></small></h2>
        <a class="part-link" href="#insights">↑ <span lang="zh-Hans">返回框架</span><span lang="en">Framework</span></a>
       </div>
-      <div class="validation-grid">
-       <div class="op-shift op-gain trial-setup">
-        <h3><span lang="zh-Hans">同样的预算，反馈多带来多少分？</span><span lang="en">How much does feedback add at equal cost?</span></h3>
-        <p><span lang="zh-Hans">一阶展开估计一次更新的收益 Δ<i>J</i>。要判断改变反馈用法多带来了多少收益 <i>G</i>，还要扣除原方案的增益。</span><span lang="en">The Taylor expansion estimates the gain from one update. To isolate the effect of a feedback rule, subtract the gain the original rule would have delivered.</span></p>
-        <div class="op-math contrast" role="math"><i>G</i> = <span>Δ<i>J</i><sub>p, <span lang="zh-Hans">新方案</span><span lang="en">new</span></sub></span> − <span>Δ<i>J</i><sub>p, <span lang="zh-Hans">原方案</span><span lang="en">base</span></sub></span></div>
-        <p><span lang="zh-Hans">从同一模型出发，固定偏好 <i>p</i> 和推理预算。用未参与训练的同一组任务复测，两组最终的平均分之差就是对 <i>G</i> 的估计。</span><span lang="en">Start from the same checkpoint. Fix preference <i>p</i> and the inference budget. Retest on the same held-out tasks. The gap in final mean scores estimates the extra gain.</span></p>
-        <div class="path-options">
+      <div class="validation-grid" id="budget">
+       <div class="op-shift op-gain">
+        <h3><span lang="zh-Hans">下一笔训练预算投给哪条反馈路径？</span><span lang="en">Which feedback path should get the next budget?</span></h3>
+        <p><span lang="zh-Hans">一阶展开只估计单步收益。新提案要到下轮训练才起作用，因此基线和两个实验组从同一个 Solver 出发，都在下轮更新结束后复测。</span><span lang="en">A first-order estimate covers one update. New proposals affect the next one. Start both experiments and the baseline from the same Solver and evaluate after that next update.</span></p>
+        <div class="path-options" role="group" aria-label="Feedback">
          <button type="button" class="test-row now" data-eval-path="update" aria-pressed="true" aria-controls="feedback-gain">
-          <span class="path-title"><span><span lang="zh-Hans">本轮 · 检验赋权</span><span lang="en">Now · Test weighting</span></span><span class="op-math"><i>θ</i><sub>t</sub> → <i>θ</i><sub>t+1</sub></span></span>
-          <span class="path-text"><span lang="zh-Hans">固定候选数据和优化器，只改筛选规则或权重 <i>c</i><sub>ik</sub>。</span><span lang="en">Keep candidates and optimizer fixed. Vary only how feedback determines filtering and weights <i>c</i><sub>ik</sub>.</span></span>
+          <span class="path-title"><span><span lang="zh-Hans">本轮</span><span lang="en">Now</span> · Credit Assignment</span><span class="op-math"><i>F</i><sub>t</sub> → <i>c</i><sub>ik</sub><sup>t</sup></span></span>
+          <span class="path-text"><span lang="zh-Hans">保留同一批轨迹，用追加预算定位关键步骤，调整这些动作的学习权重。</span><span lang="en">Use the same trajectories. Spend the extra budget identifying key steps and refining their weights.</span></span>
          </button>
          <button type="button" class="test-row next" data-eval-path="next" aria-pressed="false" aria-controls="feedback-gain">
-          <span class="path-title"><span><span lang="zh-Hans">下轮 · 检验提案</span><span lang="en">Next · Test the proposal</span></span><span class="op-math"><i>θ</i><sub>t+1</sub> → <i>θ</i><sub>t+2</sub></span></span>
-          <span class="path-text"><span lang="zh-Hans">固定更新规则，用常规采样或按错因补采构造 <i>h</i><sub>ik</sub>、<i>y</i><sub>ik</sub>。诊断、采样和训练都计入成本。</span><span lang="en">Hold the update rule fixed. Compare standard and error-guided sampling of <i>h</i><sub>ik</sub> and <i>y</i><sub>ik</sub>. Count diagnosis, sampling and training in the budget.</span></span>
+          <span class="path-title"><span><span lang="zh-Hans">下轮</span><span lang="en">Next</span> · Proposal</span><span class="op-math"><i>F</i><sub>t</sub> ⇢ (<i>h</i><sub>ik</sub><sup>t+1</sup>, <i>y</i><sub>ik</sub><sup>t+1</sup>)</span></span>
+          <span class="path-text"><span lang="zh-Hans">保持赋权规则不变，用同样的追加预算按错因补采，改变下轮训练的上下文和目标。</span><span lang="en">Keep the weighting rule. Use the same extra budget to sample around errors and change the next batch of contexts and targets.</span></span>
          </button>
         </div>
-       </div>
-       <figure class="paired-trial" id="feedback-gain" aria-labelledby="trial-title">
-      <figcaption id="trial-title"><span><span data-trial="update"><span lang="zh-Hans">赋权</span><span lang="en">Weighting</span></span><span data-trial="next" hidden><span lang="zh-Hans">提案</span><span lang="en">Proposal</span></span> · <span lang="zh-Hans">同预算对照</span><span lang="en">Matched budget</span></span>
-       <small><span lang="zh-Hans">百分制示意，非实验数据</span><span lang="en">Illustration out of 100, not measured</span></small></figcaption>
-      <div class="trial-bars">
-       <div class="trial-arm reference">
-        <div class="trial-label"><span><span data-trial="update"><span lang="zh-Hans">原赋权规则</span><span lang="en">Original weights</span></span><span data-trial="next" hidden><span lang="zh-Hans">常规采样</span><span lang="en">Standard sampling</span></span></span><span>60 → 64</span></div>
-        <div class="trial-axis" aria-hidden="true"><span class="trial-bar"></span></div>
-       </div>
-       <div class="trial-arm treatment">
-        <div class="trial-label"><span><span data-trial="update"><span lang="zh-Hans">按反馈调整权重</span><span lang="en">Reweighted by feedback</span></span><span data-trial="next" hidden><span lang="zh-Hans">按错因补采</span><span lang="en">Error-guided sampling</span></span></span><span>60 → <span data-final>67</span></span></div>
-        <div class="trial-axis" aria-hidden="true"><span class="trial-bar"></span></div>
-       </div>
-       <div class="trial-ticks" aria-hidden="true"><span>−2</span><span>0</span><span>+4</span><span>+8</span><span>+10</span></div>
-      </div>
-      <div class="trial-control">
-       <label for="trial-score"><span lang="zh-Hans">新方案复测分</span><span lang="en">New score</span></label>
-       <input id="trial-score" type="range" min="58" max="70" step="1" value="67" aria-describedby="trial-outcome">
-       <output for="trial-score" data-final>67</output>
-      </div>
-      <div class="trial-calc" id="trial-outcome">
-       <span><small><span lang="zh-Hans">新方案增益</span><span lang="en">New gain</span></small><b data-improvement>+7</b></span>
-       <span aria-hidden="true">−</span>
-       <span><small><span lang="zh-Hans">原方案增益</span><span lang="en">Baseline gain</span></small><b>+4</b></span>
-       <span aria-hidden="true">=</span>
-       <span><small><span lang="zh-Hans">额外收益</span><span lang="en">Extra gain</span></small><b data-increment>+3</b></span>
-      </div>
-      <p class="trial-reading" aria-live="polite"><span data-result="positive"><span data-trial="update"><span lang="zh-Hans">调整赋权比沿用原规则多得 <span data-distance>3</span> 分。</span><span lang="en">Reweighting adds <span data-distance>3</span> pts over the original rule.</span></span><span data-trial="next" hidden><span lang="zh-Hans">按错因补采比常规采样多得 <span data-distance>3</span> 分。</span><span lang="en">Error-guided sampling adds <span data-distance>3</span> pts over standard sampling.</span></span></span><span data-result="zero" hidden><span lang="zh-Hans">两组都提高了 4 分，换规则没有额外收益。</span><span lang="en">Both gain 4 points. The new rule yields no extra gain.</span></span><span data-result="smaller" hidden><span lang="zh-Hans">新方案也提分了，但比原方案少得 <span data-distance>3</span> 分。</span><span lang="en">The new rule improves the score but trails the baseline by <span data-distance>3</span> pts.</span></span><span data-result="loss" hidden><span lang="zh-Hans">新方案没有提分，比原方案少得 <span data-distance>3</span> 分。</span><span lang="en">The new rule yields no improvement and trails the baseline by <span data-distance>3</span> pts.</span></span></p>
-      <p class="trial-caution"><span lang="zh-Hans">实际评测需重复实验，报告平均分差及置信区间。</span><span lang="en">For measured results, repeat runs and report the mean gap with a confidence interval.</span></p>
-    </figure>
-      </div>
-      <details id="budget" class="allocation">
-      <summary><span><span lang="zh-Hans">下一笔预算投在哪里？</span><span lang="en">Where should the next budget go?</span></span>
-        <span class="case-purpose"><span lang="zh-Hans">从额外收益到单位成本的收益差</span><span lang="en">From extra gain to gain per unit cost</span></span>
-      </summary>
-      <div class="validation-grid">
-       <div class="op-shift op-gain">
-        <h3><span lang="zh-Hans">每多投入一单位预算，能提多少分？</span><span lang="en">What does the next unit of budget buy?</span></h3>
-        <p><span lang="zh-Hans">把额外收益 <i>G</i> 除以两组相同的预算，就能比较单位成本的收益差。这个方法也能用来比较两套完整的训练方案。</span><span lang="en">Divide the extra gain <i>G</i> by the shared budget to compare returns per unit cost. We can apply this test to entire training strategies too.</span></p>
-        <p><span lang="zh-Hans">从同一个 Solver 出发，追加相同的训练预算 <i>b</i><sub>t</sub>。一组继续预训练，另一组转向后训练，再用相同指标复测。</span><span lang="en">Start from the same Solver and add the same budget <i>b</i><sub>t</sub> to each run. Continue pre-training in one and switch to post-training in the other. Retest on the same metric.</span></p>
-        <div class="op-math budget-contrast" role="math"><i>G</i> / <i>b</i><sub>t</sub> = <span class="post">Δ<i>J</i><sub>p, post</sub> / <i>b</i><sub>t</sub></span> − <span class="pre">Δ<i>J</i><sub>p, pre</sub> / <i>b</i><sub>t</sub></span></div>
-        <p><span lang="zh-Hans">在不同检查点重复这组对照，就得到两条收益曲线。两条曲线的高度差就是上式的结果。它为正时，这笔预算投给后训练能多提分。</span><span lang="en">Repeat at different checkpoints to trace the curves. At each checkpoint, the height of the post-training curve minus that of the pre-training curve gives the extra return per unit cost.</span></p>
+        <p><span lang="zh-Hans">基线沿用原流程。将路径 <i>r</i> 相比基线多得的分数除以追加预算 δ<i>b</i>，得到图中的单位成本收益 <i>G</i><sub>r</sub>。</span><span lang="en">The baseline follows the original plan with no extra cost. Each curve shows the gain of path <i>r</i> over that baseline, divided by the additional budget δ<i>b</i>.</span></p>
+        <div class="op-math budget-contrast" role="math"><i>G</i><sub>r</sub> = <span class="return-frac"><span><i>J</i><sub>p</sub>(<span class="eval-end"><i>θ</i><sup>r</sup><sub>t+2</sub></span>) − <i>J</i><sub>p</sub>(<span class="eval-end"><i>θ</i><sup>base</sup><sub>t+2</sub></span>)</span><span>δ<i>b</i></span></span></div>
        </div>
        <figure class="obj-chart">
-      <figcaption>
-       <span><span lang="zh-Hans">单位训练成本的得分增量</span><span lang="en">Score gain per unit cost</span> <span class="op-math">Δ<i>J</i><sub>p,t</sub> / <i>b</i><sub>t</sub></span><small><span lang="zh-Hans">示意</span><span lang="en">Illustration</span></small></span>
-       <span class="gain-state" aria-live="off">
-        <span data-winner="pre"><span lang="zh-Hans">预训练收益更高</span><span lang="en">Pre-training leads</span></span>
-        <span data-winner="tie"><span lang="zh-Hans">两者收益相当</span><span lang="en">Similar gains</span></span>
-        <span data-winner="post"><span lang="zh-Hans">后训练收益更高</span><span lang="en">Post-training leads</span></span>
-       </span>
+      <figcaption id="curve-caption">
+       <span><span lang="zh-Hans">每单位追加预算带来的额外收益</span><span lang="en">Extra score per unit of added budget</span></span>
+       <small><span lang="zh-Hans">假设示意 · 非实测</span><span lang="en">Hypothesis · illustrative only</span></small>
       </figcaption>
-      <div class="obj-plot">
-        <svg viewBox="0 0 600 186" preserveAspectRatio="none" aria-hidden="true" fill="none">
-         <path class="plot-guide" d="M0 94H600M300 94V186" stroke-dasharray="4 5"/>
-         <path class="plot-fill pre" d="M0 34C100 34 200 64 300 94C200 88 100 82 0 82Z"/>
-         <path class="plot-fill post" d="M300 94C400 100 500 106 600 106V154C500 154 400 124 300 94Z"/>
-         <path class="obj-line pre" d="M0 34C200 34 400 154 600 154"/>
-         <path class="obj-line post" d="M0 82C200 82 400 106 600 106"/>
+      <div id="feedback-gain" class="feedback-graph" data-region-active="mixed">
+       <div class="curve-key">
+        <span class="key-ca">Credit Assignment</span><span class="key-pr">Proposal</span>
+       </div>
+       <div class="obj-plot">
+        <svg viewBox="0 0 600 210" preserveAspectRatio="none" aria-hidden="true" fill="none">
+         <path class="plot-guide" d="M150 0V210 M450 0V210" stroke-dasharray="4 5"/>
+         <path class="pr-fill" d="M0 42C50 42 100 72.5 150 103C100 139.5 50 176 0 176Z M600 42C550 42 500 72.5 450 103C500 139.5 550 176 600 176Z"/>
+         <path class="ca-fill" d="M150 103C200 66.5 250 30 300 30S400 66.5 450 103C400 133.5 350 164 300 164S200 133.5 150 103Z"/>
+         <path class="obj-line ca-line" d="M0 176C100 176 200 30 300 30S500 176 600 176"/>
+         <path class="obj-line pr-line" d="M0 42C100 42 200 164 300 164S500 42 600 42"/>
         </svg>
-        <span class="curve-name pre">Pre-training<small><span lang="zh-Hans"><span class="curve-source">通用语料 · </span>NTP</span><span lang="en"><span class="curve-source">Broad data · </span>NTP</span></small></span>
-        <span class="curve-name post">Post-training<small><span lang="zh-Hans"><span class="curve-source">示范与反馈 · </span>SFT / RL</span><span lang="en"><span class="curve-source">Examples and feedback · </span>SFT / RL</span></small></span>
-        <span class="gain-intersection" aria-hidden="true"></span>
-        <span class="gain-pointer" aria-hidden="true"><i class="dot-pre"></i><i class="dot-post"></i></span>
-        <input class="gain-slider" type="range" min="0" max="1000" value="500" step="1" aria-label="Solver 能力" hidden>
+        <span class="gain-pointer" aria-hidden="true"><i class="dot-ca"></i><i class="dot-pr"></i></span>
+        <input class="gain-slider" type="range" min="0" max="1000" value="500" step="5" aria-label="Solver 能力" aria-describedby="path-interpretation" hidden>
+       </div>
+       <div class="skill-axis"><span class="scrub-hint">↔ <span lang="zh-Hans">拖动比较</span><span lang="en">Drag to compare</span></span><span><span lang="zh-Hans">Solver 起点得分</span><span lang="en">Initial Solver score</span> <span class="op-math"><i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)</span> →</span></div>
+       <div class="score-bands" role="group" aria-labelledby="curve-caption">
+        <button type="button" data-band="low" aria-pressed="false"><span lang="zh-Hans">几乎全错</span><span lang="en">Mostly failures</span></button>
+        <button type="button" data-band="mixed" aria-pressed="true"><span lang="zh-Hans">有成有败</span><span lang="en">Mixed outcomes</span></button>
+        <button type="button" data-band="high" aria-pressed="false"><span lang="zh-Hans">几乎全对</span><span lang="en">Mostly correct</span></button>
+       </div>
+       <div id="path-interpretation" aria-live="polite" aria-atomic="true"><span data-region="mixed"><strong>Credit Assignment</strong><span><span lang="zh-Hans">同一道题有成功也有失败。对比两类轨迹在哪一步做出了不同选择，有助于判断哪些动作值得强化。</span><span lang="en">Successes and failures on the same task let us compare key decisions and identify actions to reinforce.</span></span></span><span data-region="low" hidden><strong>Proposal</strong><span><span lang="zh-Hans">几乎没有成功轨迹可供对照。可以引入教师示范，或先采样更容易完成的子任务。</span><span lang="en">Almost all runs fail. A demonstration or an easier subtask can supply a successful trajectory to learn from.</span></span></span><span data-region="high" hidden><strong>Proposal</strong><span><span lang="zh-Hans">已有任务很少再出错。可以围绕剩余错误补采难例，让下一批轨迹更有区分度。</span><span lang="en">Most runs succeed. Sample harder cases around the remaining errors to expose gaps in the next batch.</span></span></span><span data-region="tie" hidden><strong><span lang="zh-Hans">两条路径收益接近</span><span lang="en">Similar returns</span></strong><span><span lang="zh-Hans">在这个起点，图中两种投入的收益接近。需要重复实验，确认差值能否与噪声区分。</span><span lang="en">At this checkpoint the proposed returns are close. Repeat the comparison to distinguish a real difference from noise.</span></span></span></div>
       </div>
-      <div class="obj-x"><span class="drag-hint"><span lang="zh-Hans">拖动比较</span><span lang="en">Drag to compare</span></span><span><span lang="zh-Hans">Solver 能力</span><span lang="en">Solver capability</span></span></div>
-      <p class="plot-context"><span lang="zh-Hans">图中假设同类语料提供的新信息减少，针对性反馈的相对收益上升。实际曲线未必相交，长期收益还取决于后续训练。</span><span lang="en">This sketch assumes that targeted feedback becomes relatively more useful as broad data offers less new information. Real curves may never cross. Long-term gains also depend on subsequent training.</span></p>
     </figure>
       </div>
-    </details>
+      <p class="curve-condition"><span lang="zh-Hans">图中假设题库固定，每题多次采样，只反馈成败。实际曲线未必相交。优先投入实测收益更高且为正的路径，若两者都不为正则暂不追加。</span><span lang="en">The sketch assumes repeated attempts on a fixed task pool with binary feedback. Real curves may never cross. Favor the larger positive measured return. If neither is positive, hold the extra budget.</span></p>
+      <details class="eval-protocol">
+       <summary><span lang="zh-Hans">如何用相同指标复测两条路径</span><span lang="en">How to evaluate both paths on the same metric</span></summary>
+       <div>
+        <p><span lang="zh-Hans"><strong>对齐起点和终点。</strong> 在每个检查点复制同一份模型和候选轨迹。基线执行原来的两轮训练。另两组各追加相同预算，只改变归因或提案规则。计入诊断、采样、评估和训练的全部成本。</span><span lang="en"><strong>Match the starting point and horizon.</strong> Copy the model and initial trajectories at each checkpoint. The baseline follows the original two rounds. Each alternative gets the same top-up for one rule change. Count diagnosis, sampling, evaluation and training.</span></p>
+        <p><span lang="zh-Hans"><strong>估计额外收益。</strong> 固定偏好 <i>p</i> 和推理预算，在未参与训练的同一组任务上复测。重复实验，报告各组与基线的平均分之差及两条路径差值的置信区间。换一个起点再测，得到曲线上的下一组点。</span><span lang="en"><strong>Estimate the extra return.</strong> Fix preference <i>p</i> and the inference budget. Retest on the same held-out tasks. Repeat runs and report mean gains over baseline and a confidence interval for the gap between paths. Repeat at other checkpoints to trace the curves.</span></p>
+       </div>
+      </details>
     </section>
     </div><!-- end-improver -->
     </div>
@@ -606,6 +574,6 @@
  <div class="endlinks"><a href="mailto:jingfan.chen@connect.polyu.hk"><svg class="ic ic-mail" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>jingfan.chen@connect.polyu.hk</a>
  <a href="#top"><span lang="zh-Hans">回到顶部</span><span lang="en">Back to top</span> ↑</a></div>
 </div></footer>
-<script src="research-hub/guide.js?v=eval-gain-v1" data-mode="web" data-key="home"></script>
-<script src="research-hub/home.js?v=eval-gain-v1"></script>
+<script src="research-hub/guide.js?v=feedback-curves-v1" data-mode="web" data-key="home"></script>
+<script src="research-hub/home.js?v=feedback-curves-v1"></script>
 </body></html>
