@@ -107,8 +107,13 @@ locale();oldPage()
   const language = () => !slide && document.documentElement.lang === 'en';
   const clamp = n => Math.max(0, Math.min(1, n));
   const smooth = x => x * x * (3 - 2*x);
-  const stepDuration = 1950, returnStart = stepDuration*4;
-  const gradientStart = returnStart+(slide?1800:3600), retestStart = gradientStart+5500, graphStart = retestStart+4000;
+  // The graph view illustrates a retry before the single parameter update.
+  // The standalone slide has its own four-step timeline.
+  const stepDuration = 1950, returnStart = stepDuration*(feedbackGraph?2:4);
+  const secondPass = returnStart + 1650;
+  const creditStart = feedbackGraph ? secondPass + 2*stepDuration + 1250 : 2*stepDuration;
+  const gradientStart = feedbackGraph ? creditStart+2*stepDuration : returnStart+1800;
+  const retestStart = gradientStart+(feedbackGraph?0:5500), graphStart = retestStart+(feedbackGraph?1500:4000);
   const half = 4550, hold = 1700, finish = feedbackGraph ? graphStart : graphStart+2*half+hold;
   let elapsed = media.matches ? finish : 0;
   let intent = !media.matches, active = false, lastTime = null, raf = 0, manual = false;
@@ -154,13 +159,23 @@ locale();oldPage()
     if (slider.value !== val) slider.value = val;
   }
   function render() {
-    const n = elapsed / stepDuration;
+    let n = elapsed / stepDuration;
+    if(feedbackGraph) {
+      if (elapsed>=creditStart) n=2+(elapsed-creditStart)/stepDuration;
+      else if (elapsed>=secondPass) n=Math.min(2,(elapsed-secondPass)/stepDuration);
+      else n=Math.min(2,n);
+    }
     const showing = elapsed >= graphStart;
-    const scene = showing ? 'compare' : elapsed >= retestStart ? 'retest' : elapsed >= gradientStart ? 'gradient' : elapsed >= returnStart ? 'return' : 'flow';
+    const scene = feedbackGraph
+      ? (showing ? 'compare' : elapsed>=retestStart ? 'retest' : elapsed>=creditStart ? 'apply'
+          : elapsed>=creditStart-1250 ? 'admit' : elapsed>=secondPass ? 'retry'
+          : elapsed>=returnStart ? 'return' : 'flow')
+      : showing ? 'compare' : elapsed >= retestStart ? 'retest' : elapsed >= gradientStart ? 'gradient' : elapsed >= returnStart ? 'return' : 'flow';
     if (scene !== panel.dataset.scene) panel.dataset.scene = scene;
+    const checking=feedbackGraph && (scene==='return'||scene==='admit');
     stages.forEach((step, i) => {
-      step.toggleAttribute('data-lit',n>=i);
-      step.toggleAttribute('data-current',n>=i && n<i+1);
+      step.toggleAttribute('data-lit',n>=i && (!checking || i<2));
+      step.toggleAttribute('data-current',!checking && n>=i && n<i+1);
       step.toggleAttribute('data-passed',n>=i+1);
       step.style.setProperty('--advance',smooth(clamp((n-i-.36)/.64)));
     });
@@ -314,7 +329,8 @@ locale();oldPage()
             prompt.replaceChildren(...Array.from(columns.querySelectorAll(eq),visibleCopy));
           }else if(next){
             prompt.classList.add('mirror-plan');
-            prompt.replaceChildren(...Array.from(columns.querySelectorAll('.proposal-plan p'),visibleCopy));
+            const gate=visibleCopy(columns.querySelector('.gate-check'));
+            prompt.replaceChildren(gate,...Array.from(columns.querySelectorAll('.proposal-plan p'),visibleCopy));
           }else{
             prompt.replaceChildren(...stages.slice(2).map(x=>visibleCopy(x.querySelector('.op-annotation'))));
           }
@@ -335,7 +351,7 @@ locale();oldPage()
       let pin='', hover='';
       function mark() {
         explain();
-        const timed=panel.dataset.scene==='return'?'next':columns.querySelector('[data-current]')?.dataset.step;
+        const timed=panel.dataset.scene==='return'?'next':panel.dataset.scene==='admit'?'update':columns.querySelector('[data-current]')?.dataset.step;
         const current=hover||pin||timed||'';
         if (columns.dataset.highlight!==current) columns.dataset.highlight=current;
         columns.dataset.branch=['3','4','update'].includes(current)?'update':current==='next'?'next':'';
@@ -364,7 +380,7 @@ locale();oldPage()
         if(feedbackGraph && evaluation.dataset.explained!==route)
           traceFeedback(route==='next' ? .12 : .5);
         const url=new URL(location.href);
-        if(route==='next')url.searchParams.set('path','next');
+        if(route==='next')url.searchParams.set('path','retry');
         else url.searchParams.delete('path');
         if(feedbackGraph?.dataset.regionActive==='high')url.searchParams.set('band','high');
         else url.searchParams.delete('band');
@@ -377,7 +393,8 @@ locale();oldPage()
         if(pin){
           showHorizon(pin==='next'?'next':'update');
           manual=true;intent=false;
-          elapsed=pin==='next'?returnStart:pin==='update'?returnStart-1:(Number(pin)-1)*stepDuration;
+          elapsed=pin==='next'?returnStart:pin==='update'?creditStart-1:
+            Number(pin)>=3?creditStart+(Number(pin)-3)*stepDuration:(Number(pin)-1)*stepDuration;
           render();sync();
         }else{
           manual=media.matches;intent=!manual;
@@ -442,7 +459,7 @@ locale();oldPage()
         axis.buttons[0].closest('.axis').hidden=false;
       }
       if(params.get('pref')==='success')choices[0].click();
-      if(params.get('path')==='next'){
+      if(['next','retry'].includes(params.get('path'))){
         if(feedbackGraph && params.get('band')==='high')traceFeedback(.88);
         tracePath('next');
       }
