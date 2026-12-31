@@ -6,7 +6,7 @@ window.SITE_DATA = {
     "world": "Digital World",
     "hub_repo": "https://github.com/cjfcsjt/Awesome-Code-Centric-RSI",
     "hub_pages": "https://cjfcsjt.github.io/Awesome-Code-Centric-RSI/",
-    "survey_title": "Recursive Self-Improvement Through Code: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds",
+    "survey_title": "Code-Centric Recursive Self-Improvement: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds",
     "headline_en": "Can Coding Agents Rewrite<br/><em>How They Engineer?</em>",
     "headline_zh": "编程智能体能否重写<br/><em>自己的软件工程流程？</em>",
     "lead_en": "Tracking repository-level software agents from fixed issue solvers to self-revising harnesses, continual RSI memory, and rigorous anti-tampering audits.",

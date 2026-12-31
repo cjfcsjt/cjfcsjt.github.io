@@ -2,11 +2,11 @@ window.SITE_DATA = {
   "config": {
     "repo_name": "Awesome-Self-Improving-SciComp",
     "github_owner": "cjfcsjt",
-    "section_ref": "§6.1.3 Computational Science, Algorithms & Kernels",
+    "section_ref": "§6.1.7 Computational Science, Algorithms & Kernels",
     "world": "Digital World",
     "hub_repo": "https://github.com/cjfcsjt/Awesome-Code-Centric-RSI",
     "hub_pages": "https://cjfcsjt.github.io/Awesome-Code-Centric-RSI/",
-    "survey_title": "Recursive Self-Improvement Through Code: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds",
+    "survey_title": "Code-Centric Recursive Self-Improvement: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds",
     "headline_en": "Can AI Rewrite<br/><em>How It Discovers Algorithms?</em>",
     "headline_zh": "AI 能否重写<br/><em>自己发现算法与内核的方式？</em>",
     "lead_en": "From evolutionary math constructions and CUDA kernel optimizers to recursive search-policy evolution, replay simulators, and self-optimizing training infrastructure.",

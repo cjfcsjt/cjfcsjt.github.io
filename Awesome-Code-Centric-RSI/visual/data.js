@@ -2,11 +2,11 @@ window.SITE_DATA = {
   "config": {
     "repo_name": "Awesome-Self-Improving-Visual-Creation",
     "github_owner": "cjfcsjt",
-    "section_ref": "§6.1.4 Visual Creation & Procedural Design",
+    "section_ref": "§6.1.9 Visual Creation & Procedural Design",
     "world": "Digital World",
     "hub_repo": "https://github.com/cjfcsjt/Awesome-Code-Centric-RSI",
     "hub_pages": "https://cjfcsjt.github.io/Awesome-Code-Centric-RSI/",
-    "survey_title": "Recursive Self-Improvement Through Code: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds",
+    "survey_title": "Code-Centric Recursive Self-Improvement: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds",
     "headline_en": "Can Agents Rewrite<br/><em>How They Craft Visual Worlds?</em>",
     "headline_zh": "智能体能否重写<br/><em>自己构建视觉与三维世界的方式？</em>",
     "lead_en": "Mapping executable visual creation across charts, SVG/TikZ, web UI, CAD, and 3D/4D scenes—where render-in-the-loop SI thrives, first recursive visual harnesses (RSIV-Harness, Reels-RSI) emerge, and geometry/CAD audits grow.",

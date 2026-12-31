@@ -96,3 +96,17 @@ html[lang=zh] #changes figcaption{line-height:1.62;min-height:4.9em}
   #changes figcaption{min-height:5.72em}
 }
 @media(max-width:350px){#changes figcaption{min-height:7.1em}}
+
+#reuse:not([hidden]){display:flex;align-items:center;gap:10px;margin-top:8px;min-height:34px;font:560 14px/1.4 'DM Sans',sans-serif;color:var(--ink)}
+#pause-duration{min-width:60px;flex:1;accent-color:var(--link);cursor:pointer}
+#pause-time{min-width:3em;color:var(--link);font-variant-numeric:tabular-nums}
+
+/* Keep the survey question in the same reading column as the examples. */
+#overview dd.question{font-size:clamp(19px,1.63vw,21px);background:var(--wash);color:var(--ink);border-radius:5px;padding:14px 22px;text-wrap:balance}
+#overview .question em{color:var(--link);font-weight:550}
+html[lang=zh] #overview .question em{color:var(--link)}
+@media(max-width:760px){#overview dd.question{padding:12px 15px}}
+
+#constellation h2{margin-bottom:12px}
+.domain-intro{margin:0 auto 24px;text-align:center;text-wrap:balance;font:415 18px/1.5 var(--serif);color:var(--body)}
+html[lang=zh] .domain-intro{font:400 16px/1.65 'DM Sans','PingFang SC','Microsoft YaHei',sans-serif}

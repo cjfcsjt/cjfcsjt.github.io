@@ -5,7 +5,7 @@ window.RUA_DATA = {
     "github_owner": "cjfcsjt",
     "title": "Awesome Self-Improving Robot-Use Agents (RUA)",
     "subtitle": "From Fixed Harnesses & Cross-Embodiment Code to Verified, Self-Improving, and Recursive Physical Agents",
-    "survey_title": "Recursive Self-Improvement Through Code: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds",
+    "survey_title": "Code-Centric Recursive Self-Improvement: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds",
     "survey_repo": "https://github.com/cjfcsjt/Awesome-Code-Centric-RSI",
     "survey_homepage": "https://cjfcsjt.github.io/Awesome-Code-Centric-RSI/",
     "constellation": [
@@ -1891,7 +1891,7 @@ window.RUA_DATA = {
     {
       "id": "codecentricrsi2026",
       "short_name": "Code-Centric RSI (Our Survey)",
-      "title": "Recursive Self-Improvement Through Code: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds",
+      "title": "Code-Centric Recursive Self-Improvement: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds",
       "authors": "Jingfan Chen, Liyi Chen, Ning Lu, Jingran Su, Tianjie Ju, Jiahao Wu, Xu Hu, Guowen Zhang, Pengfei Wang, Zhefan Rao, Zhixuan Chen, Zeyi Liao, Yurun Chen, Yongchao Chen, Zhuosheng Zhang, Qing Li",
       "date": "2026-11",
       "paper_url": "https://github.com/cjfcsjt/Awesome-Code-Centric-RSI",

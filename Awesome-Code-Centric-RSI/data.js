@@ -149,7 +149,7 @@ window.HUB_DATA = {
     {
       "id": "scicomp",
       "repo": "Awesome-Self-Improving-SciComp",
-      "sec": "§6.1.4",
+      "sec": "§6.1.7",
       "world": "Digital",
       "title_en": "Computational Science & Kernels",
       "title_zh": "计算科学、算法与内核 (SciComp)",
@@ -162,7 +162,7 @@ window.HUB_DATA = {
     {
       "id": "visual",
       "repo": "Awesome-Self-Improving-Visual-Creation",
-      "sec": "§6.1.5",
+      "sec": "§6.1.9",
       "world": "Digital",
       "title_en": "Visual Creation & Procedural Design",
       "title_zh": "程序化视觉创作 (Visual Creation)",

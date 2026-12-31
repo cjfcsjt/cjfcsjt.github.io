@@ -6,7 +6,7 @@ window.SITE_DATA = {
     "world": "Physical World",
     "hub_repo": "https://github.com/cjfcsjt/Awesome-Code-Centric-RSI",
     "hub_pages": "https://cjfcsjt.github.io/Awesome-Code-Centric-RSI/",
-    "survey_title": "Recursive Self-Improvement Through Code: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds",
+    "survey_title": "Code-Centric Recursive Self-Improvement: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds",
     "headline_en": "Can AI Scientists Rewrite<br/><em>How Laboratories Discover?</em>",
     "headline_zh": "AI 科学家能否重写<br/><em>实验室的自主发现流程？</em>",
     "lead_en": "Physical counterpart to SciComp: tracking self-driving laboratories from fixed instrument workflows and executable digital twins to wet-lab skill evolution and surrogate audits.",

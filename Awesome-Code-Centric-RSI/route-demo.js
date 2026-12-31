@@ -1,26 +1,28 @@
 // Continue the previous crossing with a pedestrian who pauses in the lane.
 (() => {
   const figure = document.getElementById('example');
+  const {generate, sameArrival, overlap} = crossingTests;
+  const pauseCase = generate()[3];
   const steps = [
     {
-      en: ['Neural weights', 'A network can learn to wait when a pedestrian pauses. The rule may be hard to separate from other driving skills.'],
-      zh: ['神经网络权重', '行人在斑马线上停下时，神经网络可以学会等待。但让行规则和其他驾驶技能可能难以分开。']
+      en: ['Neural weights', 'A model can learn to wait when a pedestrian stops. Its weights alone may reveal little about which training change helped.'],
+      zh: ['神经网络权重', '模型可以学会在行人中途停下时等待。但仅看权重，很难判断训练中哪项改动起了作用。']
     },
     {
-      en: ['Context', 'Both roles can share the same instruction. It tells the car to yield but leaves open when it can start moving again.'],
-      zh: ['上下文', '双方可以共用同一条指令。它告诉车辆要礼让行人，却没有说清什么时候可以重新起步。']
+      en: ['Context', '“Yield to pedestrians” conveys the intent. If someone stops in the lane, when can the car move again?'],
+      zh: ['上下文', '“礼让行人”说清了意图。可行人在车道上停下时，车辆要等到什么时候才能重新起步？']
     },
     {
-      en: ['The shared check', 'The pedestrian arrives first and stops in the lane. The check compares arrival times, so it misses the conflict.'],
-      zh: ['原来的检查', '行人先到，却停在了车道上。双方到达时刻不同，原先只比较到达时刻的检查漏掉了这次冲突。']
+      en: ['A missed crossing', 'The pedestrian arrives first but stops in the lane. The code checks only whether they arrive together, so the car keeps moving.'],
+      zh: ['漏掉的情形', '行人先到，却在车道上停了下来。原来的代码只检查人车是否同时到达，车辆仍会继续前行。']
     },
     {
-      en: ['Heuristic Learning', 'The Improver rewrites the check to detect overlapping time intervals and keeps this case as a regression test.'],
-      zh: ['启发式学习', '改进者改写检查程序，判断车辆与行人占用同一区域的时间段是否重叠，并把这个案例加入回归测试。']
+      en: ['Testing one change', 'The Improver replays the same crossing, changing only the check. The car waits because their times in the lane overlap.'],
+      zh: ['只改一处', '改进者回放同一场景，只替换判定函数。新函数发现人车占用同一段车道的时间有重叠，车辆因此让行。']
     },
     {
-      en: ['The next round', 'The Solver uses the revised check and waits until the pedestrian leaves. The Improver reruns all four tests.'],
-      zh: ['下一轮', '求解器用新规则判断何时让行，等行人离开车道后再通过。改进者重新运行原来的三项测试和新增的停步测试。']
+      en: ['Beyond this case', 'The Improver now varies how long pedestrians pause. It keeps the three original tests and adds this pause as a fourth.'],
+      zh: ['从个例到方法', '改进者让测试生成程序也能改变行人的停留时长。原来的三项测试都保留，这次停步成为第四项。']
     }
   ];
   const methods = [...figure.querySelectorAll('[data-start]')];
@@ -38,7 +40,7 @@
         <path d="M-4 0-1 3 5-4" stroke="var(--page)" class="route" stroke-width="2.1"/>
       </g>
     </g>`;
-  const {el, select, ease, set, opacity, position, transfer, send} = crossingScene(
+  const {el, select, ease, set, opacity, replay, transfer, send} = crossingScene(
     figure.querySelector('#scene'), 'insight', `
       <g data-key="network">
         <g data-key="edges" stroke="var(--muted)" fill="none" opacity=".57">${edges}</g>
@@ -64,15 +66,15 @@
           </g>
           <path d="M327 80H431M327 114H431" stroke-width="2.2" stroke="var(--line)"/>
           <g data-key="overlap">
-            <rect x="388" y="68" width="25" height="58" fill="var(--warning)" opacity=".14" rx="3"/>
-            <path d="M388 68V126M413 68V126" stroke-width="1.4" stroke="var(--warning)" stroke-dasharray="3 3"/>
+            <rect x="386" y="68" width="30" height="58" fill="var(--warning)" opacity=".14" rx="3"/>
+            <path d="M386 68V126M416 68V126" stroke-width="1.4" stroke="var(--warning)" stroke-dasharray="3 3"/>
           </g>
           <g stroke-width="8" class="route">
-            <path data-key="carBar" d="M388 80H427" pathLength="1" stroke="var(--solver)"/>
-            <path data-key="pedBar" d="M335 114H413" pathLength="1" stroke="var(--ochre)"/>
+            <path data-key="carBar" d="M386 80H426" pathLength="1" stroke="var(--solver)"/>
+            <path data-key="pedBar" d="M336 114H416" pathLength="1" stroke="var(--ochre)"/>
           </g>
-          <circle data-key="carStart" cx="388" cy="80" r="5.2" fill="var(--solver)"/>
-          <circle data-key="pedStart" cx="335" cy="114" r="5.2" fill="var(--ochre)"/>
+          <circle data-key="carStart" cx="386" cy="80" r="5.2" fill="var(--solver)"/>
+          <circle data-key="pedStart" cx="336" cy="114" r="5.2" fill="var(--ochre)"/>
           <path d="M327 137H431L426 133M431 137 426 141" class="route" stroke="var(--muted)" stroke-width="1.3"/>
           <text class="timing" x="271" y="142" data-key="time" fill="var(--muted)"></text>
         </g>
@@ -111,36 +113,26 @@
     el.time.textContent = select('Time','时间');
     el.test0.textContent = select('Original 3 tests','原有三项测试');
     el.test1.textContent = select('Pause test','新增停步测试');
-    transfer(last,['θ',select('text','指令'),select('replay','回放'),select('case','案例'),'check'][i]);
+    transfer(i >= 3,['θ',select('text','指令'),select('replay','回放'),select('check','检查'),select('tests','测试')][i]);
     opacity(el.gap,0);
     opacity(el.arrow,1);
   }
 
   function render(i,t) {
     const last = i === 4, revising = i === 3;
-    const moving = last ? ease(t,.54,.78) : 0;
-    // A later replay starts with the pedestrian already in the lane.
-    const walk = i === 2 ? ease(t,.04,.31) : 1;
-    const approach = i === 2 ? ease(t,.05,.63) : 1;
-    const x = last ? 27 + 39*ease(t,.06,.4) + 96*ease(t,.76,.96)
-      : i === 2 ? 25 + 61*approach : revising ? 86 : 65;
-    position(x, 44 + 55*walk + 37*moving);
-    const pause = walk * (1 - ease(moving,0,.22));
-    opacity(el.pause,pause);
-    opacity(el.forecast,(1-moving)*.86);
-    set(el.forecast,'stroke-dashoffset',-Math.min(t,.7)*30);
-    opacity(el.alert,i === 2 ? ease(t,.54,.69) : 0);
-    opacity(el.yield,last ? ease(t,.3,.44)*(1-moving) : 0);
-    opacity(el.conflict,i === 2 ? ease(t,.5,.65) : revising ? 1 : 0);
+    replay(i < 2 ? .4 : t, pauseCase, i >= 3 ? overlap : sameArrival, last);
     if (i >= 2) send(t);
 
-    say(el.sv,last && t >= .3 ? 'v4' : 'v3');
-    say(el.iv,last || (revising && t >= .25) ? 'v3' : 'v2');
-    say(el.left,last ? (t > .77 ? select('Crossing clear','行人已离开车道') : select('Car waits','车辆等待'))
-      : walk < 1 ? select('Pedestrian first','行人先到') : select('Pedestrian pauses','行人中途停下'));
+    say(el.sv,i >= 3 ? 'v4' : 'v3');
+    say(el.iv,last ? 'v3' : 'v2');
+    say(el.left,i < 2 ? select('Pedestrian pauses','行人中途停下')
+      : t < .34 ? select('Pedestrian first','行人先到')
+      : t < .6 ? select('Pedestrian pauses','行人中途停下')
+      : last && t > .81 ? select('Crossing clear','行人已离开车道')
+      : revising || last ? select('Car waits','车辆等待') : select('Car keeps moving','车辆继续前行'));
     let result;
     if (i === 0) {
-      result = select('Shared weights','共享权重');
+      result = select('What changed?','训练中改了什么？');
       links.forEach((line,k) => {
         const w = (1+Math.cos(12*t-k*.62))/2;
         set(line,'stroke',w>.55 ? 'var(--solver)' : 'var(--muted)');
@@ -151,10 +143,10 @@
       result = select('When to resume?','何时再起步？');
       set(el.underline,'stroke-dasharray',ease(t,.2,.55)+' 1');
     } else if (!last) {
-      const change = revising ? ease(t,.25,.7) : 0;
-      say(el.rule,change > 0 ? 'overlap()' : 'same_arrival()');
-      opacity(el.carStart,revising ? 1 : ease(t,.42,.55));
-      opacity(el.pedStart,revising ? 1 : ease(t,.14,.26));
+      const change = revising ? ease(t,.31,.6) : 0;
+      say(el.rule,revising ? 'overlap()' : 'same_arrival()');
+      opacity(el.carStart,ease(t,.32,.43));
+      opacity(el.pedStart,ease(t,.14,.26));
       set(el.carBar,'stroke-dasharray',change+' 1');
       set(el.pedBar,'stroke-dasharray',change+' 1');
       opacity(el.carBar,change > 0 ? 1 : 0);
@@ -162,14 +154,14 @@
       opacity(el.overlap,ease(change,.68,.98));
       result = change > .95 ? select('Overlap detected','检测到时间重叠')
         : change > 0 ? select('Time in the lane','占用车道的时间段')
-        : !revising && t < .65 ? select('Arrival times','到达时刻') : select('Conflict missed','未发现冲突');
+        : t < .65 ? select('Arrival times','到达时刻') : select('Conflict missed','未发现冲突');
     } else {
-      say(el.rule,'overlap()');
+      say(el.rule,'vary_pause()');
       opacity(el.ok0,ease(t,.35,.5));
       opacity(el.ok1,ease(t,.84,.95));
       result = t < .95 ? select('Rerunning tests','重新测试') : select('All four tests pass','四项测试都通过');
     }
     say(el.right,result);
   }
-  overviewDemos.add({figure, steps, durations:[5100,5100,6300,6900,6300], render, update});
+  overviewDemos.add({figure, steps, durations:[5100,5100,6500,6500,6300], render, update});
 })();

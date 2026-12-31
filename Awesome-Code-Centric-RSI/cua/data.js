@@ -6,7 +6,7 @@ window.SITE_DATA = {
     "world": "Digital World",
     "hub_repo": "https://github.com/cjfcsjt/Awesome-Code-Centric-RSI",
     "hub_pages": "https://cjfcsjt.github.io/Awesome-Code-Centric-RSI/",
-    "survey_title": "Recursive Self-Improvement Through Code: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds",
+    "survey_title": "Code-Centric Recursive Self-Improvement: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds",
     "headline_en": "Can Agents Rewrite<br/><em>How They Use Computers?</em>",
     "headline_zh": "智能体能否重写<br/><em>自己操作电脑与探索的方式？</em>",
     "lead_en": "Digital counterpart to RUA: mapping both native GUI action-loop self-evolution (OS, web, mobile) and hybrid code/skill-program CUA harnesses.",
