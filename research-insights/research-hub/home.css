@@ -628,15 +628,16 @@ html[lang=en] #insight-title{font:610 clamp(28px,3.5cqw,46px)/1.07 var(--serif);
 .rs-body .op-group ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;align-items:start;align-self:center;margin:1.22em 0 .48em}
 .rs-body .cycle-stage{position:relative;text-align:left;min-width:0}
 .rs-body .op-node{display:flex;align-items:center;height:2.07em;margin-bottom:.68em;gap:.62em}
-.rs-body .op-node span{display:grid;place-items:center;width:1.86em;height:1.86em;color:var(--hue);background:var(--soft);border:1.5px solid currentColor;border-radius:50%;font:665 1.08em/1 var(--face);font-variant-numeric:tabular-nums;box-shadow:0 0 0 0 var(--soft)}
+.rs-body .op-node>span{display:grid;place-items:center;width:1.86em;height:1.86em;color:var(--hue);background:var(--soft);border:1.5px solid currentColor;border-radius:50%;font:665 1.08em/1 var(--face);font-variant-numeric:tabular-nums;box-shadow:0 0 0 0 var(--soft)}
 .rs-body .op-node i{display:block;position:relative;margin-right:.78em;height:2px;background:#b7c7de;flex:1}
 .rs-body .op-node i:before{content:"";position:absolute;inset:0;background:var(--hue);transform:scaleX(var(--advance,0));transform-origin:left}
 .rs-body .op-node i:after{content:"";position:absolute;right:0;top:50%;width:.38em;height:.38em;transform:translateY(-50%) rotate(45deg);border:solid #a1b3cb;border-width:2px 2px 0 0}
 .rs-body [data-step="4"] .op-node i{display:none}
 .rs-body .cycle-stage strong{display:block;font:680 1.24em/1.26 var(--face);color:var(--ink)}
+.rs-body .cycle-stage .op-annotation{display:block;font:660 1.04em/1.4 var(--face);color:var(--hue)}
 .rs-body .cycle-stage p{font-size:.99em;margin-top:.32em;line-height:1.49;text-wrap:pretty}
-.rs-body .cycle-stage[data-lit] .op-node span{background:var(--hue);border-color:var(--hue);color:#fff}
-.rs-body .cycle-stage[data-current] .op-node span{box-shadow:0 0 0 .32em var(--soft)}
+.rs-body .cycle-stage[data-lit] .op-node>span{background:var(--hue);border-color:var(--hue);color:#fff}
+.rs-body .cycle-stage[data-current] .op-node>span{box-shadow:0 0 0 .32em var(--soft)}
 .rs-body .cycle-stage[data-current] strong{color:var(--hue)}
 .rs-body .cycle-stage[data-passed] .op-node i:after{border-color:var(--hue)}
 .op-return{position:relative;grid-column:1/-1;height:3em;margin:.22em 13% 0 9%;display:grid;justify-items:center;align-items:end}
@@ -713,7 +714,7 @@ html[lang=en] #insight-title{font:610 clamp(28px,3.5cqw,46px)/1.07 var(--serif);
 .rs-body .gain-slider{position:absolute;z-index:3;inset:0;width:100%;height:100%;padding:0;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
 .obj-plot:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:5px}
 @media (prefers-reduced-motion:no-preference){
- .rs-body .op-node span{transition:background-color .32s,box-shadow .33s ease,color .25s}
+ .rs-body .op-node>span{transition:background-color .32s,box-shadow .33s ease,color .25s}
  .rs-body .cycle-stage strong{transition:color .28s}
 }
 /* Short and narrow speaking windows use the same figure, stacked in reading order. */
@@ -743,7 +744,7 @@ html[lang=en] #insight-title{font:610 clamp(28px,3.5cqw,46px)/1.07 var(--serif);
  .rs-body .op-question{font-size:.994em;margin-top:.27em;line-height:1.35}
  .rs-body .op-group ol{margin:.85em 0 .08em}
  .rs-body .op-node{height:1.86em;margin-bottom:.47em;font-size:.9em}
- .rs-body .cycle-stage strong{font-size:1.15em}
+ .rs-body .cycle-stage strong{font-size:1.2em}
  .rs-body .cycle-stage p{margin-top:.19em;line-height:1.34}
  .rs-body .op-return{margin-top:.12em;height:2.55em}
  .rs-body .op-shift,.rs-body .obj-chart{padding-top:.7em}
@@ -779,12 +780,9 @@ html[lang=en] #insight-title{font:610 clamp(28px,3.5cqw,46px)/1.07 var(--serif);
  .rs-body .op-group+.op-group{margin-top:1.05em}
  .rs-body .op-question{margin-top:.24em}
  .rs-body .op-group ol{margin-top:.68em;gap:1em}
- .rs-body .cycle-stage{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.3em .57em}
- .rs-body .op-node{margin:0}
+ .rs-body .op-node{margin:0 0 .38em;font-size:.98em}
  .rs-body .op-node i{display:none}
- .rs-body .cycle-stage p{grid-column:1/-1;font-size:1em;text-wrap:balance}
- .rs-body .cycle-stage p br{display:none}
- html[lang=en] .rs-body .cycle-stage p br{display:block}
+ .rs-body .cycle-stage p{font-size:1em;text-wrap:pretty}
  .rs-body .op-return{margin:.43em 0 0}
  .rs-body .op-return>span{font-size:.92em}
  .rs-body .op-shift{padding:.84em 0 .44em}
@@ -795,7 +793,7 @@ html[lang=en] #insight-title{font:610 clamp(28px,3.5cqw,46px)/1.07 var(--serif);
  .gain-heading .gain-controls,.rs-body .gain-pointer,.rs-body .gain-state,.rs-body .drag-hint,.rs-body .gain-slider,.rs-body .return-trace{display:none!important}
  #insights{break-before:page;break-inside:avoid}
  .rs-body{print-color-adjust:exact;break-inside:avoid}
- .rs-body .cycle-stage .op-node span{box-shadow:none!important}
+ .rs-body .cycle-stage .op-node>span{box-shadow:none!important}
 }
 
 .rs-body .gain-state{font-variant-numeric:tabular-nums}
@@ -837,7 +835,7 @@ html[lang=en] #insight-title{font:610 clamp(28px,3.5cqw,46px)/1.07 var(--serif);
  .rs-body .op-role p{margin-top:.15em}
  .rs-body .op-question{margin-top:.26em}
  .rs-body .op-group ol{margin:.8em 0 .25em}
- .rs-body .op-node{margin-bottom:.4em}
+ .rs-body .op-node{margin-bottom:.52em}
  .rs-body .op-return{height:2.55em;margin-top:.06em}
  .rs-body .op-return>span{line-height:1.9}
  .rs-body .op-retest{padding-block:.6em .67em}
@@ -859,3 +857,14 @@ html[lang=en] #insight-title{font:610 clamp(28px,3.5cqw,46px)/1.07 var(--serif);
 }
 
 @container(min-width:810px){.rs-body .op-delta{display:block}}
+
+html[lang=en] .rs-body .op-group ol{align-self:start}
+html[lang=en] .rs-body .cycle-stage{padding-right:.6em}
+html[lang=en] .rs-body .op-node{gap:.38em}
+html[lang=en] .rs-body .op-node strong{font-size:1em}
+html[lang=en] .rs-body .cycle-stage .op-annotation{font-size:.98em}
+html[lang=en] .rs-body .op-node i{margin-right:.27em}
+@container(max-width:660px){
+ html[lang=en] .rs-body .cycle-stage{padding-right:.25em}
+ html[lang=en] .rs-body .op-node i{display:none}
+}
