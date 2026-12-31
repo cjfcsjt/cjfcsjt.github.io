@@ -878,3 +878,35 @@ html[lang=en] .rs-body .op-node i{margin-right:.27em}
 @container(max-width:320px){
  html[lang=en] #insights .gain-heading .pref-picker{font-size:13px}
 }
+
+/* Reuse the blue admission rule and the green weight in the definition of D_t(p). */
+.pref-hint i,.rs-body .op-annotation i,.rs-body .op-gain p i{font:italic 1.1em/1 var(--math)}
+.rs-body .op-annotation sub,.rs-body .op-behavior p sub{font:italic .68em/0 var(--math)}
+.rs-body .op-goal .pref-score{display:flex;align-items:center;gap:1.1em;flex-wrap:wrap;row-gap:.12em}
+.rs-body .pref-score .op-math{font-size:1.18em;line-height:1.15;color:#183e83}
+.rs-body .pref-score .op-math+.op-math{border-left:1px solid var(--rule);padding-left:.92em}
+.rs-body .pref-score .op-math i,.rs-body .step-math [data-policy] i{font-size:1em;color:inherit}
+.rs-body .op-math.step-math,.rs-body .op-math.solver-loss{display:block;line-height:1.12;font-size:1.19em;margin:0 0 .23em}
+.rs-body .selected-rule{color:#234fba}
+.rs-body .weight-rule{color:#007662}
+.rs-body .op-behavior .data-rule{display:grid;grid-template-columns:auto auto 1fr;column-gap:.22em;font-size:1.19em;line-height:1.29;letter-spacing:-.008em;margin-top:.13em}
+.rs-body .op-behavior .data-rule [data-policy] sub{font-size:.65em;margin-inline:.045em .13em}
+.rs-body .op-behavior h3 .cutoff{white-space:nowrap;font-size:.76em;font-weight:500;margin:0}
+.rs-body .op-behavior h3 .cutoff .op-math{display:inline;color:inherit;font-size:1.1em}
+.rs-body .op-math sub.expect-over{font-size:.61em}
+.rs-body .op-math sub.expect-over sub{font-size:.76em}
+.rs-body .pref-score .op-math{letter-spacing:-.012em}
+.rs-body .op-behavior .data-rule i{font-size:1em}
+.rs-body .op-goal .obj-formula{gap:.27em}
+@container (min-width:510px) and (max-width:809px){
+ .rs-body .op-goal .pref-score{grid-column:1/-1;justify-content:center;margin:.35em auto}
+ .rs-body .op-behavior .data-rule{font-size:clamp(13.4px,2.6cqw,18px)}
+}
+@container(max-width:509px){
+ .rs-body .op-goal .pref-score{justify-content:center}
+ .rs-body .op-behavior .data-rule{font-size:clamp(14px,5.38cqw,20px)}
+}
+@container(max-width:328px){
+ .rs-body .pref-score .op-math{font-size:1.06em}
+ .rs-body .op-math.solver-loss{font-size:1.1em}
+}
