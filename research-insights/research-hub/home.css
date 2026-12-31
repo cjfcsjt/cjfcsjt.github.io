@@ -1029,48 +1029,61 @@ html[lang=en] #insights #insight-title{font:620 clamp(23px,2.62cqw,30px)/1.18 va
 #insights .gain-controls{gap:.26em}
 #insights .gain-heading .pref-picker{gap:.55em}
 #insights .gain-heading button{padding:.46em .61em}
-#insights .rs-body :is(.pair-titles,.level-pair,.op-loop,.op-inner,.rounds,.taylor){
- display:grid;grid-template-columns:var(--cols);column-gap:var(--gap);align-items:start
+/* The left column defines both objectives. The right column runs one training cycle. */
+#insights .rs-body :is(.method-columns,.op-inner,.rounds,.taylor){
+ display:grid;grid-template-columns:var(--cols);column-gap:var(--gap);align-items:start;background:var(--midline)
 }
-#insights .rs-body :is(.level-pair,.op-loop,.op-inner,.rounds,.taylor-main,.alignment-view,.details-body)>*{min-width:0}
-#insights .rs-body .op-goal{display:block;margin:0;padding:0}
-#insights .pair-titles{padding:var(--pad) 0 .15em}
-#insights .pair-titles h3{font-size:clamp(18px,1.96cqw,22px)}
-#insights .level-pair{padding:.98em 0 1.05em;position:relative}
-#insights .outer-pair{--color:var(--blue)}
-#insights .inner-pair{--color:var(--teal);border-top:1px dashed var(--hair)}
-#insights .level-pair>div{margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 4;align-self:stretch;align-items:center}
-#insights .level-pair h4,#insights .op-role h4{color:var(--color);font:675 1.095em/1.45 var(--face);display:flex;align-items:baseline;gap:.65em;letter-spacing:0}
-#insights .level-pair h4 small{margin:0;color:var(--text);font-size:.87em;font-weight:500}
-#insights .level-pair .op-math{font-size:var(--mathsize);line-height:1.26;letter-spacing:0}
-#insights .level-pair .op-math sub sub{font-size:.77em}
-#insights .level-pair :is(.obj-formula,.level-math){color:var(--ink);padding:.56em 0 .82em;gap:.36em;justify-content:start;grid-area:auto}
-#insights .role-line,#insights .op-goal .pref-score{margin:0;display:flex;align-items:baseline;gap:.33em;font-size:var(--mathsize);line-height:1.36;justify-content:start;flex-wrap:wrap;color:var(--ink)}
+#insights .rs-body :is(.method-columns,.op-inner,.rounds,.taylor-main,.alignment-view,.details-body)>*{min-width:0}
+#insights .rs-body .method-columns{padding:var(--pad) 0;align-items:stretch}
+#insights .method-columns :is(.op-goal,.op-loop){display:block;padding:0;border:0;margin:0;grid-area:auto}
+#insights .method-columns h3{font-size:clamp(17px,1.95cqw,22px);line-height:1.27;letter-spacing:-.025em;margin:0 0 .85em}
+#insights .method-columns h3 small{font-size:.68em;letter-spacing:0;white-space:nowrap;color:#566a83}
+#insights .method-columns h4{display:flex;align-items:baseline;font:680 1.1em/1.4 var(--face);letter-spacing:0;gap:.6em;color:var(--ink)}
+#insights .method-columns h4 small{font-size:.84em;font-weight:515;color:#526783;margin:0}
+#insights .method-columns .op-math{font-size:var(--mathsize);line-height:1.25;letter-spacing:0}
+#insights .method-columns p{font-size:.97em;line-height:1.57;margin:.45em 0 0}
+#insights .method-columns .objective-side p{margin-top:.56em}
+#insights .method-columns .inner-objective{margin-top:1.38em;border-top:1px dashed var(--hair);padding-top:1.26em}
+#insights .method-columns .op-goal .obj-formula{gap:.35em;justify-content:start;grid-area:auto;padding:.65em 0 .95em}
+#insights .op-goal .pref-score{margin:0;display:flex;align-items:baseline;gap:.32em;justify-content:start;flex-wrap:wrap}
 .sum-under{display:inline-block;position:relative;font-size:1.1em;line-height:1.13;vertical-align:-.02em}
 #insights .sum-under sub{position:absolute;left:50%;top:109%;transform:translateX(-50%);margin:0;font-size:.57em}
-#insights .level-pair p{font-size:.98em;margin:.95em 0 0;align-self:start;text-wrap:pretty}
-#insights .role-line{gap:.3em .72em}
-#insights .role-line .op-math{color:var(--color);font-size:1em}
-#insights .role-line>span+span{font-size:clamp(13px,1.27cqw,14px);color:var(--text)}
-#insights .inner-min .loss-min{display:inline-block;position:relative;margin-right:.1em}
+#insights .objective-side .role-line{display:flex;align-items:baseline;gap:.24em .82em;flex-wrap:wrap;margin-top:.36em}
+#insights .objective-side .role-line>span+span{color:var(--text);font:465 .92em/1.5 var(--face)}
+#insights .objective-side .role-line .op-math{font-size:1.24em}
+#insights .op-goal .outer-objective .metric-def{margin-top:1.08em}
+#insights .inner-min{padding:.66em 0 .96em}
+#insights .inner-min .loss-min{display:inline-block;position:relative;margin-right:.12em}
 #insights .inner-min .loss-min sub{position:absolute;top:105%;left:50%;transform:translateX(-50%);margin:0}
-#insights .inner-pair .level-update{color:#055f55}
-#insights :is(.op-goal,.op-loop,.op-inner,.rounds,.taylor){background:var(--midline)}
+#insights .op-goal .inner-objective .inner-result{margin-top:.92em}
 #insights .op-loop:before,#insights .op-shift:before{display:none}
-#insights .rs-body :is(.op-loop,.op-inner,.rounds){border-top:1px solid var(--hair);padding:var(--pad) 0}
-#insights .rs-body .op-loop{grid-template-rows:auto auto 1fr}
-#insights .op-loop .op-group{display:grid;grid-template-rows:subgrid;grid-row:span 3;align-self:stretch}
-#insights .op-loop h3 small{color:var(--hue)}
-#insights .op-loop .op-question{margin:.32em 0 0;font-weight:480;color:var(--text)}
-#insights .op-group ol{margin:.75em 0 0;display:grid;grid-template-columns:1fr;align-self:start;gap:.52em}
-#insights .op-loop .cycle-stage{padding:0;display:grid;grid-template-columns:max-content 1fr;column-gap:.95em;row-gap:.18em;align-items:baseline}
-#insights .op-node{grid-row:span 2;display:flex;align-items:center;gap:.56em;margin:0;font-size:1em;height:auto}
-#insights .op-node i{display:none}
-#insights .op-node>span{width:1.64em;height:1.64em;font-size:.92em;align-self:center}
-#insights .op-node strong{font-size:1.03em}
-#insights .cycle-stage .op-annotation{font-size:.98em;line-height:1.52}
-#insights .op-loop .cycle-stage p{margin:0;line-height:1.48;font-size:.95em;min-height:1.56em}
-#insights .op-loop .cycle-stage .op-math{display:inline-block;font-size:1.22em;margin:0 .75em 0 0;line-height:1.28}
+#insights .method-columns .op-loop{display:flex;flex-direction:column}
+#insights .op-loop .op-role{margin:0}
+#insights .op-loop .op-training{margin-top:.88em}
+#insights .op-loop .nowrap{white-space:nowrap}
+#insights .method-columns .op-group{display:flex;flex-direction:column;justify-content:center;flex-grow:1}
+html[lang=en] #insights .op-loop .cycle-stage{grid-template-columns:7.7em minmax(0,1fr)}
+#insights .op-loop .op-role h4 .op-math{margin-left:auto;color:var(--ink);font-size:1.09em}
+#insights .op-loop .op-role h4 sub sub{font-size:.8em}
+#insights .op-loop .op-role p{margin-top:.22em;text-wrap:pretty}
+#insights .op-loop .op-group{position:relative;margin-top:.95em}
+#insights .op-loop .op-group h4{color:var(--hue);font-size:1.025em}
+#insights .op-loop .op-group h4 small{color:inherit;font-size:.84em}
+#insights .op-loop .op-question{margin:.16em 0 .38em;font-weight:550;line-height:1.44;padding:0;color:var(--ink)}
+#insights .op-loop ol{display:grid;grid-template-columns:minmax(0,1fr);align-self:stretch;gap:.48em;margin:0;position:relative}
+#insights .op-loop .cycle-stage{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.85em;align-items:baseline;padding:0}
+#insights .op-loop .cycle-stage:first-child:before{content:"";width:1.5px;position:absolute;top:1.4em;bottom:-.67em;left:.735em;background:var(--hair)}
+#insights .op-loop .cycle-stage[data-passed]:first-child:before{background:var(--hue)}
+#insights .op-loop .op-node{margin:0;gap:.55em;height:auto;position:relative;font-size:1em}
+#insights .op-loop .op-node>span{width:1.67em;height:1.67em;font-size:.91em}
+#insights .op-loop .op-node strong{font-size:1em}
+#insights .op-loop .cycle-stage .op-annotation{display:block;font:465 .949em/1.57 var(--face);color:var(--text);text-wrap:pretty}
+#insights .op-loop .cycle-stage .op-math{font-size:1.16em;line-height:1}
+#insights .op-loop .cycle-stage .op-math i{font-size:1em}
+#insights .op-loop .cycle-stage .op-math sub{font-size:.7em}
+#insights .op-loop .workflow-retest{margin:.9em 0 0;padding:.58em .82em;border-left:2px solid #73ad9e;background:#eff8f5;color:#205b50;font-size:.924em}
+#insights [data-scene=return] .workflow-retest{background:#dcf5ec;border-color:var(--teal)}
+#insights .rs-body :is(.op-inner,.rounds){border-top:1px solid var(--hair);padding:var(--pad) 0}
 #insights .op-inner{box-shadow:none}
 #insights .op-inner :is(.op-behavior,.op-derivative){display:grid;grid-template-rows:subgrid;grid-row:span 4;grid-template-columns:minmax(0,1fr);align-self:stretch;row-gap:0;width:auto;justify-self:stretch}
 #insights .op-inner h3{row-gap:.23em}
@@ -1155,22 +1168,17 @@ html[lang=en] #insights .term-weight{min-width:2.23em}
  #insights .gain-heading .gain-controls button{padding:.46em}
  #insights .gain-heading .pref-picker .pref-hint{display:none}
  #insights .op-loop .cycle-stage{column-gap:.68em}
- #insights .op-goal .level-pair :is(.obj-formula,.level-math){font-size:var(--mathsize)}
  #insights .op-inner h3{gap:.1em .42em}
  #insights .op-inner .op-derivative>p{font-size:.93em}
  #insights .op-inner .batch-grad .op-math{font-size:1.15em}
- #insights .rs-body .op-group .op-math{font-size:1.17em;margin-right:.55em}
  #insights .obj-chart figcaption small{margin-left:.45em}
  #insights .rs-body .obj-chart .gain-state{font-size:13px}
  #insights .term small{font-size:.68em}
 }
 @container(min-width:700px) and (max-width:809px){
  #insights .rs-body{--gap:30px;--mathsize:2.28cqw}
- #insights .level-pair>div{grid-template-rows:subgrid}
  #insights .role-line>span+span{font-size:12.7px}
- #insights .op-group h3 small{font-size:12px}
  #insights .op-loop .cycle-stage{column-gap:.55em}
- #insights .op-loop .cycle-stage p{font-size:.925em}
  #insights .op-inner .op-behavior .data-rule{grid-column:1}
  #insights .op-inner .op-derivative .grad-lines{column-gap:.23em;justify-content:start}
  #insights .op-inner .coef-demo{margin-top:0;padding:.84em}
@@ -1188,19 +1196,15 @@ html[lang=en] #insights .term-weight{min-width:2.23em}
  #insights .gain-heading .pref-picker .pref-hint{display:inline}
  #insights .rs-tools{gap:.6em;margin-bottom:.18em}
  #insights .rs-tools .kicker,#insights :is(.taylor-jump,#insight-note){font-size:13px}
- #insights .rs-body :is(.level-pair,.op-loop,.op-inner,.rounds,.taylor,.details-body){display:block}
- #insights .rs-body .pair-titles{display:block;padding:.9em 0 0}
- #insights .pair-titles h3+h3{display:none}
- #insights .level-pair>div{display:block}
- #insights .level-pair .op-role{margin-top:1.13em;border-left:2px solid var(--color);padding-left:.86em}
- #insights .level-pair .op-role h4{font-size:1.05em}
- #insights .level-pair .op-role p{margin-top:.52em}
- #insights .level-pair .op-role .level-math{padding:.42em 0}
- #insights .level-pair :is(.obj-formula,.level-math){padding:.52em 0 .87em}
- #insights .level-pair .role-line{column-gap:.68em}
- #insights .op-loop .op-group{display:block}
- #insights .op-loop .op-group+.op-group{margin-top:1.34em}
+ #insights .rs-body :is(.method-columns,.op-inner,.rounds,.taylor,.details-body){display:block}
+ #insights .method-columns .op-loop{margin-top:1.45em;padding-top:1.45em;border-top:1px solid var(--hair)}
+ #insights .method-columns h3{font-size:clamp(17px,4.5cqw,20px);margin-bottom:.8em}
+ #insights .method-columns .op-loop h4{flex-wrap:wrap;row-gap:.23em}
+ #insights .op-loop .op-group+.op-group{margin-top:1.2em}
+ #insights .op-loop .op-role h4 .op-math{font-size:1em}
+ #insights .op-loop .op-role h4 small{display:inline}
  #insights .op-loop .op-question{padding:0}
+ html[lang=en] #insights .op-loop .cycle-stage{grid-template-columns:max-content 1fr}
  #insights .op-loop ol{gap:.8em}
  #insights .op-inner :is(.op-derivative,.op-behavior){display:block}
  #insights .op-inner .op-derivative{margin-top:1.36em}
@@ -1219,7 +1223,9 @@ html[lang=en] #insights .term-weight{min-width:2.23em}
 }
 @container(max-width:509px){
  #insights .gain-heading .pref-picker .pref-hint{display:none}
- #insights .op-goal .obj-formula{gap:.27em;font-size:5.24cqw}
+ #insights .method-columns .op-goal .obj-formula{gap:.27em}
+ #insights .method-columns h3 small{font-size:.72em}
+ #insights .op-loop .cycle-stage{gap:.6em}
  #insights .rs-body .op-inner :is(.batch-grad,.coef-demo){padding:.82em}
  #insights .op-inner .coef-demo>[data-policy]{gap:.68em}
  #insights .op-inner .coef-item{font-size:.9em}
@@ -1236,8 +1242,10 @@ html[lang=en] #insights .term-weight{min-width:2.23em}
  #insights .rs-body{--mathsize:5.02cqw}
  #insights .op-inner .coef-item{font-size:.84em}
  #insights .op-inner h3 small{font-size:.76em}
- #insights .op-loop .cycle-stage{column-gap:.6em}
- #insights .op-loop .op-group h3 small{font-size:.7em;margin-left:.36em}
+ #insights .method-columns h3 small{display:block;margin:.25em 0 0}
+ #insights .op-loop .op-role h4 small{display:inline}
+ #insights .op-loop .op-role h4 .op-math{font-size:.92em}
+ #insights .op-loop .op-role h4{column-gap:.38em}
  html[lang=en] #insights .gain-heading .pref-picker button{padding:.46em .24em;font-size:12px}
  html[lang=en] #insights .gain-heading .gain-controls button{padding:.27em}
  html[lang=en] #insights .gain-heading .gain-controls{gap:0}
@@ -1247,5 +1255,5 @@ html[lang=en] #insights .term-weight{min-width:2.23em}
  #insights .gain-heading{position:static}
  #insights .taylor-jump,#insights .gain-controls{display:none}
  #insights .rs-body,#insights{break-inside:auto}
- #insights :is(.level-pair,.op-loop,.op-inner,.taylor-main,.alignment-view,.op-gain,.obj-chart){break-inside:avoid}
+ #insights :is(.method-columns,.op-inner,.taylor-main,.alignment-view,.op-gain,.obj-chart){break-inside:avoid}
 }
