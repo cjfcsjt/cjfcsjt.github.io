@@ -347,6 +347,42 @@
     color: var(--accent-dark);
     text-decoration-color: var(--accent-dark);
   }
+  .hero-lead a.org-inline {
+    display: inline;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .hero-lead a.org-inline span {
+    text-decoration: underline;
+    text-decoration-color: rgba(30, 50, 7, 0.35);
+    text-underline-offset: 3px;
+    transition: color 0.16s, text-decoration-color 0.16s;
+  }
+  .hero-lead a.org-inline:hover span {
+    color: var(--accent-dark);
+    text-decoration-color: var(--accent-dark);
+  }
+  .org-logo {
+    display: inline-block;
+    width: auto;
+    margin-right: 0.28em;
+  }
+  .org-logo-xgen {
+    height: 0.86em;
+    width: 0.86em;
+    border-radius: 4px;
+    object-fit: cover;
+    vertical-align: -0.13em;
+  }
+  .org-logo-tencent {
+    height: 0.68em;
+    vertical-align: -0.02em;
+    margin-right: 0.26em;
+  }
+  .org-logo-shlab {
+    height: 0.72em;
+    vertical-align: -0.04em;
+  }
 
   .hero-meta {
     margin-top: 22px;
@@ -1286,7 +1322,6 @@
 
     <div class="nav-links" id="nav-links">
       <a href="#top" class="active" data-sec="top"><span class="nav-dot"></span>About</a>
-      <a href="#experience" data-sec="experience"><span class="nav-dot"></span>Experience</a>
       <a href="#publications" data-sec="publications"><span class="nav-dot"></span>Publications</a>
       <a href="#news" data-sec="news"><span class="nav-dot"></span>News</a>
     </div>
@@ -1318,7 +1353,7 @@
           </h1>
 
           <p class="hero-lead">
-            I am a Ph.D. student at <a href="https://www.polyu.edu.hk/" target="_blank" rel="noopener">The Hong Kong Polytechnic University (PolyU)</a>, advised by <a href="https://www4.comp.polyu.edu.hk/~csqli/" target="_blank" rel="noopener">Prof. Qing Li</a> (IEEE Fellow), <a href="http://www.cbsr.ia.ac.cn/users/zlei/" target="_blank" rel="noopener">Prof. Zhen Lei</a> (IEEE Fellow), and <a href="https://zhaoxiangzhang.net/" target="_blank" rel="noopener">Prof. Zhaoxiang Zhang</a> (Changjiang Scholar). Previously, I interned on the post-training team at <a href="https://www.shlab.org.cn/" target="_blank" rel="noopener">Shanghai AI Laboratory</a> and at Tencent Game AI Lab (Qingyun Program), and earned my M.S. from Nanjing University and B.S. from Shandong University.
+            I am a Ph.D. student at <a href="https://www.polyu.edu.hk/" target="_blank" rel="noopener">The Hong Kong Polytechnic University (PolyU)</a>, advised by <a href="https://www4.comp.polyu.edu.hk/~csqli/" target="_blank" rel="noopener">Prof. Qing Li</a> (IEEE Fellow), <a href="http://www.cbsr.ia.ac.cn/users/zlei/" target="_blank" rel="noopener">Prof. Zhen Lei</a> (IEEE Fellow), and <a href="https://zhaoxiangzhang.net/" target="_blank" rel="noopener">Prof. Zhaoxiang Zhang</a> (Changjiang Scholar). Previously, I interned at <a class="org-inline" href="https://x.com/XGEN_labs" target="_blank" rel="noopener"><img class="org-logo org-logo-xgen" src="assets/img/logos/xgen.png" alt="" aria-hidden="true"><span>XGEN</span></a>, <a class="org-inline" href="https://www.tencent.com/" target="_blank" rel="noopener"><img class="org-logo org-logo-tencent" src="assets/img/logos/tencent_en.png" alt="Tencent"><span>Game AI Lab</span></a>, and <a class="org-inline" href="https://www.shlab.org.cn/" target="_blank" rel="noopener"><img class="org-logo org-logo-shlab" src="assets/img/logos/shlab.png" alt="" aria-hidden="true"><span>Shanghai AI Laboratory</span></a>, and earned my M.S. from Nanjing University and B.S. from Shandong University.
           </p>
 
           <div class="hero-meta">
@@ -1369,8 +1404,7 @@
         <div>
           <div class="toc-title">On this page</div>
           <ul class="toc-list" id="toc-list">
-            <li><a href="#experience" class="active" data-sec="experience"><span class="toc-dot"></span>Experience</a></li>
-            <li><a href="#publications" data-sec="publications"><span class="toc-dot"></span>Selected Publications</a></li>
+            <li><a href="#publications" class="active" data-sec="publications"><span class="toc-dot"></span>Selected Publications</a></li>
             <li><a href="#news" data-sec="news"><span class="toc-dot"></span>News &amp; Updates</a></li>
           </ul>
         </div>
@@ -1398,31 +1432,7 @@
       <!-- MAIN READING COLUMN -->
       <main class="main-col">
 
-        <!-- SECTION 1: EXPERIENCE -->
-        <section id="experience" class="section-block">
-          <div class="sec-eyebrow">Experience</div>
-          <h2 class="sec-heading">Industry &amp; research lab experience</h2>
-
-          <div class="exp-list">
-            <div class="exp-row">
-              <div class="exp-period">Jan 2026 – May 2026</div>
-              <div>
-                <div class="exp-org">Tencent, LightSpeed Studios · Game AI Lab</div>
-                <div class="exp-role">Research Intern (Qingyun Program) · Shenzhen</div>
-              </div>
-            </div>
-
-            <div class="exp-row">
-              <div class="exp-period">Feb 2025 – Oct 2025</div>
-              <div>
-                <div class="exp-org">Shanghai AI Laboratory · Post-training Team</div>
-                <div class="exp-role">Research Intern (with Wenwei Zhang &amp; Kai Chen) · Shanghai</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- SECTION 4: SELECTED PUBLICATIONS -->
+        <!-- SECTION 1: SELECTED PUBLICATIONS -->
         <section id="publications" class="section-block">
           <div class="pub-header-row">
             <div>
@@ -1706,7 +1716,6 @@
         <h4>Sections</h4>
         <ul>
           <li><a href="#top">About</a></li>
-          <li><a href="#experience">Experience</a></li>
           <li><a href="#publications">Publications</a></li>
           <li><a href="#news">News</a></li>
         </ul>
@@ -1885,14 +1894,14 @@ function syncTopState() {
   if (y < 260) {
     setActiveNav('top');
     document.querySelectorAll('#toc-list a').forEach(a => {
-      a.classList.toggle('active', a.dataset.sec === 'experience');
+      a.classList.toggle('active', a.dataset.sec === 'publications');
     });
   }
 }
 window.addEventListener('scroll', syncTopState, { passive: true });
 syncTopState();
 
-const sections = ['experience', 'publications', 'news'];
+const sections = ['publications', 'news'];
 const observer = new IntersectionObserver(entries => {
   if (window.scrollY < 260) return;
   entries.forEach(entry => {
