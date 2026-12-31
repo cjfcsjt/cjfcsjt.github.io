@@ -483,14 +483,6 @@ html[lang=en] .entry .brief>div{grid-template-columns:5em minmax(0,1fr)}
 .ms-body sub{font-size:.69em;line-height:0}
 .ms-formula{display:flex;align-items:center;justify-content:center;gap:1.25em;flex-wrap:wrap;margin:.6em 0 var(--gap);background:#f2f6ff;padding:.68em .42em;color:#153f92;font:400 clamp(23px,2.45vw,30px)/1.25 "Cambria Math","Times New Roman",serif}
 .ms-formula sub{font-style:italic}
-.ms-max,.ms-constraints,.ms-constraints span{white-space:nowrap}
-.ms-max{display:flex;align-items:baseline;gap:.38em}
-.ms-max>span:first-child{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}
-.ms-max small{font-size:.56em}
-.ms-constraints{font-size:.86em;display:flex;gap:1.1em;align-items:center;color:#25436d;border-left:1px solid #bdcce7;padding-left:1.3em}
-.ms-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,3.3vw,46px)}
-.ms-pair>div:first-child h3{color:#234fba}
-.ms-pair>div:last-child h3{color:#006d61}
 .ms-example{margin-top:var(--gap);border-top:1px solid #d3deed;padding-top:var(--gap)}
 .ms-example table{border-collapse:collapse;text-align:center;width:100%;font-variant-numeric:tabular-nums;margin-bottom:.74em;line-height:1.35}
 .ms-example caption{text-align:left;color:#506581;margin:0 0 .78em;font-size:.91em}
@@ -502,12 +494,7 @@ html[lang=en] .entry .brief>div{grid-template-columns:5em minmax(0,1fr)}
 .ms-example .ms-first{color:#204fb9;background:#edf3ff;font-weight:740}
 .ms-example .ms-best{color:#006958;background:#ddf6ee;font-weight:740}
 .ms-body .ms-conclusion{margin-top:var(--gap);padding-left:.85em;border-left:3px solid var(--digital)}
-@media(max-width:800px){
- .ms-formula{flex-direction:column;gap:.45em}
- .ms-constraints{border:0;padding:0;font-size:.91em}
-}
 @media(max-width:650px){
- .ms-pair{grid-template-columns:1fr;gap:var(--gap)}
  .ms-example :is(th,td){padding:.42em .28em}
  .ms-example th{font-size:.89em}
  .ms-example thead th{width:25%}
@@ -515,7 +502,6 @@ html[lang=en] .entry .brief>div{grid-template-columns:5em minmax(0,1fr)}
 }
 @media(max-width:450px){
  .ms-formula{font-size:clamp(20px,5.6vw,24px)}
- .ms-constraints{white-space:normal;gap:.7em;flex-wrap:wrap;justify-content:center}
  .ms-example table{table-layout:fixed}
  .ms-example th{overflow-wrap:anywhere}
 }
@@ -526,7 +512,6 @@ html[lang=en] .entry .brief>div{grid-template-columns:5em minmax(0,1fr)}
  .rs-body .op-return>span{font-size:clamp(12px,3.65vw,16px)}
  .rs-body .op-role h4{gap:.22em;flex-wrap:wrap}
  .ms-example th{padding-inline:.12em}
- .ms-formula .ms-constraints{column-gap:.72em;white-space:normal;flex-wrap:wrap}
  #multistage .ms-formula{font-size:clamp(19px,5.2vw,23px)}
  .rs-body .obj-chart .curve-name{font-size:.88em}
  .rs-body .op-role h4 small{font-size:.72em}
@@ -616,7 +601,15 @@ html[lang=en] #insight-title{font:610 clamp(28px,3.5cqw,46px)/1.07 var(--serif);
 .rs-body .op-goal>p{margin-top:.35em;text-wrap:balance}
 .rs-body .obj-formula{display:flex;width:100%;gap:.34em;align-items:baseline;color:#14376e;font-size:1.45em;line-height:1.28;padding:.47em 0 .52em}
 .obj-formula .obj-max{display:inline-block;font-size:.87em;position:relative}
-.rs-body .obj-max sub{font-style:normal;font-size:.83em;position:absolute;top:89%;left:50%;transform:translateX(-50%)}
+.obj-max .obj-choices{font-size:.67em;position:absolute;top:96%;left:50%;transform:translateX(-50%);line-height:1}
+.rs-body .obj-max{margin-inline:.23em .25em}
+.rs-body :is(.op-goal p,.op-compare) sub{font:italic .72em/0 var(--math)}
+.rs-body .op-role h4 .op-math sub sub{font-size:.78em}
+.rs-body .op-math .round-sum,.ms-body .round-sum{display:inline-grid;grid-template-columns:auto auto;vertical-align:-.18em;align-items:center;line-height:1.15}
+.round-sum>span{grid-row:1/3;grid-column:1;font-size:1.13em}
+.rs-body .op-math .round-sum :is(sub,sup),.ms-body .ms-formula .round-sum :is(sub,sup){grid-column:2;font:normal .54em/1.1 "Cambria Math","Times New Roman",serif;margin:0 .02em}
+.rs-body .op-math .round-sum sup,.ms-body .round-sum sup{grid-row:1}
+.rs-body .op-math .round-sum sub,.ms-body .round-sum sub{grid-row:2}
 .obj-formula .obj-constraint{margin-left:.34em;font-size:.74em}
 .rs-body .op-role{margin-top:.9em}
 .rs-body .op-role h4{display:flex;align-items:baseline;font:690 1.26em/1.28 var(--face);letter-spacing:-.02em;color:var(--hue)}

@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Jingfan Chen · Learning to Act in Digital and Physical Worlds</title>
 <meta name="description" content="陈竞帆 · 智能体在数字与物理世界中的后训练与评测。Jingfan Chen, The Hong Kong Polytechnic University.">
-<link rel="stylesheet" href="research-hub/home.css?v=reassessment-v1"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="research-hub/home.css?v=schedule-v1"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
 </head>
 <body id="top" data-mode="web">
@@ -158,7 +158,7 @@
     <div class="page rs-frame">
      <div class="rs-tools"><div class="kicker"><span lang="zh-Hans">研究思路</span><span lang="en">Research insights</span></div>
       </div>
-     <div class="gain-heading"><h2 id="insight-title"><span lang="zh-Hans">固定预算下，如何最大化能力增益？</span><span lang="en">How can a fixed budget yield the most improvement?</span></h2><div class="gain-controls" hidden>
+     <div class="gain-heading"><h2 id="insight-title"><span lang="zh-Hans">多轮训练中，如何分配有限的预算？</span><span lang="en">How should we allocate a fixed budget across training rounds?</span></h2><div class="gain-controls" hidden>
      <button type="button" class="gain-play" aria-controls="rs-improver">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause-icon" d="M6 4h2v12H6zM12 4h2v12h-2z"/><path class="play-icon" d="M5 3L17 10L5 17z"/></svg>
       <span class="pause-icon"><span lang="zh-Hans">暂停</span><span lang="en">Pause</span></span><span class="play-icon"><span lang="zh-Hans">播放</span><span lang="en">Play</span></span></button>
@@ -169,19 +169,20 @@
      <div class="rs-body" id="rs-improver">
       <div class="op-goal">
       <h3><span lang="zh-Hans">统一目标</span><span lang="en">Objective</span><small><span lang="zh-Hans">Objective</span><span lang="en"></span></small></h3>
-      <p><span lang="zh-Hans">在训练预算 <i>B</i> 内，最大化平均得分增量。</span><span lang="en">Maximize score gain within training budget <i>B</i>.</span></p>
-      <div class="obj-formula op-math" role="math" aria-label="Maximize J of I of theta minus J of theta over I, subject to the cost of I at most B">
-        <span class="obj-max">max<sub><i>I</i></sub></span>
-        <span>[<i>J</i>(<i>I</i>(<i>θ</i>)) − <i>J</i>(<i>θ</i>)]</span>
-        <span class="obj-constraint">s.t.</span><span><i>C</i>(<i>I</i>) ≤ <i>B</i></span>
+      <p><span lang="zh-Hans">在总预算 <i>B</i> 内，最大化 <i>T</i> 轮训练后的得分增量。</span><span lang="en">Maximize the final score gain after <i>T</i> rounds within training budget <i>B</i>.</span></p>
+      <div class="obj-formula op-math" role="math" aria-label="Choose the method and budget of each round to maximize J of theta T minus J of theta zero. The sum of the round budgets from zero to T minus one cannot exceed B.">
+        <span class="obj-max">max<span class="obj-choices">{<i>I</i><sub>t</sub>, <i>b</i><sub>t</sub>}</span></span>
+        <span>[<i>J</i>(<i>θ</i><sub>T</sub>) − <i>J</i>(<i>θ</i><sub>0</sub>)]</span>
+        <span class="obj-constraint">s.t.</span>
+        <span><span class="round-sum"><span>∑</span><sup><i>T</i>−1</sup><sub><i>t</i>=0</sub></span> <i>b</i><sub>t</sub> ≤ <i>B</i></span>
       </div>
       <div class="op-role op-solver">
-       <h4>Solver <small><span lang="zh-Hans">策略模型</span><span lang="en">Policy model</span></small><span class="op-math"><i>a</i><sub>t</sub> ∼ <i>π</i><sub>θ</sub>(· | <i>h</i><sub>t</sub>)</span></h4>
-       <p><span lang="zh-Hans">根据上下文选择动作，平均得分记为 <i>J</i>(<i>θ</i>)。</span><span lang="en">Chooses actions from context. <i>J</i>(<i>θ</i>) is its mean task score.</span></p>
+       <h4>Solver <small><span lang="zh-Hans">策略模型</span><span lang="en">Policy model</span></small><span class="op-math"><i>a</i> ∼ <i>π</i><sub>θ<sub>t</sub></sub>(· | <i>h</i>)</span></h4>
+       <p><span lang="zh-Hans">根据上下文选择动作，平均得分为 <i>J</i>(<i>θ</i><sub>t</sub>)。</span><span lang="en">Chooses actions given context. <i>J</i>(<i>θ</i><sub>t</sub>) is its mean task score.</span></p>
       </div>
       <div class="op-role op-training">
-       <h4>Improver <small><span lang="zh-Hans">训练算法</span><span lang="en">Training algorithm</span></small><span class="op-math"><i>θ′</i> = <i>I</i>(<i>θ</i>)</span></h4>
-       <p class="op-why"><span lang="zh-Hans">根据任务反馈调整 Solver 的动作概率。</span><span lang="en">Uses feedback to make effective actions more likely.</span></p>
+       <h4>Improver <small><span lang="zh-Hans">训练算法</span><span lang="en">Training algorithm</span></small><span class="op-math"><i>θ</i><sub>t+1</sub> = <i>I</i><sub>t</sub>(<i>θ</i><sub>t</sub> ; <i>b</i><sub>t</sub>)</span></h4>
+       <p class="op-why"><span lang="zh-Hans">每轮用预算 <i>b</i><sub>t</sub>，按方案 <i>I</i><sub>t</sub> 更新 Solver。</span><span lang="en">Spends <i>b</i><sub>t</sub> to update the Solver with method <i>I</i><sub>t</sub>.</span></p>
       </div>
     </div>
       <div class="op-loop" role="group" aria-label="Solver and Improver Pipeline">
@@ -226,20 +227,20 @@
       </div>
       <div class="op-gain">
        <h3 id="retest-title"><span lang="zh-Hans">训练后，检验 Improver 的效果</span><span lang="en">After training, measure the gain</span>
-        <span class="op-math" role="math">Δ<i>J</i> = <i>J</i>(<i>θ′</i>) − <i>J</i>(<i>θ</i>)</span>
+        <span class="op-math" role="math">Δ<i>J</i><sub>t</sub> = <i>J</i>(<i>θ</i><sub>t+1</sub>) − <i>J</i>(<i>θ</i><sub>t</sub>)</span>
        </h3>
        <p><span lang="zh-Hans">让新旧 Solver 在相同推理预算下完成同一组未参与训练的任务。<span class="op-delta"><strong>用相同指标复测</strong>，平均分之差就是本轮增益。</span></span><span lang="en">Reassess the updated policy and its baseline on the same held-out tasks. Keep the inference budget and scoring rule fixed, then compare mean scores.</span></p>
       </div>
     </div>
       <div class="op-shift">
-     <h3><span lang="zh-Hans">预算有限，怎样比较训练方案？</span><span lang="en">Which method gains more at equal cost?</span></h3>
-     <p class="op-compare"><span lang="zh-Hans">同样的增益 Δ<i>J</i>，训练成本 Δ<i>C</i> 可能不同。<span class="op-delta">从同一个 Solver 出发，比较等额投入下的增益。</span></span><span lang="en">The same gain can come at different costs. Start with the same Solver, spend equally on each method and compare the gains.</span></p>
+     <h3><span lang="zh-Hans">本轮预算用在哪种训练上？</span><span lang="en">Which method gains more at equal cost?</span></h3>
+     <p class="op-compare"><span lang="zh-Hans">从同一个 Solver 出发，给两种方案相同的训练预算 <i>b</i><sub>t</sub>。<span class="op-delta">复测后，比较每单位成本能提高多少分。</span></span><span lang="en">Start with the same Solver and give each method the same budget <i>b</i><sub>t</sub>. Retest and compare score gains per unit cost.</span></p>
      <p class="op-phase pre"><strong><span lang="zh-Hans">预训练</span><span lang="en">Pre-training</span></strong><span lang="zh-Hans">基础能力不足时，通用语料能同时弥补多项任务的知识缺口。</span><span lang="en">Broad data can build skills shared by many tasks.</span></p>
      <p class="op-phase post"><strong><span lang="zh-Hans">后训练</span><span lang="en">Post-training</span></strong><span lang="zh-Hans">基础能力增强后，同类语料提供的新信息减少，针对性反馈可能更有效。</span><span lang="en">As the model learns those skills, targeted feedback may teach it more.</span></p>
     </div>
       <figure class="obj-chart">
       <figcaption>
-       <span><span lang="zh-Hans">单位训练成本的得分增量</span><span lang="en">Score gain per unit cost</span> <span class="op-math">Δ<i>J</i> / Δ<i>C</i></span><small><span lang="zh-Hans">示意</span><span lang="en">Illustration</span></small></span>
+       <span><span lang="zh-Hans">单位训练成本的得分增量</span><span lang="en">Score gain per unit cost</span> <span class="op-math">Δ<i>J</i><sub>t</sub> / <i>b</i><sub>t</sub></span><small><span lang="zh-Hans">示意</span><span lang="en">Illustration</span></small></span>
        <span class="gain-state" aria-live="off">
         <span data-winner="pre"><span lang="zh-Hans">预训练收益更高</span><span lang="en">Pre-training leads</span></span>
         <span data-winner="tie"><span lang="zh-Hans">两者收益相当</span><span lang="en">Similar gains</span></span>
@@ -267,21 +268,11 @@
     <section id="multistage" class="page" aria-labelledby="ms-title">
      <h2 id="ms-title"><span lang="zh-Hans">为什么分阶段训练？</span><span lang="en">Why train in stages?</span></h2>
      <div class="ms-body">
-      <p><span lang="zh-Hans">曲线只比较本轮的提分效率。如果先补足基础，下一轮可能就能从同样的任务反馈中学到更多。因此，安排 <i>T</i> 轮训练时，我们比较的是同一预算 <i>B</i> 下的最终得分增量。</span><span lang="en">The curves compare immediate gains. A stronger foundation can help the Solver learn more from the same feedback later. Across <i>T</i> rounds, compare the final gains under a fixed budget <i>B</i>.</span></p>
-      <div class="ms-formula" role="math" aria-label="Maximize the final score minus the initial score over training methods and budgets, subject to the model updates and the total budget.">
-       <span class="ms-max"><span>max<small>{<i>I</i><sub>t</sub>, <i>b</i><sub>t</sub>}</small></span>
-        <span>[<i>J</i>(<i>θ</i><sub>T</sub>) − <i>J</i>(<i>θ</i><sub>0</sub>)]</span></span>
-       <span class="ms-constraints"><span>s.t.　<i>θ</i><sub>t+1</sub> = <i>I</i><sub>t</sub>(<i>θ</i><sub>t</sub> ; <i>b</i><sub>t</sub>)</span>
-        <span>∑<sub>t</sub> <i>b</i><sub>t</sub> ≤ <i>B</i></span></span>
+      <p><span lang="zh-Hans">把每轮复测得到的增益相加，就得到开头要最大化的总增益。</span><span lang="en">Adding the gains measured after each round gives the total gain in our objective.</span></p>
+      <div class="ms-formula" role="math" aria-label="The final score minus the initial score equals the sum of the gains over all T rounds.">
+       <span><i>J</i>(<i>θ</i><sub>T</sub>) − <i>J</i>(<i>θ</i><sub>0</sub>) = <span class="round-sum"><span>∑</span><sup><i>T</i>−1</sup><sub><i>t</i>=0</sub></span> Δ<i>J</i><sub>t</sub></span>
       </div>
-      <div class="ms-pair">
-       <div><h3><span lang="zh-Hans">一轮内，怎样改进 Solver？</span><span lang="en">How does one round improve the Solver?</span></h3>
-        <p><span lang="zh-Hans">第 <i>t</i> 轮，Improver 用预算 <i>b</i><sub>t</sub> 执行方案 <i>I</i><sub>t</sub>。<b>提案和评估</b>提供反馈，<b>归因</b>确定哪些行为值得强化，<b>内化</b>则更新模型参数。</span><span lang="en">The Improver spends <i>b</i><sub>t</sub> on method <i>I</i><sub>t</sub>. It proposes and evaluates actions, assigns credit, then updates the Solver’s parameters.</span></p>
-       </div>
-       <div><h3><span lang="zh-Hans">跨轮次，为什么会换方案？</span><span lang="en">Why might the method change?</span></h3>
-        <p><span lang="zh-Hans">更新后的 Solver 是下一轮的起点。预训练能补足多项任务所需的基础知识。掌握这些知识后，针对剩余错误的后训练可能更有效。</span><span lang="en">The updated Solver starts the next round. Broad data may help most while basic skills are missing. Once those skills are in place, examples and feedback on specific errors may help more.</span></p>
-       </div>
-      </div>
+      <p><span lang="zh-Hans">曲线告诉我们本轮哪种方案提分更多。但本轮训练也决定了<b>下一轮从哪个 Solver 出发</b>。如果预训练补足了任务所需的基础知识，下一轮做后训练时，模型就可能从同样的反馈中学到更多。</span><span lang="en">The curves show which method gains more this round. That choice also determines <b>which Solver starts the next round</b>. If pre-training fills a gap in its knowledge, the Solver may learn more from the same feedback during post-training.</span></p>
       <div class="ms-example">
        <h3><span lang="zh-Hans">首轮领先的方案，最终也会领先吗？</span><span lang="en">Does a higher first score mean a better finish?</span></h3>
        <table>
@@ -295,7 +286,7 @@
          <tr><th scope="row"><span lang="zh-Hans">后训练</span><span lang="en">Post-train</span></th><td class="ms-first">56</td><td>58</td><td>59</td></tr>
         </tbody>
        </table>
-       <p><span lang="zh-Hans">首轮后训练领先 <b>2 分</b>。第二轮都做后训练，预训练组多得 <b>14 分</b>，后训练组只多得 <b>3 分</b>。</span><span lang="en">Post-training leads by <b>2 points</b> after one round. With post-training in round two, the model that pre-trained first gains <b>14 points</b>, while the other gains <b>3</b>.</span></p>
+       <p><span lang="zh-Hans">首轮后训练领先 <b>2 分</b>。第二轮都做后训练，先预训练的模型再提高 <b>14 分</b>，连续做后训练的模型只提高 <b>3 分</b>。两轮总增益分别为 <b>18 分</b>和 <b>9 分</b>。</span><span lang="en">Post-training leads by <b>2 points</b> after one round. With post-training in round two, the model that pre-trained first gains <b>14 points</b>, while the other gains <b>3</b>. Their total gains are <b>18</b> and <b>9 points</b>, respectively.</span></p>
       </div>
       <p class="ms-conclusion"><span lang="zh-Hans"><b>曲线交点</b>只表示从同一模型出发、投入相同预算时，两种方法的当期收益相等。要判断分阶段训练是否更好，还要在同一评测标准下比较分阶段、单一方法和混合训练的最终得分。</span><span lang="en"><b>At the crossover</b>, the same extra budget buys the same immediate gain from the same Solver. To decide when or whether to switch, compare final scores across schedules, including mixtures.</span></p>
      </div>
@@ -413,6 +404,6 @@
  <div class="endlinks"><a href="mailto:jingfan.chen@connect.polyu.hk"><svg class="ic ic-mail" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>jingfan.chen@connect.polyu.hk</a>
  <a href="#top"><span lang="zh-Hans">回到顶部</span><span lang="en">Back to top</span> ↑</a></div>
 </div></footer>
-<script src="research-hub/guide.js?v=reassessment-v1" data-mode="web" data-key="home"></script>
-<script src="research-hub/home.js?v=reassessment-v1"></script>
+<script src="research-hub/guide.js?v=schedule-v1" data-mode="web" data-key="home"></script>
+<script src="research-hub/home.js?v=schedule-v1"></script>
 </body></html>
