@@ -86,18 +86,27 @@
         </div>
         <div>
           <dt data-zh="核心洞见">Key insight</dt>
+          <dd>
+            <p lang="en">Code gives the Improver a precise, executable description of <strong class="solver">how the Solver learns and acts</strong>. Training code, for instance, specifies the sampling and update rules that shape the Solver’s <em>learning dynamics</em>. To investigate <strong class="improver">why the Solver improved</strong>, the Improver can revert one change at a time and compare execution traces and outcomes. In <em>code-centric RSI</em>, the Improver <strong class="improver">distills these findings into reusable methods and builds them into its own code</strong>. It uses the revised search or evaluation procedure to improve the Solver, then refines the procedure based on the results.</p>
+            <p lang="zh">代码能以可执行的形式准确描述<strong class="solver">求解器如何学习和执行任务</strong>。例如，训练代码规定如何采样和更新权重，从而影响求解器的<em>学习动态</em>。要探究<strong class="improver">求解器的表现为何提升</strong>，改进者可以每次只撤销一处代码改动，比较前后的执行记录和任务表现。在<em>以代码为中心的递归自我改进</em>（Code-Centric RSI）中，改进者会<strong class="improver">从这些发现中提炼出可复用的方法，写入自身的搜索或评估程序</strong>。它用修订后的流程继续改进求解器，再根据求解器的表现完善这一流程。</p>
+          </dd>
+        </div>
+        <div>
+          <dt data-zh="过街示例">Example</dt>
           <dd class="insight">
             <div lang="en">
-              <p>Code gives the Improver a precise, executable description of <strong class="solver">how the Solver learns and acts</strong>. Training code, for example, specifies the sampling and update rules that shape the Solver’s <em>learning dynamics</em>. To investigate <strong class="improver">why the Solver improved</strong>, the Improver can revert one code change at a time and compare execution traces and outcomes.</p>
-              <p>A car learns to wait when a pedestrian pauses mid-crossing. <em>Neural-centric</em> methods can transfer this behavior through weights without exposing the rule. A <em>prompt-centric</em> summary like “Yield to pedestrians” leaves the timing implicit.</p>
-              <p>The new code checks whether the lane will be clear on arrival. When the Improver <a href="#replay">replays the crossing</a> with only the old simultaneous-arrival check restored, the car no longer waits.</p>
-              <p>In <em>code-centric RSI</em>, such findings change <strong class="improver">how the Improver proposes and tests revisions</strong>. Here, the Improver rewrites its evaluation code to test both sides of the timing rule. The pedestrian clears the lane just before or just after the car would arrive. The Improver <a href="#reuse">runs both tests on each new Solver</a> and refines them as new failures emerge.</p>
+              <p>A car learns to wait when a pedestrian pauses mid-crossing. The animation compares three representations of that decision.</p>
+              <p><em>Neural-centric.</em> Transferring weights can reproduce the behavior. The Improver still has to infer when the car should wait.</p>
+              <p><em>Prompt-centric.</em> “Yield to pedestrians” states the goal but leaves the timing open.</p>
+              <p><em>Code-centric.</em> The code checks whether the lane will be clear when the car arrives. The Improver restores only the old check for simultaneous arrivals and <a href="#replay">replays the crossing</a>. The car no longer waits.</p>
+              <p>The Improver uses the Solver’s timing rule to rewrite its own test generator. To <a href="#reuse">test each new Solver</a>, it varies the pause so the pedestrian clears the lane just before or just after the car would arrive.</p>
             </div>
             <div lang="zh">
-              <p>代码能以可执行的形式准确描述<strong class="solver">求解器如何学习和执行任务</strong>。例如，训练代码规定如何采样和更新权重，从而影响求解器的<em>学习动态</em>。要探究<strong class="improver">求解器的表现为何提升</strong>，改进者可以每次只撤销一处代码改动，比较前后的执行记录和任务表现。</p>
-              <p>新版驾驶智能体学会了在行人中途停步时让行。<em>以神经网络为中心</em>（neural-centric）的方法可以通过权重迁移这种行为，但很难从权重中直接读出让行时机。<em>以提示词为中心</em>（prompt-centric）的方法若只用“礼让行人”概括经验，也会遗漏这一条件。</p>
-              <p>新版代码会判断车辆抵达时行人是否已离开车道。改进者只把这个条件换回“人车同时到达”，再<a href="#replay">回放同一次过街</a>，车辆就不再等待。</p>
-              <p>在<em>以代码为中心的递归自我改进</em>（Code-Centric RSI）中，这些发现会改变<strong class="improver">改进者提出和检验修改方案的方式</strong>。在过街场景中，改进者改写自己的评估代码，调整行人的停留时长，让行人分别在车辆预计抵达前一秒和后一秒离开车道。改进者用<a href="#reuse">这两项测试检验每一版新求解器</a>，再根据新发现的问题完善测试。</p>
+              <p>当行人过街途中停步时，自动驾驶汽车会停车等待。动画对比了这一让行决策的三种表示方式。</p>
+              <p><em>神经网络权重（Neural-centric）</em>　迁移求解器的权重可能复现让行行为，但改进者仍需推断车辆在什么条件下应该等待。</p>
+              <p><em>提示词（Prompt-centric）</em>　“礼让行人”说明了目标，却没有写明何时该等。</p>
+              <p><em>代码（Code-centric）</em>　求解器会判断车辆抵达时行人是否已离开车道。改进者只把这个条件换回“人车同时到达”，再<a href="#replay">回放同一次过街</a>，车辆就不再等待。</p>
+              <p>改进者据此改写了自己的测试生成程序。此后，<a href="#reuse">每次评估新版求解器</a>时，程序都会调整行人的停留时长，让行人分别在车辆预计抵达前一秒和后一秒离开车道。</p>
             </div>
             <figure id="example" aria-label="The same crossing when a pedestrian pauses">
               <div class="methods" role="group" aria-label="Representations">
