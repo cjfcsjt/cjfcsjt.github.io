@@ -24,7 +24,7 @@ $('coefficients').addEventListener('toggle',event=>{
  if(example.open&&example.getBoundingClientRect().top>innerHeight*.45)
    example.scrollIntoView({block:'start',behavior:'instant'});
 });
-if(['#insights','#reassessment','#training-graph','#training-references','#taylor','#coefficients','#budget'].includes(entry.hash)){
+if(['#insights','#reassessment','#fovea-budget','#training-graph','#training-references','#taylor','#coefficients','#budget'].includes(entry.hash)){
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)requestAnimationFrame(()=>{
    if(location.hash===entry.hash)$(entry.hash.slice(1)).scrollIntoView({block:'start',behavior:'instant'})
@@ -43,7 +43,7 @@ const locale=()=>{
 lang.onclick=()=>{
  const u=new URL(location.href);
  const section=$('insights'), rect=section.getBoundingClientRect();
- const currentPart=['coefficients','training-graph','taylor','reassessment'].map($).find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.45&&r.bottom>innerHeight*.45});
+ const currentPart=['coefficients','fovea-budget','training-graph','taylor','reassessment'].map($).find(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight*.45&&r.bottom>innerHeight*.45});
  const keepInsight=(rect.top<innerHeight*.4&&rect.bottom>innerHeight*.4)||
    (location.hash==='#insights'&&rect.top>=0&&rect.top<innerHeight);
  if(isEN()){root.lang='zh-Hans';u.searchParams.delete('lang')}else{root.lang='en';u.searchParams.set('lang','en')}
@@ -139,7 +139,7 @@ locale();oldPage()
       button.setAttribute('aria-pressed',String(button.dataset.evalPath===route));
     const description=language()?{low:'Mostly failures',mixed:'Mixed outcomes',high:'Mostly correct',tie:'Similar returns'}
       :{low:'几乎全错',mixed:'有成有败',high:'几乎全对',tie:'两条路径收益接近'};
-    slider.setAttribute('aria-valuetext',description[region]+(route?' · '+(route==='next'?'Proposal':'Credit Assignment'):''));
+    slider.setAttribute('aria-valuetext',description[region]+(route?' · '+(route==='next'?'Collect first':'Train first'):''));
   }
   function traceGraph(t, force = false) {
     if(feedbackGraph)return traceFeedback(t);
@@ -321,15 +321,15 @@ locale();oldPage()
         prompt.className='mobile-phase';
         if(pin==='update'||pin==='next'){
           const next=pin==='next';
-          const row=columns.querySelector(fromWorkflow?'.feedback-branches':next?'#proposal-eq':'.formula-line[data-follow="4"]');
+          const row=columns.querySelector(fromWorkflow?'.feedback-branches':'.q-value[data-route="'+pin+'"]');
           prompt.dataset.term=next?'1':'4';
           if(fromWorkflow){
             prompt.classList.add('mirror-equation');
-            const eq=next?'#proposal-eq .op-math':'.formula-line:is([data-follow="3"],[data-follow="4"]) .op-math';
+            const eq='.q-value[data-route="'+pin+'"] .op-math,'+(next?'#proposal-eq .op-math':'.formula-line:is([data-follow="3"],[data-follow="4"]) .op-math');
             prompt.replaceChildren(...Array.from(columns.querySelectorAll(eq),visibleCopy));
           }else if(next){
             prompt.classList.add('mirror-plan');
-            const gate=visibleCopy(columns.querySelector('.gate-check'));
+            const gate=visibleCopy(columns.querySelector('.next-branch .route-chain'));
             prompt.replaceChildren(gate,...Array.from(columns.querySelectorAll('.proposal-plan p'),visibleCopy));
           }else{
             prompt.replaceChildren(...stages.slice(2).map(x=>visibleCopy(x.querySelector('.op-annotation'))));
@@ -436,7 +436,7 @@ locale();oldPage()
         const value=[...buttons].some(b=>b.dataset[key]===requested)?requested:buttons[0].dataset[key];
         const state=key==='method'?'training':'turns';
         if(panel.dataset[state]===value)return;
-        const anchor=write&&['.inner-objective','.op-loop','.worked-example','.training-dag','.taylor','.validation'].map(s=>panel.querySelector(s)).find(el=>{
+        const anchor=write&&['.acquire-rule','.budget-values','.inner-objective','.op-loop','.worked-example','.training-dag','.taylor','.validation'].map(s=>panel.querySelector(s)).find(el=>{
           const r=el.getBoundingClientRect();
           return r.top<bar.getBoundingClientRect().bottom+48 && r.bottom>innerHeight*.33;
         });
@@ -568,4 +568,33 @@ locale();oldPage()
   });
   const node=params.get('dag-node');
   render(['a','b'].includes(node)?node:'c',false);
+})();
+
+
+// Users specify conditional gains. These values do not come from paper results.
+;(() => {
+  const caseBox = document.getElementById('fovea-budget');
+  if (!caseBox) return;
+  const sliders = [...caseBox.querySelectorAll('input[type=range]')];
+  const result = caseBox.querySelector('.fv-decision');
+  const signed = n => (n < 0 ? '−' : n > 0 ? '+' : '') + Math.abs(n).toFixed(1);
+  function compare(){
+    const en = document.documentElement.lang === 'en';
+    const [int,acq] = sliders.map(slider => {
+      const v=slider.valueAsNumber;
+      slider.nextElementSibling.textContent=signed(v)+' pp';
+      slider.setAttribute('aria-valuetext',signed(v)+(en?' percentage points':' 个百分点'));
+      return v;
+    });
+    const action = Math.max(int,acq)<=0 ? 'stop' : int===acq ? 'tie' : int>acq ? 'int' : 'acq';
+    result.dataset.choice = action;
+    for (const note of result.querySelectorAll('[data-fv]')) note.hidden=note.dataset.fv!==action;
+    result.querySelector('b').textContent='V = '+signed(Math.max(0,int,acq))+' pp';
+  }
+  for (const slider of sliders) {
+    slider.addEventListener('input',compare);
+    slider.addEventListener('keydown',e=>{if(/^(Arrow|Home|End|Page)/.test(e.key))e.stopPropagation()});
+  }
+  new MutationObserver(compare).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  compare();
 })();

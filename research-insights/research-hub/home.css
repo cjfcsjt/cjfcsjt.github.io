@@ -1730,7 +1730,7 @@ html[lang=en] #insights .method-columns .formula-line{grid-template-columns:6.8e
 #insights .curve-key{display:flex;flex-wrap:wrap;justify-content:center;gap:.25em 1.65em;align-items:center;margin:.95em 0 .1em;font-size:.94em;font-weight:640}
 #insights .key-ca{color:var(--ca-color)}
 #insights .key-pr{color:var(--pr-color)}
-#insights .curve-key span:before{content:"";display:inline-block;width:1.75em;border-top:3px solid;margin-right:.45em;vertical-align:middle}
+#insights .curve-key>span:before{content:"";display:inline-block;width:1.75em;border-top:3px solid;margin-right:.45em;vertical-align:middle}
 #insights .curve-key .key-pr:before{border-top-style:dashed}
 #insights .validation-grid .feedback-graph .obj-plot{min-height:clamp(172px,17.6cqw,216px);margin:.85em .8em 0 .76em;--ca:14.2857%;--pr:78.0952%;border-color:#9aabbf}
 #insights .feedback-graph .ca-line{--hue:var(--ca-color)}
@@ -1764,7 +1764,7 @@ html[lang=en] #insights .method-columns .formula-line{grid-template-columns:6.8e
  #insights .eval-protocol>div{grid-template-columns:1fr;gap:.55em}
  #insights .validation .obj-chart figcaption small{font-size:.72em}
  #insights .feedback-graph .curve-key{gap:.27em 1em;font-size:clamp(12px,3.9cqw,14px)}
- #insights .curve-key span:before{width:1.28em;margin-right:.36em}
+ #insights .curve-key>span:before{width:1.28em;margin-right:.36em}
  #insights [data-band]{font-size:.86em;padding:.66em .11em}
  #insights .validation .curve-condition{padding-top:.79em;margin-top:0}
  #insights .validation .op-gain .path-title{font-size:.94em}
@@ -2163,3 +2163,123 @@ html[lang=en] #insights .dag-node>span:not(.dag-products){font-size:.91em}
  #insights .method-columns .op-loop .workflow-retest{padding-block:.3em 0}
  #insights .method-columns .op-goal .gradient-key{margin-top:.17em}
 }
+
+/* The two levels read in the same order on the equation and workflow sides. */
+#insights .level-tag{display:flex;flex-wrap:wrap;gap:.12em .75em;align-items:baseline;color:var(--text);font-size:.925em;line-height:1.45}
+#insights .level-tag b{font:680 1.05em/1.35 var(--sans);color:var(--ink);letter-spacing:-.01em}
+#insights :is(.acquire-rule,.collect-steps .sample-level,.fv-grid>div:first-child) .level-tag b{color:var(--evaluation)}
+#insights .method-columns .op-goal .acquire-rule,#insights .method-columns .op-loop .collect-steps{margin-top:.65em;border-top:1px solid var(--hair);padding-top:.58em}
+#insights .method-columns .op-goal .acquire-rule+.weight-derivation{border:0;padding-top:.07em}
+#insights .method-columns .op-loop .collect-steps{flex:0 0 auto;justify-content:flex-start}
+#insights .method-columns .op-loop .collect-steps .level-tag+span+ol{margin-top:.42em}
+#insights .method-columns .op-loop .collect-steps .proposal-return{top:2.9em}
+#insights .method-columns :is(.budget-values,.budget-choice){border-top:1px solid var(--hair);margin-top:.52em;padding:.55em 0 0}
+#insights .method-columns :is(.budget-values,.budget-choice) p{font-size:.925em;line-height:1.5;margin:.33em 0;color:var(--text)}
+#insights .method-columns .q-value{display:flex;gap:.6em;align-items:baseline;justify-content:flex-start;text-align:left;width:100%;appearance:none;cursor:pointer;background:var(--wash);border:1px solid transparent;border-radius:5px;margin:.26em 0;padding:.34em .65em;color:var(--hue);font:inherit}
+#insights .q-value[data-route=next]{--hue:var(--proposal);--wash:#f3f7fe}
+#insights .q-value[data-route=update]{--hue:var(--update);--wash:#eef8f5}
+#insights .q-value strong{font-size:.92em;flex:0 0 auto}
+#insights .method-columns .q-value .op-math{font-size:calc(.95 * var(--mathsize));color:inherit;white-space:nowrap;letter-spacing:0}
+#insights .method-columns :is(.q-value,.op-question,.decision-rule) .op-math :is(i,sub,sup){color:inherit}
+#insights .method-columns :is(.q-value,.op-question,.decision-rule) .op-math :is(sub,sup){font-size:.67em;line-height:0}
+#insights .method-columns .q-value .op-math sup+sub{margin-left:-1.52em}
+#insights .method-columns .q-value .op-math sup{display:inline-block;min-width:1.52em}
+#insights .method-columns[data-branch=next] .q-value[data-route=next],
+#insights .method-columns[data-branch=update] .q-value[data-route=update],
+#insights .method-columns .q-value:focus-visible{border-color:currentColor;box-shadow:inset 3px 0 0 currentColor}
+#insights .method-columns .decision-rule{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.15em .68em;font-size:.9em;color:#465e7a;padding:.17em 0 .35em}
+#insights .decision-rule .op-math{color:var(--ink)}
+#insights .q-int{color:var(--update)}
+#insights .q-acq{color:var(--proposal)}
+#insights .method-columns .op-loop .branch-head .op-question .op-math{color:inherit;font-size:1.25em}
+#insights .method-columns .op-loop .workflow-retest{font-size:.93em;padding:.5em 0 0;line-height:1.45;margin-top:.55em}
+#insights .method-columns .op-loop .case-jump{padding:.46em .62em;display:block;color:var(--proposal);margin-top:.55em;font:575 .91em/1.47 var(--face);background:#f3f6fb;border-left:2px solid #8ba7d1}
+#insights .case-jump:hover{text-decoration:underline}
+#insights #fovea-budget{scroll-margin-top:0;padding:1.35em 0 1.25em;border-top:1px solid var(--hair)}
+#insights .fv-head{display:flex;justify-content:space-between;gap:7px;align-items:baseline;margin:0 0 .75em;flex-wrap:wrap}
+#insights .fv-head h3{font-size:1.36em;color:var(--ink);margin:0}
+#insights .fv-grid{display:grid;grid-template-columns:var(--cols);gap:var(--gap);background:var(--midline);align-items:start}
+#insights .fv-grid>div{min-width:0}
+#insights .fv-grid .level-tag{margin-bottom:.54em;font-size:1em}
+#insights .fv-grid p{font-size:.956em;line-height:1.52;margin:.45em 0 0;color:var(--text)}
+#insights .fv-grid figure{margin:.1em auto 0;max-width:475px}
+#insights .fv-window{display:block;width:100%;height:auto;font-family:var(--sans)}
+#insights .fv-grid figcaption{display:flex;justify-content:space-between;font-size:.91em;text-align:center;gap:1em;margin:.14em 0 .38em;font-weight:600}
+#insights .fv-grid figcaption>span{flex:1;color:var(--evaluation)}
+#insights .fv-grid figcaption>span+span{color:var(--update)}
+#insights .fv-grid .fv-note{font-size:.84em;color:#526782;margin:.54em 0;line-height:1.45}
+#insights .fv-grid figure+.fv-note{text-align:center}
+#insights .fv-option{--tone:var(--update);padding:.32em 0 .5em;border-top:1px solid var(--subtle)}
+#insights .fv-option.acq{--tone:var(--proposal)}
+#insights .fv-option label{display:grid;grid-template-columns:auto minmax(0,1fr) 5em;gap:.88em;color:var(--tone);align-items:center;font-size:.955em}
+#insights .fv-option .op-math{color:inherit;font-size:1.27em;margin-right:.22em}
+#insights .fv-option .op-math sub{font-size:.68em}
+#insights .fv-option output{font-weight:650;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#insights .fv-option input{appearance:auto;accent-color:var(--tone);display:block;width:100%;cursor:pointer;height:28px;margin:0;background:none}
+#insights .fv-option p{font-size:.9em;margin:.1em 0}
+#insights .fv-decision{display:flex;gap:.3em .8em;justify-content:space-between;flex-wrap:wrap;align-items:baseline;border-radius:6px;padding:.5em .75em;font-size:.955em;font-weight:610;background:#f0f3f8;color:var(--ink)}
+#insights .fv-decision b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#insights .fv-decision[data-choice=acq]{background:#eaf1fe;color:var(--proposal)}
+#insights .fv-decision[data-choice=int]{background:#e7f7f1;color:var(--update)}
+#insights .fv-decision [hidden]{display:none}
+#insights .validation .curve-key sub,#insights .path-title sub{line-height:0}
+@container (min-width:700px) and (max-width:900px){
+ #insights .method-columns .q-value{padding:.36em .3em;gap:.42em}
+ #insights .method-columns .q-value .op-math{font-size:1.98cqw}
+ html[lang=en] #insights .method-columns .q-value .op-math{font-size:1.84cqw}
+}
+@container (max-width:699px){
+ #insights .fv-grid{display:block}
+ #insights .fv-grid>div+div{border-top:1px solid var(--hair);margin-top:1em;padding-top:1em}
+ #insights .method-columns .q-value{padding:.4em .42em;gap:.55em}
+ #insights .method-columns .q-value .op-math{font-size:clamp(13px,4.45cqw,19.5px)}
+ html[lang=en] #insights .method-columns .q-value .op-math{font-size:clamp(12px,4cqw,19px)}
+ #insights .method-columns .q-value strong{font-size:.88em}
+ #insights .fv-head h3{font-size:1.22em}
+ #insights .fv-grid figcaption{font-size:.82em}
+ #insights .fv-grid .fv-option label{gap:.4em}
+}
+
+
+/* Align both evaluation levels even when the algorithm changes the number of lines. */
+#insights .method-columns .sample-level,#insights .method-columns .budget-level{min-width:0;display:flow-root}
+#insights .method-columns .op-loop .collect-steps .proposal-return{top:2.9em}
+#insights .method-columns .op-loop .collect-steps{padding-top:0;margin-top:0;border-top:0}
+#insights .collect-steps .sample-level{padding-top:.58em;margin-top:.65em;border-top:1px solid var(--hair)}
+#insights .method-columns .op-loop .collect-steps .sample-level ol{margin-top:.35em}
+#insights .method-columns .op-loop .budget-choice .level-tag b{color:var(--ink)}
+#insights #fovea-budget .fv-head a{display:inline-flex;white-space:nowrap}
+#insights .op-loop .proposal-return{pointer-events:none}
+@supports (grid-template-rows:subgrid){
+ @container (min-width:700px){
+  #insights .rs-body .method-columns{grid-template-rows:auto auto auto auto}
+  #insights .method-columns .op-goal,#insights .method-columns .op-loop{
+   display:grid;grid-row:1 / span 4;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;row-gap:0;align-items:stretch
+  }
+  #insights .method-columns .op-goal{grid-column:1}
+  #insights .method-columns .op-loop{grid-column:2}
+  #insights .method-columns .op-goal>.budget-level{grid-row:3 / span 2}
+  #insights .method-columns .op-loop .collect-steps{
+   display:grid;grid-row:2 / span 2;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);row-gap:0
+  }
+  #insights .method-columns .op-loop .action-level{grid-row:4;min-width:0}
+ }
+}
+@container (max-width:430px){
+ #insights .rs-tools .kicker{width:100%;margin-right:0}
+ #insights .rs-tools{justify-content:space-between;gap:.26em}
+ #insights .rs-tools .taylor-jump{font-size:12px}
+ #insights .fv-head h3{font-size:1.16em}
+ #insights .fv-head a{font-size:.84em}
+}
+
+#insights .method-columns .op-loop .budget-level{display:flex;flex-direction:column;justify-content:flex-end}
+#insights .method-columns .op-loop .budget-choice{flex-grow:1;display:flex;flex-direction:column;justify-content:space-between}
+#insights .method-columns .budget-choice .stop-rule{color:var(--ink);margin:.14em 0 .24em}
+#insights .method-columns .state-link{display:flex;align-items:baseline;flex-wrap:wrap;gap:.17em .85em;color:var(--text);background:#f5f7fa;padding:.4em .64em;border-radius:4px;font-size:.9em;margin:.42em 0 .18em}
+#insights .method-columns .state-link .op-math{white-space:nowrap;font-size:1.23em;color:var(--ink)}
+#insights .method-columns .state-link i{font-family:var(--math)}
+#insights .fv-grid .fv-option .op-math{display:inline-block;min-width:2.15em}
+#insights .fv-grid .fv-option label{grid-template-columns:minmax(6.6em,max-content) minmax(0,1fr) 5em}
+#insights .fv-grid .fv-option strong{white-space:nowrap}
+#insights .method-columns .op-loop .feedback-branches .op-group{margin-top:0}
