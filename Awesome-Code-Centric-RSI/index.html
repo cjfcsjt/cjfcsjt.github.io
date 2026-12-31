@@ -88,12 +88,12 @@
           <dt data-zh="核心洞见">Key insight</dt>
           <dd>
             <div lang="en">
-              <p>Code gives the Improver <strong>a precise, executable description</strong> of <strong class="solver">how the Solver learns and acts</strong>. Training code specifies the sampling and update rules that shape the Solver’s <em>learning dynamics</em>. To investigate <strong class="improver">why the Solver improved</strong>, the Improver can revert one change at a time and compare execution traces and outcomes. One form of <em>capability transfer</em> is to adapt the Solver’s decision rule to generate tests for future Solvers.</p>
+              <p>Code gives the Improver <strong>a precise, executable description</strong> of <strong class="solver">how the Solver learns and acts</strong>. For example, training code specifies the sampling and weight update rules that shape the Solver’s <em>learning dynamics</em>. To investigate <strong class="improver">why the Solver improved</strong>, the Improver can revert one change at a time and compare execution traces and outcomes. One form of <em>capability transfer</em> is to adapt the Solver’s decision rule to generate tests for future Solvers.</p>
               <p style="margin-top:.65em"><em>Cumulative learning</em> depends on <strong class="improver">how the Improver distills these insights to refine its own improvement procedure</strong>. Weight updates can disrupt earlier skills, and a revised prompt may omit a key condition. With code, the Improver can extend an existing method and rerun its original tests alongside new ones to check whether earlier gains hold.</p>
               <p style="margin-top:.65em">This motivates <em>code-centric RSI</em>, in which the Improver rewrites its own search, evaluation, or training code. It uses the revised code to improve the Solver in later rounds and lets the Solver’s performance guide the next revision.</p>
             </div>
             <div lang="zh">
-              <p>代码能以<strong>精确、可执行的形式</strong>描述<strong class="solver">求解器如何学习和执行任务</strong>。训练代码规定如何采样和更新权重，从而影响求解器的<em>学习动态</em>。要探究<strong class="improver">求解器的表现为何提升</strong>，改进者可以每次只撤销一处代码改动，比较前后的执行记录和任务表现。例如，改进者可以把求解器的决策规则转化为生成测试的方法，用来评估后续版本的求解器。这就是一种<em>能力迁移</em>。</p>
+              <p>代码能以<strong>精确、可执行的形式</strong>描述<strong class="solver">求解器如何学习和执行任务</strong>。例如，训练代码规定如何选取样本和更新权重，从而影响求解器的<em>学习动态</em>。要探究<strong class="improver">求解器的表现为何提升</strong>，改进者可以每次只撤销一处代码改动，比较前后的执行记录和任务表现。改进者还可以把求解器的决策规则转化为生成测试的方法，用来评估后续版本的求解器。这就是一种<em>能力迁移</em>。</p>
               <p style="margin-top:.65em"><em>累积学习</em>的关键在于<strong class="improver">改进者如何提炼这些认知，进而完善自身的改进流程</strong>。更新权重可能干扰已有能力，改写提示词也可能遗漏关键条件。借助代码，改进者可以扩展已有方法，同时运行新旧两组测试，检验新版本能否保留此前的改进。</p>
               <p style="margin-top:.65em">由此引出<em>以代码为中心的递归自我改进</em>（Code-Centric RSI）。改进者改写自己的搜索、评估或训练程序，在后续轮次中用新版程序改进求解器，再根据求解器的表现决定下一次如何修订程序。</p>
             </div>
