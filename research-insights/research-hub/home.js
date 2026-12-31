@@ -96,7 +96,7 @@ locale();oldPage()
   const clamp = n => Math.max(0, Math.min(1, n));
   const smooth = x => x * x * (3 - 2*x);
   const stepDuration = 1950, returnStart = stepDuration*4;
-  const retestStart = returnStart+1800, graphStart = retestStart+4800;
+  const gradientStart = returnStart+1800, retestStart = gradientStart+5500, graphStart = retestStart+4000;
   const half = 4550, hold = 1700, finish = graphStart+2*half+hold;
   let elapsed = media.matches ? finish : 0;
   let intent = !media.matches, active = false, lastTime = null, raf = 0, manual = false;
@@ -120,7 +120,7 @@ locale();oldPage()
   function render() {
     const n = elapsed / stepDuration;
     const showing = elapsed >= graphStart;
-    const scene = showing ? 'compare' : elapsed >= retestStart ? 'retest' : elapsed >= returnStart ? 'return' : 'flow';
+    const scene = showing ? 'compare' : elapsed >= retestStart ? 'retest' : elapsed >= gradientStart ? 'gradient' : elapsed >= returnStart ? 'return' : 'flow';
     if (scene !== panel.dataset.scene) panel.dataset.scene = scene;
     stages.forEach((step, i) => {
       step.toggleAttribute('data-lit',n>=i);
