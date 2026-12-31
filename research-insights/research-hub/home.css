@@ -1794,3 +1794,69 @@ html[lang=en] #insights .sample-field{grid-template-columns:6.18em minmax(0,1fr)
  #insights .sample-field{grid-template-columns:4.9em minmax(0,1fr)}
  #insights .sample-field+.sample-field{margin-top:.28em}
 }
+/* Each feedback quantity has the same label and symbol on both sides. */
+#insights .formula-line :is(.factor-line,.factor-line+[data-factor],[data-factor]+.factor-line){display:block}
+#insights .formula-line .op-math [data-factor]{line-height:1.45;white-space:nowrap}
+#insights .formula-line [data-factor] sub{line-height:0}
+#insights .formula-line:has([data-factor]) .op-math{white-space:normal;min-width:0}
+#insights .factor-field{display:grid;grid-template-columns:4.95em minmax(0,1fr);align-items:baseline;gap:.6em;color:var(--text);line-height:1.46;font-size:.965em}
+#insights .factor-field+.factor-field{margin-top:.08em}
+#insights :is(.factor-symbol,.factor-math){font:normal 1.12em/1.1 var(--math);white-space:nowrap;letter-spacing:0}
+#insights :is(.factor-symbol,.factor-math,.feedback-source) :is(sub,sup){font:italic .68em/0 var(--math)}
+#insights :is(.factor-symbol,.factor-math,.feedback-source) i{font-family:var(--math)}
+#insights :is([data-factor=raw],[data-factor=log-ratio],[data-factor=result]){--term-color:var(--evaluation);--focus-color:#ffe3c9}
+#insights :is([data-factor=share],[data-factor=ratio],[data-factor=token]){--term-color:var(--credit);--focus-color:#ebdcff}
+#insights .factor-symbol,#insights .factor-math{color:var(--term-color)}
+#insights .factor-field .factor-symbol{font-size:1.18em}
+#insights .factor-field:is([data-factor=share],[data-factor=ratio],[data-factor=token]){grid-template-columns:2.31em minmax(0,1fr);gap:.32em}
+#insights .factor-field[data-factor=ratio]+[data-factor=share]{margin:.06em 0}
+#insights .op-loop .current-branch .cycle-stage .op-annotation{min-width:0}
+#insights .method-columns .feedback-branches{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}
+#insights .current-branch .factor-field{font-size:.973em;line-height:1.39}
+#insights .current-branch .factor-field+.factor-field{margin-top:.18em}
+#insights .feedback-source [data-training-view]{white-space:nowrap}
+#insights .method-columns :is(.factor-field,.formula-line [data-factor]){border-radius:3px}
+#insights .current-branch .route-chain [data-training-view]{font:inherit}
+#insights .method-columns .mobile-phase[data-term="2"]{background:#fff6ed}
+#insights .method-columns .mobile-phase[data-term="3"]{background:#f6f2ff}
+#insights .mirror-equation .factor-line,#insights .mirror-equation [data-factor]+.factor-line,#insights .mirror-equation .factor-line+[data-factor]{display:block}
+@media(hover:hover){
+ #insights .method-columns:has([data-factor=raw]:hover) [data-factor=raw],
+ #insights .method-columns:has([data-factor=log-ratio]:hover) [data-factor=log-ratio],
+ #insights .method-columns:has([data-factor=ratio]:hover) [data-factor=ratio],
+ #insights .method-columns:has([data-factor=result]:hover) [data-factor=result],
+ #insights .method-columns:has([data-factor=share]:hover) [data-factor=share],
+ #insights .method-columns:has([data-factor=token]:hover) [data-factor=token]{background:var(--focus-color);box-shadow:0 0 0 2px var(--focus-color)}
+}
+@container(max-width:1000px){
+ #insights .method-columns .feedback-branches{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container ((min-width:700px) and (max-width:925px)) or (max-width:475px){
+ #insights .formula-line .op-math .factor-line{white-space:normal}
+ #insights .formula-line .factor-line>[data-factor]{display:inline-block}
+ #insights .current-branch .factor-field{display:block;line-height:1.51}
+ #insights .current-branch .factor-symbol{margin-right:.38em}
+ #insights .op-loop .feedback-source>span{gap:.2em .42em;padding:.36em .4em}
+ #insights .op-loop .feedback-source [data-training-view]{white-space:normal}
+}
+@container(max-width:390px){
+ #insights .factor-field{grid-template-columns:4.32em minmax(0,1fr);gap:.45em}
+ #insights .factor-symbol{font-size:1.06em}
+}
+#insights .factor-symbol>[lang]{font:610 .81em/1.1 var(--face)}
+#insights .factor-symbol{min-width:max-content}
+#insights .formula-line [data-factor] sup{line-height:0}
+@container(min-width:1001px){
+ #insights .method-columns .feedback-branches{gap:.85em}
+ #insights .method-columns .current-branch .cycle-stage{column-gap:.34em}
+ #insights .method-columns .op-loop .current-branch .factor-field{font-size:.95em}
+}
+@media(max-height:820px) and (min-width:1060px){
+ #insights .method-columns .op-loop .feedback-source{margin-top:.21em}
+ #insights .method-columns .op-loop .feedback-branches{padding-bottom:.35em;margin-top:.19em}
+ #insights .method-columns .current-branch .cycle-stage .op-annotation{line-height:1.37}
+ #insights .method-columns .factor-field{line-height:1.39}
+ #insights .method-columns .op-loop .collect-steps ol{gap:.14em}
+ #insights .method-columns .op-loop .op-role p{line-height:1.46}
+ #insights .method-columns .current-branch .factor-field+.factor-field{margin-top:.11em}
+}

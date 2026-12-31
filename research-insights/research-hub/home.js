@@ -323,8 +323,8 @@ locale();oldPage()
         const row=columns.querySelector('.formula-line[data-follow="'+pin+'"]');
         prompt.dataset.term=pin;
         const note=stages[Number(pin)-1].querySelector('.op-annotation');
-        if(pin==='1'){
-          // The mobile copy retains subscripts and both field labels for the active sample only.
+        if(['1','2','3'].includes(pin)){
+          // Keep the math typeset beside the active formula on narrow screens.
           const sample=note.querySelector('[data-training-view]:not([hidden]) [data-turn-view]:not([hidden])');
           prompt.replaceChildren(...Array.from(sample.children,visibleCopy));
         }else prompt.textContent=note.innerText;
