@@ -838,3 +838,43 @@ html[lang=en] .rs-body .op-node i{margin-right:.27em}
  html[lang=en] .rs-body .cycle-stage{padding-right:.25em}
  html[lang=en] .rs-body .op-node i{display:none}
 }
+
+
+/* Hold the inner loss fixed while the presenter varies the task preference. */
+.gain-heading .pref-picker,.gain-heading .pref-options{display:flex;align-items:center}
+.gain-heading .pref-picker{margin-left:auto;font:570 1em/1.28 var(--face);gap:.65em;white-space:nowrap}
+#insights .gain-heading .pref-picker{font-size:clamp(13px,1.32cqw,17px)}
+.pref-picker .pref-hint{color:#495e79}
+.pref-picker .pref-options{padding:3px;background:#edf2fa;border-radius:.55em;gap:2px}
+.pref-picker button{font:inherit;letter-spacing:0;padding:.38em .8em;color:#314967;background:transparent;border:0;border-radius:.4em;cursor:pointer}
+.pref-picker button[aria-pressed="true"]{background:#204eb9;color:white}
+.pref-picker button[aria-pressed="false"]:hover{background:white}
+.pref-picker button:focus-visible{outline:2px solid #142d50;outline-offset:2px}
+.rs-body [data-policy] i{font:italic 1.09em/1 var(--math)}
+.rs-body [data-policy] sub{font:italic .73em/0 var(--math)}
+.rs-body .pref-score i,.rs-body .op-why i{color:var(--blue)}
+@container(max-width:870px){
+ #insights .gain-heading,#research-map.ph-reader .gain-heading{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:.35em;row-gap:.6em}
+ .gain-heading .pref-picker{grid-area:2/1/3/-1;margin-left:0}
+}
+@container(max-width:509px){
+ #insights .gain-heading .pref-picker{font-size:14px}
+ .gain-heading .pref-options{padding:2px}
+ .gain-heading .pref-options button{padding:.46em .8em}
+}
+@media print{.pref-picker button[aria-pressed="false"]{display:none}}
+
+.rs-body .op-goal .pref-score{grid-column:1/-1;color:var(--blue);font-weight:550}
+@container(min-width:810px){
+ .rs-body .op-goal .pref-score{margin-top:.12em;line-height:1.35}
+ .rs-body .op-goal .obj-formula{padding-block:.16em .6em}
+ .rs-body .op-role{margin-top:.35em}
+ .rs-body .op-role p{margin-top:.05em;line-height:1.36}
+}
+@container(max-width:430px){
+ html[lang=en] .gain-heading .pref-hint{display:none}
+ html[lang=en] .gain-heading .pref-picker button{padding:.47em .53em}
+}
+@container(max-width:320px){
+ html[lang=en] #insights .gain-heading .pref-picker{font-size:13px}
+}

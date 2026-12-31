@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Jingfan Chen · Learning to Act in Digital and Physical Worlds</title>
 <meta name="description" content="陈竞帆 · 智能体在数字与物理世界中的后训练与评测。Jingfan Chen, The Hong Kong Polytechnic University.">
-<link rel="stylesheet" href="research-hub/home.css?v=solver-loss-v1"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="research-hub/home.css?v=preference-v1"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
 </head>
 <body id="top" data-mode="web">
@@ -158,7 +158,14 @@
     <div class="page rs-frame">
      <div class="rs-tools"><div class="kicker"><span lang="zh-Hans">研究思路</span><span lang="en">Research insights</span></div>
       </div>
-     <div class="gain-heading"><h2 id="insight-title"><span lang="zh-Hans">多轮训练中，如何分配有限的预算？</span><span lang="en">How should we allocate a fixed budget across training rounds?</span></h2><div class="gain-controls" hidden>
+     <div class="gain-heading"><h2 id="insight-title"><span lang="zh-Hans">任务偏好如何影响训练数据？</span><span lang="en">How do task preferences shape training data?</span></h2><div class="pref-picker" role="group" aria-label="Task preference" hidden>
+     <span class="pref-hint"><span lang="zh-Hans">偏好示意</span><span lang="en">Preference</span></span>
+     <div class="pref-options">
+      <button type="button" data-pref="success" aria-pressed="false" aria-controls="rs-improver"><span lang="zh-Hans">只看成败</span><span lang="en">Success only</span></button>
+      <button type="button" data-pref="efficient" aria-pressed="true" aria-controls="rs-improver"><span lang="zh-Hans">兼顾效率</span><span lang="en">Success + efficiency</span></button>
+     </div>
+    </div>
+    <div class="gain-controls" hidden>
      <button type="button" class="gain-play" aria-controls="rs-improver">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause-icon" d="M6 4h2v12H6zM12 4h2v12h-2z"/><path class="play-icon" d="M5 3L17 10L5 17z"/></svg>
       <span class="pause-icon"><span lang="zh-Hans">暂停</span><span lang="en">Pause</span></span><span class="play-icon"><span lang="zh-Hans">播放</span><span lang="en">Play</span></span></button>
@@ -169,20 +176,21 @@
      <div class="rs-body" id="rs-improver">
       <div class="op-goal">
       <h3><span lang="zh-Hans">外层目标</span><span lang="en">Improver objective</span><small><span lang="zh-Hans">Improver Objective</span><span lang="en"></span></small></h3>
-      <p><span lang="zh-Hans">在总预算 <i>B</i> 内，最大化 <i>T</i> 轮训练后的得分增量。</span><span lang="en">Maximize the final score gain after <i>T</i> rounds within training budget <i>B</i>.</span></p>
+      <p><span lang="zh-Hans">在总预算 <i>B</i> 内，最大化 <i>T</i> 轮后的平均得分增量。</span><span lang="en">Maximize the final score gain after <i>T</i> rounds within training budget <i>B</i>.</span></p>
       <div class="obj-formula op-math" role="math" aria-label="Choose the method and budget of each round to maximize J of theta T minus J of theta zero. The sum of the round budgets from zero to T minus one cannot exceed B.">
         <span class="obj-max">max<span class="obj-choices">{<i>I</i><sub>t</sub>, <i>b</i><sub>t</sub>}</span></span>
         <span>[<i>J</i>(<i>θ</i><sub>T</sub>) − <i>J</i>(<i>θ</i><sub>0</sub>)]</span>
         <span class="obj-constraint">s.t.</span>
         <span><span class="round-sum"><span>∑</span><sup><i>T</i>−1</sup><sub><i>t</i>=0</sub></span> <i>b</i><sub>t</sub> ≤ <i>B</i></span>
       </div>
+       <p class="pref-score" aria-live="polite"><span data-policy="success" hidden><span lang="zh-Hans"><i>J</i> 是任务成功率，成功得 1 分，失败得 0 分。</span><span lang="en"><i>J</i> is the success rate. Each success scores 1 and each failure scores 0.</span></span><span data-policy="efficient"><span lang="zh-Hans"><i>J</i> 是平均分。失败记零，成功时步数越少得分越高。</span><span lang="en"><i>J</i> is the mean score. Successful runs earn more for using fewer steps. Failures score zero.</span></span></p>
       <div class="op-role op-solver">
        <h4>Solver <small><span lang="zh-Hans">策略模型</span><span lang="en">Policy model</span></small><span class="op-math"><i>a</i> ∼ <i>π</i><sub>θ<sub>t</sub></sub>(· | <i>h</i>)</span></h4>
-       <p><span lang="zh-Hans">根据上下文选择动作，平均得分为 <i>J</i>(<i>θ</i><sub>t</sub>)。</span><span lang="en">Chooses actions given context. <i>J</i>(<i>θ</i><sub>t</sub>) is its mean task score.</span></p>
+       <p><span lang="zh-Hans">根据上下文选择动作，用当前策略采样轨迹。</span><span lang="en">Chooses each action from its context to produce a trajectory.</span></p>
       </div>
       <div class="op-role op-training">
        <h4>Improver <small><span lang="zh-Hans">训练算法</span><span lang="en">Training algorithm</span></small><span class="op-math"><i>θ</i><sub>t+1</sub> = <i>I</i><sub>t</sub>(<i>θ</i><sub>t</sub> ; <i>b</i><sub>t</sub>)</span></h4>
-       <p class="op-why"><span lang="zh-Hans">每轮用预算 <i>b</i><sub>t</sub>，按方案 <i>I</i><sub>t</sub> 更新 Solver。</span><span lang="en">Spends <i>b</i><sub>t</sub> to update the Solver with method <i>I</i><sub>t</sub>.</span></p>
+       <p class="op-why"><span lang="zh-Hans">按 <i>J</i> 的评分标准筛选样本、分配权重。</span><span lang="en">Uses the scoring rule behind <i>J</i> to select and weight training samples.</span></p>
       </div>
     </div>
       <div class="op-loop" role="group" aria-label="Solver and Improver Pipeline">
@@ -192,11 +200,11 @@
        <ol start="1" aria-labelledby="question-acquire"><li class="cycle-stage" data-phase="Proposal" data-step="1">
          <div class="op-node"><span>1</span><strong><span lang="zh-Hans">提案</span><span lang="en">Proposal</span></strong><i aria-hidden="true"></i></div>
          <span class="op-annotation"><span lang="zh-Hans">构造与清洗数据</span><span lang="en">Collect and clean</span></span>
-         <p><span lang="zh-Hans">当前策略采样或引入<br>外部轨迹，再去重</span><span lang="en">Sample or import trajectories, then remove duplicates.</span></p>
+         <p><span lang="zh-Hans">采样或引入外部轨迹<br>校验格式并去重</span><span lang="en">Sample or import trajectories, then remove duplicates.</span></p>
       </li><li class="cycle-stage" data-phase="Evaluation" data-step="2">
          <div class="op-node"><span>2</span><strong><span lang="zh-Hans">评估</span><span lang="en">Evaluation</span></strong><i aria-hidden="true"></i></div>
          <span class="op-annotation"><span lang="zh-Hans">筛选训练样本</span><span lang="en">Select samples</span></span>
-         <p><span lang="zh-Hans">给轨迹或步骤打分<br>可筛掉低分轨迹</span><span lang="en">Score steps or runs. Optionally filter low-scoring runs.</span></p>
+         <p><span data-policy="success" hidden><span lang="zh-Hans">保留成功轨迹<br>不按步数筛选</span><span lang="en">Keep successful runs regardless of length.</span></span><span data-policy="efficient"><span lang="zh-Hans">对同一任务，优先<br>保留较短的成功轨迹</span><span lang="en">For the same task, favor shorter successful runs.</span></span></p>
       </li></ol>
     </div>
       <div class="op-group" data-question="internalize">
@@ -205,7 +213,7 @@
        <ol start="3" aria-labelledby="question-internalize"><li class="cycle-stage" data-phase="Attribution" data-step="3">
          <div class="op-node"><span>3</span><strong><span lang="zh-Hans">归因</span><span lang="en">Attribution</span></strong><i aria-hidden="true"></i></div>
          <span class="op-annotation"><span lang="zh-Hans">分配学习信号</span><span lang="en">Assign credit</span></span>
-         <p><span lang="zh-Hans">按反馈为动作赋权<br>得到训练集 <span class="op-math inline-var"><i>D</i><sub>t</sub></span></span><span lang="en">Weight actions using feedback to form the training set <span class="op-math inline-var"><i>D</i><sub>t</sub></span>.</span></p>
+         <p><span data-policy="success" hidden><span lang="zh-Hans">在训练集 <i>D</i><sub>t</sub> 中<br>成功轨迹权重相同</span><span lang="en">Give each successful run equal weight in <i>D</i><sub>t</sub>.</span></span><span data-policy="efficient"><span lang="zh-Hans">在训练集 <i>D</i><sub>t</sub> 中<br>短轨迹权重更高</span><span lang="en">Give shorter successes more weight in <i>D</i><sub>t</sub>.</span></span></p>
       </li><li class="cycle-stage" data-phase="Update" data-step="4">
          <div class="op-node"><span>4</span><strong><span lang="zh-Hans">内化</span><span lang="en">Update</span></strong><i aria-hidden="true"></i></div>
          <span class="op-annotation"><span lang="zh-Hans">Solver 内层目标</span><span lang="en">Solver objective</span></span>
@@ -224,8 +232,8 @@
     </div>
       <div class="op-retest" id="reassessment" role="group" aria-labelledby="retest-title">
       <div class="op-behavior">
-       <h3><span lang="zh-Hans">训练中，评估 Solver 的行为</span><span lang="en">During training, score the behavior</span></h3>
-       <p><span lang="zh-Hans">给步骤或轨迹打分，为后续归因提供反馈。<span class="op-delta">训练损失 <span class="op-math inline-var">ℒ<sub>t</sub></span> 下降，任务得分 <i>J</i> 未必提高。</span></span><span lang="en">Step or trajectory scores guide learning. A lower training loss <span class="op-math inline-var">ℒ<sub>t</sub></span> need not raise the task score <i>J</i>.</span></p>
+       <h3><span lang="zh-Hans">训练中，偏好通过数据影响参数更新</span><span lang="en">How does preference affect the update?</span></h3>
+       <p><span lang="zh-Hans">即使损失函数不变，样本和权重也会影响梯度。<span class="op-delta">训练损失 <span class="op-math inline-var">ℒ<sub>t</sub></span> 下降，任务得分 <i>J</i> 未必提高。</span></span><span lang="en">Even with the same loss function, changing the samples or their weights can change the gradient. A lower training loss <span class="op-math inline-var">ℒ<sub>t</sub></span> need not raise the task score <i>J</i>.</span></p>
       </div>
       <div class="op-gain">
        <h3 id="retest-title"><span lang="zh-Hans">训练后，检验 Improver 的效果</span><span lang="en">After training, measure the gain</span>
@@ -380,6 +388,6 @@
  <div class="endlinks"><a href="mailto:jingfan.chen@connect.polyu.hk"><svg class="ic ic-mail" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>jingfan.chen@connect.polyu.hk</a>
  <a href="#top"><span lang="zh-Hans">回到顶部</span><span lang="en">Back to top</span> ↑</a></div>
 </div></footer>
-<script src="research-hub/guide.js?v=solver-loss-v1" data-mode="web" data-key="home"></script>
-<script src="research-hub/home.js?v=solver-loss-v1"></script>
+<script src="research-hub/guide.js?v=preference-v1" data-mode="web" data-key="home"></script>
+<script src="research-hub/home.js?v=preference-v1"></script>
 </body></html>

@@ -76,6 +76,19 @@ locale();oldPage()
   const play = controls.querySelector('.gain-play');
   const restart = controls.querySelector('.gain-restart');
   const stages = Array.from(panel.querySelectorAll('.cycle-stage'));
+  const preference = host.querySelector('.pref-picker');
+  const choices = preference.querySelectorAll('button[data-pref]');
+  const variants = panel.querySelectorAll('[data-policy]');
+  // Changing the criterion only changes the illustrative training data and weights.
+  // In particular, the plot is schematic and is not a measured response to that change.
+  for (const choice of choices) {
+    choice.addEventListener('click', () => {
+      if (choice.getAttribute('aria-pressed') === 'true') return;
+      for (const button of choices) button.setAttribute('aria-pressed', String(choice===button));
+      for (const text of variants) text.hidden = text.dataset.policy !== choice.dataset.pref;
+    });
+  }
+  preference.hidden = false;
   const plot = panel.querySelector('.obj-plot');
   const slider = plot.querySelector('.gain-slider');
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
