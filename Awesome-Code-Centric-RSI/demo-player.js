@@ -54,6 +54,7 @@ const overviewDemos = (() => {
     const title = get('moment'), text = get('explanation'), reader = get('stepReader');
     const local = (en, zh) => document.documentElement.lang === 'zh' ? zh : en;
     let current = 0;
+    let through = steps.length - 1;
     let elapsed = reduced.matches ? durations[0] : 0;
 
     const beats = steps.map((_,i) => {
@@ -90,10 +91,11 @@ const overviewDemos = (() => {
       draw();
     }
 
-    function jump(i, fraction = 1, resume = false) {
+    function jump(i, fraction = 1, resume = false, last = steps.length - 1) {
       play(null);
       demo.auto = false;
       current = (i + steps.length) % steps.length;
+      through = last;
       elapsed = durations[current] * fraction;
       sync();
       if (resume) play(demo);
@@ -110,7 +112,7 @@ const overviewDemos = (() => {
       advance(delta) {
         elapsed += delta;
         if (elapsed >= durations[current]) {
-          if (current === steps.length - 1) {
+          if (current === through) {
             elapsed = durations[current];
             draw();
             return false;
@@ -127,7 +129,9 @@ const overviewDemos = (() => {
     for (const button of figure.querySelectorAll('[data-start]')) {
       button.addEventListener('click', () => {
         const animate = button.hasAttribute('data-replay') && !reduced.matches;
-        jump(Number(button.dataset.start), animate ? 0 : 1, animate);
+        // A manual selection can play just one comparison. Autoplay still covers all.
+        const last = button.hasAttribute('data-through') ? Number(button.dataset.through) : undefined;
+        jump(Number(button.dataset.start), animate ? 0 : 1, animate, last);
       });
     }
     prev.addEventListener('click', () => jump(current - 1));
@@ -136,7 +140,10 @@ const overviewDemos = (() => {
       demo.auto = false;
       if (active === demo) return play(null);
       if (elapsed >= durations[current]) {
-        if (current === steps.length - 1) current = 0;
+        if (current === through) {
+          current = through === steps.length - 1 ? 0 : through + 1;
+          through = steps.length - 1;
+        }
         elapsed = 0;
         sync();
       }

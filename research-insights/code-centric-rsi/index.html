@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Code-Centric Recursive Self-Improvement: Mechanisms, Applications, and Evaluation Across Digital and Physical Worlds</title>
+  <link rel="canonical" href="https://cjfcsjt.github.io/Awesome-Code-Centric-RSI/">
   <meta name="description" content="A survey of how AI systems revise their own improvement procedures, from proposal and attribution to learning from experience and evaluating new candidates." />
   <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="survey.css">
-  <link rel="stylesheet" href="insight.css">
+  <link rel="stylesheet" href="insight.css?v=transfer-1">
   <link rel="stylesheet" href="loop.css">
 <style>/* Shared by the research overview and the local project pages. */
 .project-labels{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:9px 0 14px}
@@ -56,7 +57,7 @@
         <button id="citeBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h10a2 2 0 0 1 2 2v13H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h11v2M4 17a3 3 0 0 1 3-3h13M9 9h6"/></svg><span data-zh="引用本文">Cite this survey</span></button>
       </div>
       <figure>
-        <a href="teaser.png" target="_blank" rel="noopener"><img src="teaser.png" width="1816" height="866" fetchpriority="high" alt="A fixed Improver edits only the Solver. A self-revising Improver also changes the code it uses in later rounds, with feedback from digital and physical tasks."></a>
+        <a href="teaser.png" target="_blank" rel="noopener"><img src="teaser.png" width="1816" height="866" fetchpriority="high" id="teaser" alt="The Solver and Improver co-evolve through code and feedback from digital and physical tasks."></a>
       </figure>
     </section>
 
@@ -64,17 +65,17 @@
       <h2 id="overview-title" data-zh="概览">Overview</h2>
       <div class="survey-blurb"><div class="project-labels"><span class="tag stage"><span lang="zh-Hans">Survey · 研究综述</span><span lang="en">Survey</span></span><span class="tag progress"><span lang="zh-Hans">撰写中</span><span lang="en">In preparation</span></span></div><p><span lang="zh-Hans">求解器的表现提升，并不能证明系统也改进了自己的学习方法。</span><span lang="en">A better solver alone does not show that the system improved how it learns.</span></p><p><span lang="zh-Hans">我们从<b>提案、候选评估、归因和内化</b>四个环节，分析系统如何修改学习方法并在后续迭代中复用。</span><span lang="en">We trace revisions through <b>proposal, candidate evaluation, attribution and internalization</b> to check whether later iterations use the revised procedure.</span></p></div><dl>
         <div>
-          <dt data-zh="核心区别">What changes</dt>
+          <dt data-zh="为何需要 RSI">Why RSI?</dt>
           <dd class="insight">
             <div lang="en">
-              <p>In <em>self-improvement</em> (SI), an <strong class="improver">Improver</strong> can follow a fixed procedure even as the <strong class="solver">Solver</strong> evolves. In reinforcement learning (RL), for example, a policy can improve under a fixed update rule. A coding agent can likewise revise the Solver’s code while running the same tests.</p>
-              <p>As the Solver gains new capabilities, the Improver can fall behind. A driving agent may learn to predict a pedestrian’s path, yet tests with stationary pedestrians tell us little about whether it will yield in time. This gap motivates <em>recursive self-improvement</em> (RSI), in which the Improver revises its own procedure.</p>
-              <p>One natural way for the Improver to keep pace is to borrow the Solver’s new capability. Here, it uses the Solver’s predictor to vary arrival times in crossing tests. The Solver, in turn, adopts the Improver’s timing check and yields when the car and pedestrian would arrive together. This <em>bidirectional capability transfer</em> helps the two <em>co-evolve</em>.</p>
+              <p>In <em>self-improvement</em> (SI), an <strong class="improver">Improver</strong> that follows a fixed procedure can fall behind as the <strong class="solver">Solver</strong> gains new capabilities. A fixed search strategy, for instance, may miss opportunities to use those capabilities. This motivates <em>recursive self-improvement</em> (RSI), in which the two <em>co-evolve</em> as the Improver revises how it proposes and tests changes to the Solver.</p>
+              <p><strong>The Solver’s own progress can help the Improver keep pace.</strong> Both roles draw on common capabilities such as modeling, planning, and reasoning. These shared skills provide a natural basis for <em>capability transfer</em>. The Improver can identify what helped the Solver improve at a particular task, understand why it worked, and distill that insight into better search or evaluation methods.</p>
+              <p>Sustaining this co-evolution requires the Improver to retain, test, and refine these methods across rounds. Both <em>capability transfer</em> and <em>cumulative learning</em> depend critically on <strong>how knowledge and procedures are represented</strong>.</p>
             </div>
             <div lang="zh">
-              <p>在<em>自我改进</em>（SI）中，<strong class="improver">改进者</strong>可以沿用同一套流程，持续改进<strong class="solver">求解器</strong>。例如，强化学习（RL）算法可以按固定的更新规则优化策略，编程智能体也可以依据同一套测试反复修改求解器的代码。</p>
-              <p>如果改进流程始终不变，改进者就可能跟不上求解器的演化。比如，自动驾驶系统已经能预测行人的轨迹，可如果测试中的行人始终站在路边，改进者就无从判断车辆能否及时让行。这正是<em>递归自我改进</em>（RSI）的出发点。改进者也要根据求解器的表现调整自己的方法。</p>
-              <p>一个自然的办法是借用求解器新获得的能力。改进者可以利用求解器的轨迹预测程序，设计三种过街测试，分别让行人先到、车辆先到或双方同时到达。求解器反过来借用测试中比较到达时间的规则，预计人车会同时到达时就提前让行。这样的<em>双向能力迁移</em>有助于二者<em>共同演化</em>。</p>
+              <p>在<em>自我改进</em>（SI）中，如果<strong class="improver">改进者</strong>始终用同一套方法提出和检验修改方案，就可能跟不上<strong class="solver">求解器</strong>的进步。例如，固定的搜索策略可能错过利用求解器新能力的机会。这正是<em>递归自我改进</em>（RSI）的出发点。改进者也要不断修订自身的方法，与求解器<em>共同演化</em>。</p>
+              <p><strong>求解器新获得的能力，也可能正是改进者所需要的。</strong>求解与改进往往都依赖建模、规划和推理等共同的底层能力，这为<em>能力迁移</em>提供了基础。改进者可以识别出哪些做法提升了求解器在特定任务上的表现，理解它们为何有效，再从中提炼出更好的搜索或评估方法。</p>
+              <p>要让这种共同演化持续下去，改进者还需保留这些方法，在后续迭代中不断检验和完善。<em>能力迁移</em>与<em>累积学习</em>的成效，在很大程度上取决于<strong>知识与流程的表示方式</strong>。</p>
             </div>
             <figure id="changes" aria-label="How the Solver and Improver co-evolve">
               <div id="crossing" aria-hidden="true"></div>
@@ -91,38 +92,52 @@
           </dd>
         </div>
         <div>
+          <dt data-zh="核心问题">Our question</dt>
+          <dd class="question">
+            <p lang="en">How can knowledge and procedures be represented to support both <em>capability transfer</em> and <em>cumulative learning</em> as solvers and improvers co-evolve?</p>
+            <p lang="zh">在求解器与改进者共同演化的过程中，应当如何表示知识与流程，才能同时支持<em>能力迁移</em>与<em>累积学习</em>？</p>
+          </dd>
+        </div>
+        <div>
           <dt data-zh="核心洞见">Key insight</dt>
           <dd class="insight">
             <div lang="en">
-              <p>What if the pedestrian arrives first but stops halfway across? A check for simultaneous arrivals misses the risk. How can the Solver and the Improver refine the rule they share?</p>
-              <h3>Code as an Evolving Interface</h3>
-              <p>A rule can be hard to isolate in neural weights. A prompt like “Yield to pedestrians” may leave out when to resume. In <em>code-centric RSI</em>, the Improver rewrites its own search or evaluation code and uses it in later rounds, with or without updates to weights or prompts. Here, the Improver checks for conflicts throughout the crossing, including when a pedestrian pauses. The Solver uses the revised check to decide when to resume driving.</p>
-              <h3>Code as a Learning Medium</h3>
-              <p>The Improver keeps the revised check and saves the pause as a <a href="#stages">regression test</a>. This form of <a href="https://trinkle23897.github.io/learning-beyond-gradients/" target="_blank" rel="noopener">Heuristic Learning</a> supports <em>cumulative learning</em>. The Improver now replays all four cases whenever it evaluates a new Solver.</p>
+              <p>A pedestrian reaches the crossing before the car but stops halfway across. The Solver has learned to wait. <strong>What can the Improver reuse to test the next Solver?</strong></p>
+              <p>Merging the Solver’s <em>weight changes</em> into a compatible model can transfer the behavior. The numbers alone give the Improver little guidance on when a test should require the car to wait. A <em>prompt</em> like “Yield to pedestrians” also leaves that condition open.</p>
+              <p>With <em>code</em>, the Improver can <strong class="solver">inspect what changed</strong> and <strong class="improver">test why it mattered</strong>. The new function checks whether the car and pedestrian would occupy the same stretch of road at the same time. <a href="#replay">Replay the crossing</a> with only the old arrival-time check restored, and the car fails to wait.</p>
+              <p>In <em>code-centric RSI</em>, the Improver revises its own training, search, or evaluation code and uses it in later rounds. Here it turns the overlap check into a <a href="#reuse">reusable test</a> by varying the length of the pause for each new Solver.</p>
             </div>
             <div lang="zh">
-              <p>如果行人先到，却在斑马线中途停下呢？只检查人车是否同时到达，就会漏掉这次冲突。求解器和改进者如何一起检查和改进这条让行规则？</p>
-              <h3>代码作为不断演化的接口</h3>
-              <p>让行规则可能分散在许多神经网络参数中，难以单独提取。提示词里一句“礼让行人”，也未必说清何时可以重新起步。在<em>以代码为中心的递归自我改进</em>（Code-Centric RSI）中，改进者改写自身的搜索或评估代码，并在后续轮次中沿用，也可以同时更新权重或提示词。改进者把冲突检查扩展到整个过街过程，就能发现行人中途停下带来的风险。求解器再用这条新规则判断何时可以重新起步。</p>
-              <h3>代码作为学习载体</h3>
-              <p>改进者保留新的检查规则，并把行人中途停下的情形写成<a href="#stages">回归测试</a>。这种<a href="https://trinkle23897.github.io/learning-beyond-gradients/" target="_blank" rel="noopener">启发式学习（Heuristic Learning）</a>支持<em>累积学习</em>。此后每一版求解器都要接受原来的三项测试和新增的停步测试。</p>
+              <p>行人先踏上斑马线，走到车道中间却停了下来。求解器已经学会等行人离开。<strong>改进者能从中借用什么，来测试下一版求解器？</strong></p>
+              <p>把求解器的<em>权重增量</em>合并到兼容的模型中，有可能迁移让行行为。但改进者很难从这些数值中直接读出一条测试标准，判断车辆在什么情况下应该等待。<em>提示词</em>里的一句“礼让行人”也没有说清这个条件。</p>
+              <p>有了<em>代码</em>，改进者可以<strong class="solver">看清改了什么</strong>，再<strong class="improver">检验为什么有效</strong>。新函数会检查人车占用同一段车道的时间是否重叠。<a href="#replay">回放这次过街</a>，只把判定函数换回原来比较到达时刻的版本，车辆就不再让行。</p>
+              <p>在<em>以代码为中心的递归自我改进</em>（Code-Centric RSI）中，改进者修改自身的训练、搜索或评估代码，并在后续轮次沿用。在这个例子中，它将判定函数写进自己的测试程序，改变行人的停留时长，<a href="#reuse">测试每一版新求解器</a>。</p>
             </div>
             <figure id="example" aria-label="The same crossing when a pedestrian pauses">
               <div class="methods" role="group" aria-label="Representations">
-                <button type="button" data-start="0" aria-pressed="true">
+                <button type="button" data-replay data-through="1" data-start="0" aria-pressed="true">
                   <svg viewBox="0 0 45 30" aria-hidden="true"><path opacity=".62" d="M4 8 22 4 41 8 22 15 4 8 22 26 41 8M4 22 22 4 41 22 22 15 4 22 22 26 41 22"/><g fill="currentColor"><circle cx="4" cy="8" r="2.5"/><circle cx="4" cy="22" r="2.5"/><circle cx="22" cy="4" r="2.5"/><circle cx="22" cy="15" r="2.5"/><circle cx="22" cy="26" r="2.5"/><circle cx="41" cy="8" r="2.5"/><circle cx="41" cy="22" r="2.5"/></g></svg>
                   <span data-zh="神经网络权重">Neural weights</span>
                 </button>
-                <button type="button" data-start="1" aria-pressed="false">
+                <button type="button" data-replay data-through="3" data-start="2" aria-pressed="false">
                   <svg viewBox="0 0 45 30" aria-hidden="true"><path d="M6 3H39V23H21L14 28V23H6Z"/><path d="M12 9H33M12 13H30M12 17H23"/></svg>
-                  <span data-zh="上下文">Context</span>
+                  <span data-zh="提示词">Prompt</span>
                 </button>
-                <button type="button" data-start="2" aria-pressed="false">
+                <button type="button" data-replay data-through="6" data-start="4" aria-pressed="false">
                   <svg viewBox="0 0 45 30" aria-hidden="true"><path stroke-width="2.5" d="m14 8-9 7 9 7M31 8l9 7-9 7M26 4l-7 22"/></svg>
                   <span data-zh="代码">Code</span>
                 </button>
               </div>
               <div id="scene" aria-hidden="true"></div>
+              <div class="variants" role="group" aria-label="Compare variants">
+                <button type="button" data-start="0" data-zh="完整增量">Full update</button>
+                <button type="button" data-start="1" data-zh="稀疏增量">Trimmed update</button>
+                <button type="button" data-start="2" data-zh="简短指令" hidden>Short prompt</button>
+                <button type="button" data-start="3" data-zh="补全条件" hidden>Specify when</button>
+                <button type="button" data-start="4" data-zh="到达时刻" hidden>Arrival</button>
+                <button type="button" data-start="5" data-zh="时间重叠" hidden>Overlap</button>
+                <button type="button" data-start="6" data-zh="复用测试" hidden>Reuse</button>
+              </div>
               <figcaption><b id="moment"></b> <span id="explanation"></span></figcaption>
               <div class="playback">
                 <button type="button" id="run" aria-label="Play"><svg viewBox="0 0 18 18" aria-hidden="true"><path id="playIcon" fill="currentColor" stroke="none" d="M4 2L16 9 4 16Z"/></svg></button>
@@ -138,8 +153,8 @@
         <div>
           <dt data-zh="章节导读">Survey guide</dt>
           <dd>
-            <p lang="en">After defining RSI (§§1–2), we examine <a href="#proposal">proposal</a> (§3), <a href="#attribution">attribution</a> (§4), and <a href="#internalization">internalization</a> (§5). Section 6 asks which candidates perform better in <a href="#constellation">digital and physical environments</a>. Section 7 asks whether <a href="#evaluation">the Improver itself has improved</a>. We close with open problems (§8) and conclusions (§9).</p>
-            <p lang="zh">第 1–2 节介绍 RSI 的基本概念，第 3–5 节依次讨论<a href="#proposal">提案</a>、<a href="#attribution">归因</a>和<a href="#internalization">内化</a>。第 6 节比较候选方案在<a href="#constellation">数字和物理环境</a>中的表现。第 7 节进一步追问，如何判断<a href="#evaluation">改进者自身的能力是否提升</a>？第 8–9 节讨论开放问题并总结全文。</p>
+            <p lang="en">We define SI and RSI (§§1–2), then examine how an Improver <a href="#proposal">proposes changes</a> (§3), <a href="#attribution">traces their effects</a> (§4), and <a href="#internalization">retains what it learns</a> (§5). We distinguish <a href="#constellation">testing candidates in digital and physical environments</a> (§6) from asking whether <a href="#evaluation">the Improver itself has improved</a> (§7). We close with open problems and conclusions (§§8–9).</p>
+            <p lang="zh">第 1–2 节界定 SI 与 RSI。第 3–5 节讨论改进者如何<a href="#proposal">提出修改方案</a>、<a href="#attribution">追溯表现变化的原因</a>、<a href="#internalization">将经验内化为可复用的方法</a>。第 6 节讨论如何在<a href="#constellation">数字与物理环境中评估候选方案</a>，第 7 节进一步追问<a href="#evaluation">改进者自身是否进步了</a>。第 8–9 节讨论开放问题并总结全文。</p>
           </dd>
         </div>
       </dl>
@@ -160,9 +175,15 @@
           <div class="loop-copy">
             <h3 id="loop-moment"></h3>
             <p id="loop-explanation"></p>
-            <div class="loop-compare" role="group" aria-label="Compare the two checks" hidden>
+            <div class="loop-compare" id="replay" role="group" aria-label="Compare the two checks" hidden>
               <button type="button" aria-pressed="true">same_arrival()</button>
               <button type="button" aria-pressed="false">overlap()</button>
+            </div>
+            <div id="reuse" hidden>
+              <label for="pause-duration" data-zh="行人停留时长">Pedestrian pause</label>
+              <input type="range" id="pause-duration" min="1" max="6" value="5" step="1">
+              <output for="pause-duration" id="pause-time">5 s</output>
+              <span class="visually-hidden" aria-live="polite" id="pause-decision"></span>
             </div>
             <span id="loop-verdict" class="visually-hidden" aria-live="polite"></span>
           </div>
@@ -237,11 +258,11 @@
       return __previewUrl(s.repo);
     }
   </script>
-  <script src="survey.js"></script>
-  <script src="demo-player.js"></script>
-  <script src="crossing-demo.js"></script>
-  <script src="route-demo.js"></script>
-  <script src="loop-demo.js"></script>
+  <script src="survey.js?v=1231a"></script>
+  <script src="demo-player.js?v=transfer-1"></script>
+  <script src="crossing-demo.js?v=1231a"></script>
+  <script src="route-demo.js?v=transfer-1"></script>
+  <script src="loop-demo.js?v=1231a"></script>
 
 <script src="../research-hub/guide.js?v=interview-v2" data-key="code-centric-rsi" data-depth="1"></script>
 </body>

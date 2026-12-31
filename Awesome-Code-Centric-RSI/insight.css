@@ -110,3 +110,17 @@ html[lang=zh] #overview .question em{color:var(--link)}
 #constellation h2{margin-bottom:12px}
 .domain-intro{margin:0 auto 24px;text-align:center;text-wrap:balance;font:415 18px/1.5 var(--serif);color:var(--body)}
 html[lang=zh] .domain-intro{font:400 16px/1.65 'DM Sans','PingFang SC','Microsoft YaHei',sans-serif}
+
+/* Keep each pair of alternatives in place when the comparison changes. */
+#example .variants{display:flex;margin:7px 2px 10px;border-radius:6px;background:var(--faint);padding:3px;gap:3px}
+#example .variants button{flex:1;border-radius:4px;min-height:32px;font:570 14px 'DM Sans',sans-serif;color:var(--muted)}
+#example .variants button:hover{color:var(--link)}
+#example .variants button[aria-pressed=true]{color:var(--link);background:var(--page);box-shadow:0 0 0 1px var(--line),0 1px 3px #14254210;font-weight:700}
+#example .variants [hidden]{display:none}
+#scene .math{font:italic 600 18px Georgia,serif}
+#scene .utterance{font:600 15px var(--serif)}
+#scene .reading{font:560 13px "DM Sans",sans-serif}
+#scene .outcome{font:740 13px "DM Sans",sans-serif}
+#example{scroll-margin-top:12px}
+@media(max-width:760px){#example .variants button{min-height:38px}}
+@media(max-width:460px){#example .variants button{font-size:13px}}

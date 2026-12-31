@@ -140,6 +140,21 @@ function renderFilters() {
 function navigate() {
   const id=location.hash.slice(1);
   let dest=id;
+  if (id === 'reuse') {
+    document.querySelector('#loop-beats button:last-child').click();
+    $('stages').scrollIntoView();
+    $('pause-duration').focus({preventScroll:true});
+    return;
+  }
+  if (id === 'replay') {
+    // Start from the working version. The reader can revert only the check.
+    document.querySelector('#loop-beats button:nth-child(3)').click();
+    const revised = document.querySelector('#replay button:last-child');
+    revised.click();
+    $('stages').scrollIntoView();
+    revised.focus({preventScroll:true});
+    return;
+  }
   if(Object.hasOwn(overviewRoutes,id)) {
     stage=overviewRoutes[id];
     $('search').value='';
@@ -167,6 +182,7 @@ function display() {
     if(!n.dataset.en) n.dataset.en=n.textContent;
     n.textContent=t(n.dataset.en,n.dataset.zh);
   });
+  $('teaser').alt=t('The Solver and Improver co-evolve through code and feedback from digital and physical tasks.', '求解器与改进者借助代码和数字、物理环境中的任务反馈共同演化。');
   $('langBtn').textContent=t('中文','EN');
   $('langBtn').lang=t('zh','en');
   $('search').placeholder=t('Search titles, authors, and methods','搜索论文标题、作者或方法');

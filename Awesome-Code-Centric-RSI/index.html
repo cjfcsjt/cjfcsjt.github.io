@@ -9,7 +9,7 @@
   <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="survey.css">
-  <link rel="stylesheet" href="insight.css?v=1231a">
+  <link rel="stylesheet" href="insight.css?v=transfer-1">
   <link rel="stylesheet" href="loop.css">
 </head>
 <body id="top">
@@ -88,31 +88,42 @@
           <dt data-zh="核心洞见">Key insight</dt>
           <dd class="insight">
             <div lang="en">
-              <p>A car learns to yield when it reaches a crossing at the same time as a pedestrian. What if the pedestrian arrives first but stops halfway across? A model’s weights can encode a yielding policy but reveal little about how it learned to wait. A prompt such as “Yield to pedestrians” leaves open when to resume driving.</p>
-              <p>Code lets the Improver <strong class="solver">inspect what changed</strong> and <strong class="improver">test why it mattered</strong>. The revised Solver checks whether the car and pedestrian would be in the lane at the same time. <a href="#replay">Replay the same crossing</a> and restore just the old arrival-time check. The car no longer waits.</p>
-              <p>In <em>code-centric RSI</em>, the Improver revises the code governing its own improvement procedure, from training scripts to evaluation tools. Here it turns one failure into a <a href="#reuse">reusable test</a> by varying how long the pedestrian pauses. It runs the new test alongside the original three on each subsequent Solver.</p>
+              <p>A pedestrian reaches the crossing before the car but stops halfway across. The Solver has learned to wait. <strong>What can the Improver reuse to test the next Solver?</strong></p>
+              <p>Merging the Solver’s <em>weight changes</em> into a compatible model can transfer the behavior. The numbers alone give the Improver little guidance on when a test should require the car to wait. A <em>prompt</em> like “Yield to pedestrians” also leaves that condition open.</p>
+              <p>With <em>code</em>, the Improver can <strong class="solver">inspect what changed</strong> and <strong class="improver">test why it mattered</strong>. The new function checks whether the car and pedestrian would occupy the same stretch of road at the same time. <a href="#replay">Replay the crossing</a> with only the old arrival-time check restored, and the car fails to wait.</p>
+              <p>In <em>code-centric RSI</em>, the Improver revises its own training, search, or evaluation code and uses it in later rounds. Here it turns the overlap check into a <a href="#reuse">reusable test</a> by varying the length of the pause for each new Solver.</p>
             </div>
             <div lang="zh">
-              <p>假设车辆已经学会在人车同时到达斑马线时让行。如果行人先到，却在中途停了下来呢？模型权重可以保存学到的让行策略，却很难直接看出模型是怎样学会等待的。一句“礼让行人”也没有说清车辆何时可以重新起步。</p>
-              <p>借助代码，改进者可以<strong class="solver">看清改了什么</strong>，再<strong class="improver">检验为什么有效</strong>。新版求解器会判断人车占用同一段车道的时间是否重叠。<a href="#replay">回放同一过街场景</a>，只把这项判断换回原来比较到达时刻的规则，车辆就不再让行。</p>
-              <p>在<em>以代码为中心的递归自我改进</em>（Code-Centric RSI）中，改进者会改写自身改进流程中的代码，例如训练脚本或评估工具。在过街示例中，它从这次漏判中提炼出一种<a href="#reuse">可复用的测试方法</a>，把行人的停留时长设为可调参数。此后每一版求解器都要接受这项新测试和原来的三项测试。</p>
+              <p>行人先踏上斑马线，走到车道中间却停了下来。求解器已经学会等行人离开。<strong>改进者能从中借用什么，来测试下一版求解器？</strong></p>
+              <p>把求解器的<em>权重增量</em>合并到兼容的模型中，有可能迁移让行行为。但改进者很难从这些数值中直接读出一条测试标准，判断车辆在什么情况下应该等待。<em>提示词</em>里的一句“礼让行人”也没有说清这个条件。</p>
+              <p>有了<em>代码</em>，改进者可以<strong class="solver">看清改了什么</strong>，再<strong class="improver">检验为什么有效</strong>。新函数会检查人车占用同一段车道的时间是否重叠。<a href="#replay">回放这次过街</a>，只把判定函数换回原来比较到达时刻的版本，车辆就不再让行。</p>
+              <p>在<em>以代码为中心的递归自我改进</em>（Code-Centric RSI）中，改进者修改自身的训练、搜索或评估代码，并在后续轮次沿用。在这个例子中，它将判定函数写进自己的测试程序，改变行人的停留时长，<a href="#reuse">测试每一版新求解器</a>。</p>
             </div>
             <figure id="example" aria-label="The same crossing when a pedestrian pauses">
               <div class="methods" role="group" aria-label="Representations">
-                <button type="button" data-start="0" aria-pressed="true">
+                <button type="button" data-replay data-through="1" data-start="0" aria-pressed="true">
                   <svg viewBox="0 0 45 30" aria-hidden="true"><path opacity=".62" d="M4 8 22 4 41 8 22 15 4 8 22 26 41 8M4 22 22 4 41 22 22 15 4 22 22 26 41 22"/><g fill="currentColor"><circle cx="4" cy="8" r="2.5"/><circle cx="4" cy="22" r="2.5"/><circle cx="22" cy="4" r="2.5"/><circle cx="22" cy="15" r="2.5"/><circle cx="22" cy="26" r="2.5"/><circle cx="41" cy="8" r="2.5"/><circle cx="41" cy="22" r="2.5"/></g></svg>
                   <span data-zh="神经网络权重">Neural weights</span>
                 </button>
-                <button type="button" data-start="1" aria-pressed="false">
+                <button type="button" data-replay data-through="3" data-start="2" aria-pressed="false">
                   <svg viewBox="0 0 45 30" aria-hidden="true"><path d="M6 3H39V23H21L14 28V23H6Z"/><path d="M12 9H33M12 13H30M12 17H23"/></svg>
-                  <span data-zh="上下文">Context</span>
+                  <span data-zh="提示词">Prompt</span>
                 </button>
-                <button type="button" data-start="2" aria-pressed="false">
+                <button type="button" data-replay data-through="6" data-start="4" aria-pressed="false">
                   <svg viewBox="0 0 45 30" aria-hidden="true"><path stroke-width="2.5" d="m14 8-9 7 9 7M31 8l9 7-9 7M26 4l-7 22"/></svg>
                   <span data-zh="代码">Code</span>
                 </button>
               </div>
               <div id="scene" aria-hidden="true"></div>
+              <div class="variants" role="group" aria-label="Compare variants">
+                <button type="button" data-start="0" data-zh="完整增量">Full update</button>
+                <button type="button" data-start="1" data-zh="稀疏增量">Trimmed update</button>
+                <button type="button" data-start="2" data-zh="简短指令" hidden>Short prompt</button>
+                <button type="button" data-start="3" data-zh="补全条件" hidden>Specify when</button>
+                <button type="button" data-start="4" data-zh="到达时刻" hidden>Arrival</button>
+                <button type="button" data-start="5" data-zh="时间重叠" hidden>Overlap</button>
+                <button type="button" data-start="6" data-zh="复用测试" hidden>Reuse</button>
+              </div>
               <figcaption><b id="moment"></b> <span id="explanation"></span></figcaption>
               <div class="playback">
                 <button type="button" id="run" aria-label="Play"><svg viewBox="0 0 18 18" aria-hidden="true"><path id="playIcon" fill="currentColor" stroke="none" d="M4 2L16 9 4 16Z"/></svg></button>
@@ -235,9 +246,9 @@
     }
   </script>
   <script src="survey.js?v=1231a"></script>
-  <script src="demo-player.js"></script>
+  <script src="demo-player.js?v=transfer-1"></script>
   <script src="crossing-demo.js?v=1231a"></script>
-  <script src="route-demo.js?v=1231a"></script>
+  <script src="route-demo.js?v=transfer-1"></script>
   <script src="loop-demo.js?v=1231a"></script>
 </body>
 </html>

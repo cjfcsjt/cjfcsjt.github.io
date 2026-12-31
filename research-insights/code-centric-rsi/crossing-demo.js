@@ -1,4 +1,24 @@
-// Both demonstrations use the same street, actors and transfer arrows.
+// The last two demos replay the same predicted occupancy intervals. The
+// fourth case changes only how long the first pedestrian stays in the lane.
+const crossingTests = (() => {
+  const original = [
+    {car:[6,10], walker:[1,4], shouldWait:false},
+    {car:[6,10], walker:[6,9], shouldWait:true},
+    {car:[1,4],  walker:[6,9], shouldWait:false}
+  ];
+  function varyPause(duration) {
+    const {car,walker} = original[0];
+    return {car, walker:[walker[0],walker[1]+duration]};
+  }
+  // The walker normally clears the lane at 4 s. The car enters at 6 s.
+  // The simulated intervals exclude their endpoints on exit.
+  const generate = (seconds = 5) => [...original, {...varyPause(seconds), shouldWait:seconds > 2}];
+  const sameArrival = ({car,walker}) => car[0] === walker[0];
+  const overlap = ({car,walker}) => car[0] < walker[1] && walker[0] < car[1];
+  return {generate, sameArrival, overlap};
+})();
+
+// All three demonstrations share the street, actors and transfer arrows.
 const crossingScene = (scene, id, illustration) => {
   const select = (en, zh) => document.documentElement.lang === 'zh' ? zh : en;
   const tree = (x,y) => `<g transform="translate(${x} ${y})" fill="var(--improver)">
@@ -99,6 +119,25 @@ const crossingScene = (scene, id, illustration) => {
     set(el.stride,'d',`M-1 1 0-2M0-2 -3-1 ${-3-stride*.5} 2M0-2 2 0 ${3+stride*.5} 1M-1 1 ${-2-stride} 6M-1 1 ${1+stride} 6`);
   }
 
+  // Identical approach and pedestrian motion until the car decides to yield.
+  // Freeze the comparison at that decision, then play out the successful run.
+  function replay(u, test, rule, finish = false) {
+    const waiting = rule(test);
+    const clearBeforeCar = !test.shouldWait;
+    const walk = ease(u,.04,.34);
+    const cleared = clearBeforeCar ? ease(u,.35,.49) : finish ? ease(u,.59,.81) : 0;
+    const approach = 25 + 40*ease(u,.09,.52);
+    const x = approach + (clearBeforeCar ? 97*ease(u,.5,.9)
+      : waiting ? 97*ease(u,.78,.98)*cleared : 21*ease(u,.42,.64));
+    position(x,42+57*walk+37*cleared);
+    opacity(el.pause,walk*(1-ease(cleared,0,.25)));
+    opacity(el.forecast,.74*(1-cleared));
+    set(el.forecast,'stroke-dashoffset',-Math.min(u,.65)*34);
+    opacity(el.alert,waiting || clearBeforeCar ? 0 : ease(u,.54,.65));
+    opacity(el.conflict,waiting || clearBeforeCar ? 0 : ease(u,.47,.65));
+    opacity(el.yield,waiting ? ease(u,.48,.6)*(1-cleared) : 0);
+  }
+
   function transfer(back, caption) {
     el.via.textContent = caption;
     set(el.arrow,'transform',back ? 'translate(445 0) scale(-1 1)' : 'translate(0 0)');
@@ -111,7 +150,7 @@ const crossingScene = (scene, id, illustration) => {
   }
   el.solver.textContent = select('Solver','求解器');
   el.improver.textContent = select('Improver','改进者');
-  return {el, set, opacity, select, ease, position, transfer, send};
+  return {el, set, opacity, select, ease, position, replay, transfer, send};
 };
 
 // A simulated crossing. Versions denote changes in procedure, not scores.
@@ -120,20 +159,20 @@ const crossingScene = (scene, id, illustration) => {
   const scene = figure.querySelector('#crossing');
   const steps = [
     {
-      en: ['The gap', 'The Solver can now predict a pedestrian’s path. The Improver’s static tests never check whether the car yields.'],
-      zh: ['测试跟不上了', '求解器已能预测行人的轨迹。改进者的测试里，行人却始终站在路边，车辆是否让行无从检验。']
+      en: ['The gap', 'The Solver can predict a pedestrian’s path. In the Improver’s tests, no one ever steps off the curb.'],
+      zh: ['测试跟不上了', '求解器已经能预测行人的轨迹，可在改进者的测试中，行人始终站在路边。']
     },
     {
-      en: ['Borrowing a capability', 'The Improver uses the Solver’s forecasts to find cases where the car and pedestrian reach the crossing together.'],
+      en: ['Borrowing a capability', 'The Improver uses the Solver’s predictor to find cases where the car and pedestrian would reach the crossing together.'],
       zh: ['借用预测能力', '改进者借用求解器的轨迹预测程序，找出车辆和行人可能同时到达斑马线的情形。']
     },
     {
-      en: ['Rewriting the tests', 'The Improver rewrites its test generator to vary arrival times. In simulation, the car fails to yield when both arrive together.'],
-      zh: ['改写测试程序', '改进者改写自己的测试生成程序，让行人在不同时刻到达。仿真发现，双方同时到达时，车辆没有让行。']
+      en: ['Varying arrival times', 'The Improver rewrites its test generator to try three timings. The car fails to yield when both arrive together.'],
+      zh: ['改变到达时刻', '改进者改写测试生成程序，分别模拟行人先到、人车同时到达和车辆先到。人车同时到达时，车辆没有让行。']
     },
     {
-      en: ['Co-evolution', 'The Solver borrows the Improver’s check and yields when both would arrive together. It passes all three tests.'],
-      zh: ['共同演化', '求解器借用改进者的检查程序，预测到双方会同时到达时便提前让行。改进者复测后，三项测试都通过了。']
+      en: ['Co-evolution', 'The Improver adds a timing check to the Solver. The car now yields on simultaneous arrivals and passes all three tests.'],
+      zh: ['共同演化', '改进者给求解器加了一道检查。预计人车会同时到达时，车辆就提前让行。复测时，三项测试全部通过。']
     }
   ];
   const row = (y, i) => `
@@ -172,7 +211,7 @@ const crossingScene = (scene, id, illustration) => {
     el.improver.textContent = select('Improver','改进者');
     el.iv.textContent = step < 2 ? 'v1' : 'v2';
     el.rule.textContent = gap ? 'static_tests()' : borrow ? 'predict()' : back ? 'same_arrival()' : 'vary_arrival()';
-    transfer(back, ['', 'predict', select('replay','回放'), 'check'][step]);
+    transfer(back, ['', select('predict','预测'), select('replay','回放'), select('check','检查')][step]);
     el.left.textContent = select(
       ['Predicts motion','Predicted paths','Fails to yield','Yields first'],
       ['能预测运动轨迹','预测轨迹','未让行','先让行，再通过'])[step];

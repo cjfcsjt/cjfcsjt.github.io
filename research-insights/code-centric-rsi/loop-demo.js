@@ -5,36 +5,32 @@
   const stages = [...nav.querySelectorAll('button')];
   const compare = figure.querySelector('.loop-compare');
   const choices = [...compare.querySelectorAll('button')];
+  const reuse = document.getElementById('reuse');
+  const duration = document.getElementById('pause-duration');
+  const pauseTime = document.getElementById('pause-time');
+  const decision = document.getElementById('pause-decision');
   const verdict = document.getElementById('loop-verdict');
   const steps = [
     {
-      en:['What should change?', 'The Improver proposes checking whether the car and pedestrian would occupy the same space at the same time. It also proposes a test for the pause.'],
-      zh:['要改哪里？','改进者建议求解器检查车辆和行人是否会同时占用同一段车道，并提议把行人中途停下的情形加入测试。']
+      en:['What should change?', 'The pedestrian arrives first but stops in the lane. The Improver proposes checking for overlapping time intervals and adding this case to the tests.'],
+      zh:['要改哪里？','行人先到，却在车道上停下了。改进者建议检查人车占用车道的时间是否重叠，并把这次停步加入测试。']
     },
     {
-      en:['Which version yields?', 'The Improver tests both versions on the same four crossings. Both pass the original three tests, but only v4 waits for the pedestrian to move on.'],
-      zh:['哪个版本会让行？','改进者用相同的四个场景测试新旧两版求解器。两版都通过了原来的三项测试，但遇到中途停下的行人，只有 v4 会停车等待。']
+      en:['Which version yields?', 'Both versions pass the original three tests. On the fourth, only v4 waits for the pedestrian to leave the lane.'],
+      zh:['哪个版本会让行？','两版求解器都通过了原来的三项测试。第四项测试中，只有 v4 会等行人离开车道。']
     },
     {
-      en:['Why did the car yield?', 'Replay the same scene and switch only the rule. The car arrives later, but the pedestrian is still in its path.'],
-      zh:['为什么这次让行了？','回放同一场景，只切换检查规则。车比人晚到，但车要驶入斑马线时，行人仍在车道上。']
+      en:['Why did the car yield?', 'Switch only the check on the same replay. The arrival times differ, but the pedestrian is still in the lane when the car would enter it.'],
+      zh:['为什么这次让行了？','回放同一场景，只切换判定函数。人车到达时刻不同，但车辆即将进入斑马线时，行人还在车道上。']
     },
     {
-      en:['What carries over?', 'The Solver keeps the overlap check. The Improver adds the pause to its test suite and automatically runs all four tests on the next candidate.'],
-      zh:['下一轮保留了什么？','求解器保留新的让行规则。改进者把停步场景加入自己的测试流程，下一轮就会自动对新的候选版本运行全部四项测试。']
+      en:['What carries over?', 'The Solver keeps the overlap check. The Improver now varies the pause in its tests. Try a shorter pause on the next Solver.'],
+      zh:['下一轮保留了什么？','求解器保留新的让行规则。改进者把行人的停留时长设为测试参数。缩短停留时间，看看下一版求解器会怎样应对。']
     }
   ];
-  // Illustrative lane occupancy intervals on a common timeline. Every version
-  // sees the same inputs and is judged against the same expected decision.
-  const cases = [
-    {car:[6,10], walker:[1,4], shouldWait:false},
-    {car:[6,10], walker:[6,9], shouldWait:true},
-    {car:[1,4],  walker:[6,9], shouldWait:false},
-    {car:[6,10], walker:[1,9], shouldWait:true}
-  ];
-  const sameArrival = ({car,walker}) => car[0] === walker[0];
-  const overlap = ({car,walker}) => car[0] < walker[1] && walker[0] < car[1];
-  const score = rule => cases.filter(c => rule(c) === c.shouldWait).length;
+  const {generate, sameArrival, overlap} = crossingTests;
+  const cases = generate();
+  const score = (rule, tests = cases) => tests.filter(c => rule(c) === c.shouldWait).length;
   const scores = [score(sameArrival),score(overlap)];
   const mark = (key,x,y,passed) => `
     <g transform="translate(${x} ${y})" data-key="${key}">
@@ -47,7 +43,7 @@
       <text data-key="case${i}" class="table-label" x="5" y="16"></text>
       ${mark('old'+i,122,11.5,sameArrival(test) === test.shouldWait)}${mark('new'+i,162,11.5,overlap(test) === test.shouldWait)}
     </g>`;
-  const {el, set, opacity, select:local, ease, position, transfer, send} = crossingScene(
+  const {el, set, opacity, select:local, ease, replay, transfer, send} = crossingScene(
     figure.querySelector('#loop-scene'), 'loop', `
       <g data-key="pause" transform="translate(142 76)">
         <path d="M-7 5-15 11-11 1" fill="var(--ochre)"/>
@@ -85,22 +81,22 @@
         <path d="M326 74H431M326 107H431" stroke-width="2" stroke="var(--line)"/>
         <path d="M326 135H431L426 131M431 135 426 139" class="route" stroke="var(--muted)" stroke-width="1.3"/>
         <g data-key="bars">
-          <rect x="386" y="62" width="27" height="58" fill="var(--warning)" opacity=".15"/>
-          <path d="M386 62V120M413 62V120" stroke="var(--warning)" stroke-width="1.4" stroke-dasharray="3 3"/>
+          <rect x="386" y="62" width="30" height="58" fill="var(--warning)" opacity=".15"/>
+          <path d="M386 62V120M416 62V120" stroke="var(--warning)" stroke-width="1.4" stroke-dasharray="3 3"/>
           <g stroke-width="8" class="route">
-            <path d="M386 74H427" stroke="var(--solver)"/>
-            <path d="M333 107H413" stroke="var(--ochre)"/>
+            <path d="M386 74H426" stroke="var(--solver)"/>
+            <path d="M336 107H416" stroke="var(--ochre)"/>
           </g>
         </g>
         <circle cx="386" cy="74" r="5" fill="var(--solver)"/>
-        <circle cx="333" cy="107" r="5" fill="var(--ochre)"/>
+        <circle cx="336" cy="107" r="5" fill="var(--ochre)"/>
       </g>
       <g data-key="retained" transform="translate(263 29)">
         <rect width="180" height="119" rx="5" fill="var(--faint)"/>
         <rect width="180" height="29" rx="5" fill="var(--wash)"/>
-        <text x="90" y="19" text-anchor="middle" class="code" fill="var(--improver)">test_suite()</text>
+        <text x="90" y="19" text-anchor="middle" class="code" fill="var(--improver)">vary_pause()</text>
         <text data-key="earlier" class="table-label" x="9" y="52"></text>
-        <text x="9" y="80" class="table-head" fill="var(--improver)">replay(pause)</text>
+        <text data-key="pauseValue" x="9" y="80" class="table-head" fill="var(--improver)"></text>
         <path d="M8 92H172" stroke="var(--line)"/>
         <text data-key="runner" class="table-label" x="9" y="110" fill="var(--muted)"></text>
         ${mark('originalOK',160,47,true)}${mark('pauseOK',160,75,true)}
@@ -109,7 +105,16 @@
   const say = (node, value) => { if (node.textContent !== value) node.textContent = value; };
   const show = (node, visible) => set(node,'display',visible ? 'inline' : 'none');
   const version = (v) => say(el.sv,'v'+v);
+  let nextCases;
   function update(i) {
+    reuse.hidden = i !== 3;
+    if (i === 3) {
+      nextCases = generate(Number(duration.value));
+      pauseTime.value = duration.value + local(' s',' 秒');
+      duration.setAttribute('aria-valuetext',pauseTime.value);
+      say(el.pauseValue,'pause = ' + duration.value + ' s');
+      decision.textContent = overlap(nextCases[3]) ? local('Car waits','车辆让行') : local('Lane clear, car proceeds','行人已离开，车辆通过');
+    }
     panels.forEach((panel,j) => show(panel,i === j));
     stages.forEach((btn,j) => btn.setAttribute('aria-pressed',i === j));
     nav.setAttribute('aria-label',local('Replay a stage','回放一个阶段'));
@@ -133,26 +138,11 @@
     if (i !== 2) verdict.textContent = '';
   }
 
-  // Reuse the identical starting position and pedestrian trajectory. Only the
-  // Solver's response changes when we swap the rule, as in an ablation.
-  function replay(u, rule, clear = false) {
-    const waiting = rule(cases[3]);
-    const walk = ease(u,.04,.34);
-    const cleared = clear ? ease(u,.59,.81) : 0;
-    const x = 25 + (waiting ? 40 : 61)*ease(u,.09,.64) + 97*ease(u,.78,.98)*cleared;
-    position(x,42+57*walk+37*cleared);
-    opacity(el.pause,walk*(1-ease(cleared,0,.25)));
-    opacity(el.forecast,.74*(1-cleared));
-    set(el.forecast,'stroke-dashoffset',-Math.min(u,.65)*34);
-    opacity(el.alert,waiting ? 0 : ease(u,.54,.65));
-    opacity(el.conflict,waiting ? 0 : ease(u,.47,.65));
-    opacity(el.yield,waiting ? ease(u,.48,.6)*(1-cleared) : 0);
-  }
   function render(i,t) {
     if (i !== 2) send(t);
     if (i === 0) {
       version(3);
-      replay(Math.min(1,.38+1.28*t),sameArrival);
+      replay(Math.min(1,.38+1.28*t),cases[3],sameArrival);
       opacity(el.replacement,ease(t,.2,.37));
       opacity(el.testPatch,ease(t,.45,.62));
       say(el.left,local('Missed conflict','漏掉的冲突'));
@@ -160,7 +150,7 @@
     } else if (i === 1) {
       const revised = t >= .5;
       version(revised ? 4 : 3);
-      replay(revised ? 2*t-1 : 2*t,revised ? overlap : sameArrival,revised);
+      replay(revised ? 2*t-1 : 2*t,cases[3],revised ? overlap : sameArrival);
       set(el.versionHighlight,'x',revised ? 407 : 367);
       for (let j=0;j<4;j++) {
         const start = [.04,.11,.18,.34][j];
@@ -172,7 +162,7 @@
     } else if (i === 2) {
       const revised = t >= .5;
       const u = revised ? 2*t-1 : 2*t;
-      replay(u,revised ? overlap : sameArrival);
+      replay(u,cases[3],revised ? overlap : sameArrival);
       say(el.sv,'');
       show(el.bars,revised);
       say(el.function,revised ? 'overlap()' : 'same_arrival()');
@@ -181,21 +171,22 @@
         revised ? local('Car waits','车辆让行') : local('Car keeps moving','车辆继续前行'));
       choices.forEach((btn,j) => set(btn,'aria-pressed',j === Number(revised)));
     } else {
-      // A carried-forward test runs on the next candidate without being proposed again.
+      // The revised generator supplies all four tests for the next candidate.
       const next = t >= .46;
       if (next) {
         say(el.solver,local('Next candidate','下一版求解器'));
         say(el.sv,'');
-        replay((t-.46)/.54,overlap,true);
+        replay((t-.46)/.54,nextCases[3],overlap,true);
       } else {
         say(el.solver,local('Solver','求解器'));
         version(4);
-        replay(.59,overlap);
+        replay(.59,cases[3],overlap);
       }
-      say(el.left,next ? local('Automatic replay','自动回放') : 'overlap()');
+      say(el.left,!next ? 'overlap()' : t < .84 ? local('Automatic replay','自动回放')
+        : overlap(nextCases[3]) ? local('Wait, then go','让行后通过') : local('Lane already clear','车道已空，可通过'));
       say(el.right,next ? local('Next round','下一轮') : local('Saved for reuse','保留到后续轮次'));
       say(el.runner,!next ? local('Saved','已保存') :
-        t<.96 ? local('Running tests…','正在测试…') : local('4 tests complete','四项测试已完成'));
+        t<.96 ? local('Running tests…','正在测试…') : local(score(overlap,nextCases)+' of '+nextCases.length+' passed','通过 '+score(overlap,nextCases)+' 项测试'));
       opacity(el.originalOK,ease(t,.5,.6));
       opacity(el.pauseOK,ease(t,.91,.97));
     }
@@ -204,6 +195,7 @@
   const player = overviewDemos.add({
     figure, steps, durations:[6200,8200,9000,7600], render, update, prefix:'loop-'
   });
+  duration.addEventListener('input',() => player.jump(3));
   choices.forEach((button,i) => button.addEventListener('click',() => {
     player.jump(2,i ? 1 : .4999);
     verdict.textContent = el.function.textContent + ' ' + el.right.textContent + ' ' + el.left.textContent;
