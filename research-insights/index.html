@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Jingfan Chen · Learning to Act in Digital and Physical Worlds</title>
 <meta name="description" content="陈竞帆 · 智能体在数字与物理世界中的后训练与评测。Jingfan Chen, The Hong Kong Polytechnic University.">
-<link rel="stylesheet" href="research-hub/home.css?v=sft-rl-v1"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="research-hub/home.css?v=objective-notes-v1"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
 </head>
 <body id="top" data-mode="web">
@@ -191,16 +191,16 @@
      <h3 id="levels-title">Bilevel Optimization <small><span lang="zh-Hans">优化目标与变量</span><span lang="en">Objectives and variables</span></small></h3>
      <div class="objective-side outer-objective">
       <h4><span lang="zh-Hans">外层目标</span><span lang="en">Outer Objective</span> <small><span lang="zh-Hans">最大化最终任务收益</span><span lang="en">Maximize the final score gain</span></small></h4>
-      <p><span lang="zh-Hans">在总预算 <i>B</i> 内，选择每轮的方案 <i>I</i><sub>t</sub> 和预算 <i>b</i><sub>t</sub>，最大化 <i>T</i> 轮后的平均得分增量。</span><span lang="en">Choose the training method <i>I</i><sub>t</sub> and budget <i>b</i><sub>t</sub> for each round to maximize the Solver’s mean score gain over <i>T</i> rounds within training budget <i>B</i>.</span></p>
       <div class="obj-formula op-math" role="math">
        <span class="obj-max">max<span class="obj-choices">{<i>I</i><sub>t</sub>, <i>b</i><sub>t</sub>}</span></span>
        <span>[<i>J</i><sub>p</sub>(<i>θ</i><sub>T</sub>) − <i>J</i><sub>p</sub>(<i>θ</i><sub>0</sub>)]</span><span class="obj-constraint">s.t.</span><span><span class="round-sum"><span>∑</span><sup><i>T</i>−1</sup><sub><i>t</i>=0</sub></span> <i>b</i><sub>t</sub> ≤ <i>B</i></span>
       </div>
+      <p class="objective-note"><span lang="zh-Hans">在总预算 <i>B</i> 内，决定每轮用什么方法 <i>I</i><sub>t</sub>、花多少 <i>b</i><sub>t</sub>。<strong>训练 <i>T</i> 轮后，在同一组任务上复测，看平均得分比起点提高了多少。</strong></span><span lang="en">Choose a method <i>I</i><sub>t</sub> and budget <i>b</i><sub>t</sub> for each round within the total training budget <i>B</i>. <strong>Compare plans by how much the mean score improves on the same tasks.</strong></span></p>
       <div class="pref-score op-math" role="math">
        <span><i>J</i><sub>p</sub>(<i>θ</i>) = 𝔼<sub class="expect-over">τ∼π<sub>θ</sub></sub><span data-term="2">[<i>r</i><sub>p</sub>(<i>τ</i>)]</span></span>
        <span>= <span class="sum-under"><span>∑</span><sub>τ</sub></span> <i>P</i><sub>θ</sub>(<i>τ</i>) <span data-term="2"><i>r</i><sub>p</sub>(<i>τ</i>)</span></span>
       </div>
-      <p class="metric-def"><span lang="zh-Hans"><i>p</i> 是任务偏好，<i>r</i><sub>p</sub>(<i>τ</i>) 是轨迹得分。切换训练方法时，评分规则保持不变。</span><span lang="en">Preference <i>p</i> sets the trajectory score <i>r</i><sub>p</sub>(<i>τ</i>). Switching training methods keeps the scoring rule fixed.</span></p>
+      <p class="metric-def"><span lang="zh-Hans"><i>p</i> 是任务偏好，<i>r</i><sub>p</sub>(<i>τ</i>) 是轨迹得分。<i>J</i><sub>p</sub> 是 Solver 自己执行任务时的期望得分。</span><span lang="en">Preference <i>p</i> defines the trajectory score <i>r</i><sub>p</sub>(<i>τ</i>). <i>J</i><sub>p</sub> is the Solver’s expected score when it acts on its own.</span></p>
       <div class="role-line"><span class="op-math" data-term="2" aria-live="polite"><i>r</i><sub>p</sub>(<i>τ</i>) = <span data-policy="success" hidden><span lang="zh-Hans"><i>s</i></span><span lang="en"><i>s</i></span></span><span data-policy="efficient"><span lang="zh-Hans"><i>s</i>/<i>n</i></span><span lang="en"><i>s</i>/<i>n</i></span></span></span><span><span lang="zh-Hans">成功时 <i>s</i> = 1，失败时为 0。<i>n</i> 是动作步数。</span><span lang="en"><i>s</i> is 1 on success and 0 otherwise. <i>n</i> counts actions.</span></span></div>
      </div>
      <div class="objective-side inner-objective">
@@ -208,13 +208,13 @@
       <h4><span lang="zh-Hans">内层目标</span><span lang="en">Inner Objective</span> <small><span lang="zh-Hans">带权 SFT</span><span lang="en">Weighted SFT</span></small>
        <span class="level-math op-math inner-min" role="math"><span class="loss-min">min<sub>θ</sub></span> ℒ<sub>t</sub>(<i>θ</i> ; <i>D</i><sub>t</sub>(<i>p</i>))</span>
       </h4>
-      <p><span lang="zh-Hans">这里先按得分筛选示范，再给入选轨迹赋权。筛选是可选的数据处理步骤。</span><span lang="en">This example filters demonstrations by score and weights those retained. Filtering is optional in SFT.</span></p>
+      <p><span lang="zh-Hans">本例先筛选示范，再按得分赋权。SFT 也可以直接使用全部示范。</span><span lang="en">We filter demonstrations and weight them by score here. SFT can also use all demonstrations.</span></p>
       <div class="set-definition op-math" role="math">
        <span class="set-head"><i>D</i><sub>t</sub>(<i>p</i>) = {(<i>τ</i>, <i>w</i>) |</span>
        <span class="set-rules"><span class="phase-term" data-term="1"><span><i>τ</i> ∈ <i>C</i><sub>t</sub></span><small><b>1</b><span lang="zh-Hans">提案</span><span lang="en">Proposal</span></small></span>,  <span class="phase-term" data-term="2"><span><i>r</i><sub>p</sub>(<i>τ</i>) ≥ <i>δ</i></span><small><b>2</b><span lang="zh-Hans">评估</span><span lang="en">Evaluation</span></small></span>,  <span class="phase-term" data-term="3"><span><i>w</i> = <i>w</i><sub>p</sub>(<i>τ</i>)</span><small><b>3</b><span lang="zh-Hans">归因</span><span lang="en">Attribution</span></small></span> }</span>
       </div>
-      <p><span lang="zh-Hans">固定样本和权重，以最小化训练损失为目标，做一步梯度下降。</span><span lang="en">Hold the data and weights fixed. Take one gradient step to better predict the demonstrated tokens.</span></p>
       <div class="pg-loss op-math" role="math">ℒ<sub>t</sub>(<i>θ</i> ; <i>D</i><sub>t</sub>(<i>p</i>)) = <span class="grad-sum"><span>∑</span><span>(<i>τ</i>, <i>w</i>) ∈ <i>D</i><sub>t</sub>(<i>p</i>)</span></span> <span class="grad-frac" data-term="3"><span><i>w</i></span><span><i>Z</i><sub>t</sub></span></span> ℓ<sub>τ</sub>(<i>θ</i>)</div>
+      <p class="objective-note"><span lang="zh-Hans">ℓ<sub>τ</sub> 是模型在一条示范上预测下一个 token 的平均损失。<strong><i>w</i>/<i>Z</i><sub>t</sub> 决定这条示范在总损失中占多大比重。</strong></span><span lang="en">Average the next-token prediction loss within each demonstration to get ℓ<sub>τ</sub>. <strong>The weight <i>w</i>/<i>Z</i><sub>t</sub> sets how much that demonstration counts.</strong></span></p>
       <div class="level-update op-math" role="math"><i>θ</i><sub>t+1</sub> = <i>θ</i><sub>t</sub> <span class="phase-term" data-term="4"><span>− <i>η</i> ∇<sub>θ</sub>ℒ<sub>t</sub>(<i>θ</i><sub>t</sub> ; <i>D</i><sub>t</sub>(<i>p</i>))</span><small><b>4</b><span lang="zh-Hans">内化</span><span lang="en">Update</span></small></span></div>
       </div>
       <div data-training-view="rl" hidden><h4><span lang="zh-Hans">内层目标</span><span lang="en">Inner Objective</span> <small>REINFORCE</small>
@@ -226,8 +226,8 @@
        <span class="phase-term" data-term="2"><span><i>R</i><sub>i</sub> = <i>r</i><sub>p</sub>(<i>τ</i><sub>i</sub>)</span><small><b>2</b><span lang="zh-Hans">评估</span><span lang="en">Evaluation</span></small></span>
        <span class="phase-term" data-term="3"><span><i>A</i><sub>i</sub> = <i>R</i><sub>i</sub> − <i>v</i><sub>p</sub>(<i>x</i>)</span><small><b>3</b><span lang="zh-Hans">归因</span><span lang="en">Attribution</span></small></span>
       </div>
-      <p><span lang="zh-Hans">用优势给生成轨迹的对数概率 <i>q</i><sub>i</sub> 加权，做一次策略梯度更新。</span><span lang="en">Weight each trajectory’s log probability <i>q</i><sub>i</sub> by its advantage for one policy gradient step.</span></p>
       <div class="pg-loss op-math" role="math">ℒ<sub>PG</sub>(<i>θ</i>) = − <span class="grad-frac"><span>1</span><span><i>N</i></span></span> <span class="round-sum"><span>∑</span><sup><i>N</i></sup><sub><i>i</i>=1</sub></span> <span data-term="3"><i>A</i><sub>i</sub></span> <i>q</i><sub>i</sub>(<i>θ</i>)</div>
+      <p class="objective-note"><span lang="zh-Hans"><i>q</i><sub>i</sub> 是这条轨迹中生成的 token 的对数概率之和。<strong>优势为正就鼓励这些选择，为负就抑制它们。</strong></span><span lang="en"><i>q</i><sub>i</sub> sums the log probabilities of the generated tokens. <strong>Positive advantage encourages those choices. Negative advantage discourages them.</strong></span></p>
       <div class="level-update op-math" role="math"><i>θ</i><sub>t+1</sub> = <i>θ</i><sub>t</sub> <span class="phase-term" data-term="4"><span>+ <span class="grad-frac"><span><i>η</i></span><span><i>N</i></span></span> <span class="round-sum"><span>∑</span><sup><i>N</i></sup><sub><i>i</i>=1</sub></span> <i>A</i><sub>i</sub> ∇<i>q</i><sub>i</sub>(<i>θ</i><sub>t</sub>)</span><small><b>4</b><span lang="zh-Hans">内化</span><span lang="en">Update</span></small></span></div></div>
       <p class="inner-result"><span lang="zh-Hans">更新后的 <i>θ</i><sub>t+1</sub> 是下一轮的起点，最终的 <i>θ</i><sub>T</sub> 决定外层收益。</span><span lang="en">The next round starts from <i>θ</i><sub>t+1</sub>. The final parameters <i>θ</i><sub>T</sub> determine the outer gain.</span></p>
      </div>
@@ -268,7 +268,7 @@
         </li>
        <li class="cycle-stage" data-phase="Update" data-step="4">
          <div class="op-node"><span>4</span><strong><span lang="zh-Hans">内化</span><span lang="en">Update</span></strong></div>
-         <span class="op-annotation"><span data-training-view="sft"><span lang="zh-Hans">用带权训练集</span><span lang="en">Use</span> <span class="op-math dataset-ref"><i>D</i><sub>t</sub>(<i>p</i>)</span> <span lang="zh-Hans">计算交叉熵，更新参数</span><span lang="en">to compute cross-entropy. Update</span> <span class="op-math "><i>θ</i></span><span lang="zh-Hans">，提高示范中目标 token 的预测概率。</span><span lang="en"> to better predict the demonstrated tokens.</span></span><span data-training-view="rl" hidden><span lang="zh-Hans">用优势加权</span><span lang="en">Weight</span> <span class="op-math ">∇<i>q</i><sub>i</sub></span><span lang="zh-Hans">，再对整批求平均。正优势鼓励模型重复这些决策，负优势则抑制它们。</span><span lang="en"> by advantage and average over the batch. Positive terms favor the sampled decisions and negative terms discourage them.</span></span></span>
+         <span class="op-annotation"><span data-training-view="sft"><span lang="zh-Hans">用带权训练集</span><span lang="en">Use</span> <span class="op-math dataset-ref"><i>D</i><sub>t</sub>(<i>p</i>)</span> <span lang="zh-Hans">计算交叉熵，更新参数</span><span lang="en">to compute cross-entropy. Update</span> <span class="op-math "><i>θ</i></span><span lang="zh-Hans">，提高示范中目标 token 的预测概率。</span><span lang="en"> to better predict the demonstrated tokens.</span></span><span data-training-view="rl" hidden><span lang="zh-Hans">用优势加权</span><span lang="en">Weight</span> <span class="op-math ">∇<i>q</i><sub>i</sub></span><span lang="zh-Hans">，对整批求平均。更新一次 Solver，再用新策略采样。</span><span lang="en"> by advantage and average over the batch. Take one step, then sample again with the updated Solver.</span></span></span>
         </li>
       </ol>
      </div>
@@ -354,6 +354,26 @@
        </div>
       </div>
      </div></div>
+      <details class="derivation ntp-compare" id="ntp">
+      <summary><span><span lang="zh-Hans">同一批轨迹，SFT 和 RL 都能写成加权的下一词元预测（NTP）吗？</span><span lang="en">Are SFT and RL both weighted next-token prediction on the same rollouts?</span></span></summary>
+      <div class="details-body ntp-body">
+       <div>
+        <h4><span lang="zh-Hans">单步更新可以写成同一个式子</span><span lang="en">One expression for a single step</span></h4>
+        <p><span lang="zh-Hans">固定当前 Solver 采样的轨迹和训练系数。把这页的带权 SFT 损失和 REINFORCE 代理损失按 token 展开，就能直接比较。</span><span lang="en">Hold the Solver’s rollouts and coefficients fixed. Expand the weighted SFT loss and the REINFORCE surrogate used here over generated tokens.</span></p>
+        <div class="op-math token-formula" role="math">ℒ(<i>θ</i>) = − <span class="sum-under"><span>∑</span><sub>i,k</sub></span> <b><i>c</i><sub>ik</sub></b> log <i>π</i><sub>θ</sub>(<i>y</i><sub>ik</sub> | <i>h</i><sub>ik</sub>)</div>
+        <div class="token-row"><strong>SFT</strong><span class="op-math"><i>c</i><sub>ik</sub> = <i>w</i><sub>i</sub> / (<i>Z</i><sub>t</sub> <i>m</i><sub>i</sub>)</span><span><span lang="zh-Hans">示范权重平分给各个目标 token</span><span lang="en">Split the demo weight across its tokens</span></span></div>
+        <div class="token-row"><strong>RL</strong><span class="op-math"><i>c</i><sub>ik</sub> = <i>A</i><sub>i</sub> / <i>N</i></span><span><span lang="zh-Hans">同一条轨迹的所有 token 共享优势</span><span lang="en">Each generated token shares the advantage</span></span></div>
+        <p><span lang="zh-Hans"><i>m</i><sub>i</sub> 是第 <i>i</i> 条轨迹的目标 token 数，<i>n</i> 是动作步数。一次动作可以包含多个 token。</span><span lang="en"><i>m</i><sub>i</sub> counts target tokens in run <i>i</i>. The action count <i>n</i> can differ because one action may use many tokens.</span></p>
+       </div>
+       <div>
+        <h4><span lang="zh-Hans">同一条 8 步轨迹，系数怎么算？</span><span lang="en">How much does the same 8-step run count?</span></h4>
+        <p class="token-example" aria-live="polite"><span data-policy="success" hidden><span lang="zh-Hans">只看成败时，三条轨迹都成功。假设 8 步轨迹有 24 个目标 token，每个 token 的系数在 SFT 中是 1/3 ÷ 24 = <b>1/72</b>，在 RL 中是 (1 − 1/2) ÷ 3 = <b>1/6</b>。两者都为正，大小仍不同。</span><span lang="en">All three runs succeed. Suppose the 8-step run has 24 target tokens. Each token gets 1/3 ÷ 24 = <b>1/72</b> in SFT and (1 − 1/2) ÷ 3 = <b>1/6</b> in RL. Both are positive, yet the magnitudes differ.</span></span><span data-policy="efficient"><span lang="zh-Hans">兼顾效率时，8 步轨迹得 1/8 分。SFT 把它筛掉，每个 token 的系数为 <b>0</b>。RL 保留它，每个 token 的系数为 (1/8 − 1/4) ÷ 3 = <b>−1/24</b>。</span><span lang="en">With efficiency in the score, the 8-step run earns 1/8. It is filtered out in SFT, so each token gets <b>0</b>. RL keeps it and assigns each token (1/8 − 1/4) ÷ 3 = <b>−1/24</b>.</span></span></p>
+        <p><span lang="zh-Hans">即便轨迹都由当前 Solver 生成，每个 token 的权重也可能不同。固定模型、输入和目标 token 后，只要每个位置的系数都相同，单步梯度就相同。</span><span lang="en">Using one Solver fixes the data source. To ensure identical gradients for this step, match the model parameters, contexts, target tokens and final coefficients at every position.</span></p>
+        <p><span lang="zh-Hans"><b>负权重并非 RL 的必要条件。</b>二元奖励、不减基线时，REINFORCE 也只用非负系数。这里用一次更新来估计期望回报的梯度，之后要用新策略重新采样。</span><span lang="en"><b>RL need not use negative weights.</b> With binary rewards and no baseline, REINFORCE uses only nonnegative coefficients. This step estimates the expected-return gradient, then the updated policy samples new runs.</span></p>
+        <div class="token-sources"><a href="https://huggingface.co/docs/trl/en/sft_trainer#computing-the-loss" target="_blank" rel="noopener">TRL · SFT ↗</a><a href="https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html" target="_blank" rel="noopener">Spinning Up · Policy Gradient ↗</a></div>
+       </div>
+      </div>
+     </details>
      </div>
       <div class="rounds">
       <div>
