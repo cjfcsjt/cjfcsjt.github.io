@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Jingfan Chen · Learning to Act in Digital and Physical Worlds</title>
 <meta name="description" content="陈竞帆 · 智能体在数字与物理世界中的后训练与评测。Jingfan Chen, The Hong Kong Polytechnic University.">
-<link rel="stylesheet" href="research-hub/home.css?v=workflow-terms-v1"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="research-hub/home.css?v=sft-rl-v1"><link rel="stylesheet" href="research-hub/labels.css?v=settings"><link rel="preload" href="physrsi/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
 </head>
 <body id="top" data-mode="web">
@@ -160,9 +160,16 @@
       <a class="taylor-jump" href="#taylor"><span lang="zh-Hans">查看一阶展开</span><span lang="en">Taylor expansion</span><svg class="ic ic-down" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
       </div>
      <div class="rs-body" id="rs-improver">
-     <div class="training-view">
-      <div class="gain-heading"><h2 id="insight-title"><span lang="zh-Hans">从任务偏好到数据的训练价值</span><span lang="en">How preferences shape training value</span></h2>
-       <div class="paired-controls"><div class="pref-picker" role="group" aria-label="Task preference" hidden>
+     <div class="gain-heading">
+      <h2 id="insight-title"><span lang="zh-Hans">从任务偏好到策略更新</span><span lang="en">From preference to policy</span></h2>
+      <div class="method-switch" role="group" aria-labelledby="training-label" hidden>
+     <span id="training-label"><span lang="zh-Hans">训练方法</span><span lang="en">Method</span></span>
+     <div class="pref-options">
+      <button type="button" data-method="sft" aria-pressed="true" aria-controls="rs-improver">SFT</button>
+      <button type="button" data-method="rl" aria-pressed="false" aria-controls="rs-improver">RL</button>
+     </div>
+    </div>
+      <div class="paired-controls"><div class="pref-picker" role="group" aria-label="Task preference" hidden>
      <span class="pref-hint"><span lang="zh-Hans">任务偏好</span><span lang="en">Preference</span> <i>p</i></span>
      <div class="pref-options">
       <button type="button" data-pref="success" aria-pressed="false" aria-controls="rs-improver"><span lang="zh-Hans">只看成败</span><span lang="en">Success only</span></button>
@@ -177,7 +184,8 @@
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v5h5M3.5 8a7 7 0 1 1 .5 6"/></svg>
       <span lang="zh-Hans">重播</span><span lang="en">Replay</span></button>
     </div></div>
-      </div>
+     </div>
+     <div class="training-view">
       <div class="method-columns" aria-label="Solver and Improver Pipeline">
        <div class="op-goal" role="group" aria-labelledby="levels-title">
      <h3 id="levels-title">Bilevel Optimization <small><span lang="zh-Hans">优化目标与变量</span><span lang="en">Objectives and variables</span></small></h3>
@@ -192,20 +200,35 @@
        <span><i>J</i><sub>p</sub>(<i>θ</i>) = 𝔼<sub class="expect-over">τ∼π<sub>θ</sub></sub><span data-term="2">[<i>r</i><sub>p</sub>(<i>τ</i>)]</span></span>
        <span>= <span class="sum-under"><span>∑</span><sub>τ</sub></span> <i>P</i><sub>θ</sub>(<i>τ</i>) <span data-term="2"><i>r</i><sub>p</sub>(<i>τ</i>)</span></span>
       </div>
-      <p class="metric-def"><span lang="zh-Hans"><i>p</i> 是任务偏好，<i>r</i><sub>p</sub>(<i>τ</i>) 是轨迹得分。这里也用它筛选训练样本。</span><span lang="en">Preference <i>p</i> defines the score <i>r</i><sub>p</sub>(<i>τ</i>). Here the same rule evaluates the Solver and filters training samples.</span></p>
+      <p class="metric-def"><span lang="zh-Hans"><i>p</i> 是任务偏好，<i>r</i><sub>p</sub>(<i>τ</i>) 是轨迹得分。切换训练方法时，评分规则保持不变。</span><span lang="en">Preference <i>p</i> sets the trajectory score <i>r</i><sub>p</sub>(<i>τ</i>). Switching training methods keeps the scoring rule fixed.</span></p>
       <div class="role-line"><span class="op-math" data-term="2" aria-live="polite"><i>r</i><sub>p</sub>(<i>τ</i>) = <span data-policy="success" hidden><span lang="zh-Hans"><i>s</i></span><span lang="en"><i>s</i></span></span><span data-policy="efficient"><span lang="zh-Hans"><i>s</i>/<i>n</i></span><span lang="en"><i>s</i>/<i>n</i></span></span></span><span><span lang="zh-Hans">成功时 <i>s</i> = 1，失败时为 0。<i>n</i> 是动作步数。</span><span lang="en"><i>s</i> is 1 on success and 0 otherwise. <i>n</i> counts actions.</span></span></div>
      </div>
      <div class="objective-side inner-objective">
-      <h4><span lang="zh-Hans">内层目标</span><span lang="en">Inner Objective</span> <small><span lang="zh-Hans">最小化训练损失</span><span lang="en">Minimize training loss</span></small>
+      <div data-training-view="sft">
+      <h4><span lang="zh-Hans">内层目标</span><span lang="en">Inner Objective</span> <small><span lang="zh-Hans">带权 SFT</span><span lang="en">Weighted SFT</span></small>
        <span class="level-math op-math inner-min" role="math"><span class="loss-min">min<sub>θ</sub></span> ℒ<sub>t</sub>(<i>θ</i> ; <i>D</i><sub>t</sub>(<i>p</i>))</span>
       </h4>
-      <p><span lang="zh-Hans">以带权 SFT 为例，训练方案 <i>I</i><sub>t</sub> 先决定哪些轨迹入选、各占多大权重。</span><span lang="en">In weighted SFT, the method <i>I</i><sub>t</sub> selects trajectories and assigns a weight to each one.</span></p>
+      <p><span lang="zh-Hans">这里先按得分筛选示范，再给入选轨迹赋权。筛选是可选的数据处理步骤。</span><span lang="en">This example filters demonstrations by score and weights those retained. Filtering is optional in SFT.</span></p>
       <div class="set-definition op-math" role="math">
        <span class="set-head"><i>D</i><sub>t</sub>(<i>p</i>) = {(<i>τ</i>, <i>w</i>) |</span>
        <span class="set-rules"><span class="phase-term" data-term="1"><span><i>τ</i> ∈ <i>C</i><sub>t</sub></span><small><b>1</b><span lang="zh-Hans">提案</span><span lang="en">Proposal</span></small></span>,  <span class="phase-term" data-term="2"><span><i>r</i><sub>p</sub>(<i>τ</i>) ≥ <i>δ</i></span><small><b>2</b><span lang="zh-Hans">评估</span><span lang="en">Evaluation</span></small></span>,  <span class="phase-term" data-term="3"><span><i>w</i> = <i>w</i><sub>p</sub>(<i>τ</i>)</span><small><b>3</b><span lang="zh-Hans">归因</span><span lang="en">Attribution</span></small></span> }</span>
       </div>
-      <p><span lang="zh-Hans">固定样本和权重，用一步梯度下降更新 Solver 的参数。</span><span lang="en">Fix the samples and weights, then take one gradient step on the Solver’s parameters.</span></p>
+      <p><span lang="zh-Hans">固定样本和权重，以最小化训练损失为目标，做一步梯度下降。</span><span lang="en">Hold the data and weights fixed. Take one gradient step to better predict the demonstrated tokens.</span></p>
+      <div class="pg-loss op-math" role="math">ℒ<sub>t</sub>(<i>θ</i> ; <i>D</i><sub>t</sub>(<i>p</i>)) = <span class="grad-sum"><span>∑</span><span>(<i>τ</i>, <i>w</i>) ∈ <i>D</i><sub>t</sub>(<i>p</i>)</span></span> <span class="grad-frac" data-term="3"><span><i>w</i></span><span><i>Z</i><sub>t</sub></span></span> ℓ<sub>τ</sub>(<i>θ</i>)</div>
       <div class="level-update op-math" role="math"><i>θ</i><sub>t+1</sub> = <i>θ</i><sub>t</sub> <span class="phase-term" data-term="4"><span>− <i>η</i> ∇<sub>θ</sub>ℒ<sub>t</sub>(<i>θ</i><sub>t</sub> ; <i>D</i><sub>t</sub>(<i>p</i>))</span><small><b>4</b><span lang="zh-Hans">内化</span><span lang="en">Update</span></small></span></div>
+      </div>
+      <div data-training-view="rl" hidden><h4><span lang="zh-Hans">内层目标</span><span lang="en">Inner Objective</span> <small>REINFORCE</small>
+       <span class="level-math op-math inner-min" role="math"><span class="loss-min">min<sub>θ</sub></span> ℒ<sub>PG</sub>(<i>θ</i>)</span>
+      </h4>
+      <p><span lang="zh-Hans">对任务 <i>x</i> 采样 <i>N</i> 条轨迹，全部保留。每条的奖励减去基线，得到优势。</span><span lang="en">Keep all <i>N</i> trajectories sampled for task <i>x</i>. Subtract the baseline from each reward to estimate its advantage.</span></p>
+      <div class="pg-signals op-math" role="math">
+       <span class="phase-term" data-term="1"><span><i>τ</i><sub>i</sub> ∼ <i>π</i><sub>θ<sub>t</sub></sub></span><small><b>1</b><span lang="zh-Hans">提案</span><span lang="en">Proposal</span></small></span>
+       <span class="phase-term" data-term="2"><span><i>R</i><sub>i</sub> = <i>r</i><sub>p</sub>(<i>τ</i><sub>i</sub>)</span><small><b>2</b><span lang="zh-Hans">评估</span><span lang="en">Evaluation</span></small></span>
+       <span class="phase-term" data-term="3"><span><i>A</i><sub>i</sub> = <i>R</i><sub>i</sub> − <i>v</i><sub>p</sub>(<i>x</i>)</span><small><b>3</b><span lang="zh-Hans">归因</span><span lang="en">Attribution</span></small></span>
+      </div>
+      <p><span lang="zh-Hans">用优势给生成轨迹的对数概率 <i>q</i><sub>i</sub> 加权，做一次策略梯度更新。</span><span lang="en">Weight each trajectory’s log probability <i>q</i><sub>i</sub> by its advantage for one policy gradient step.</span></p>
+      <div class="pg-loss op-math" role="math">ℒ<sub>PG</sub>(<i>θ</i>) = − <span class="grad-frac"><span>1</span><span><i>N</i></span></span> <span class="round-sum"><span>∑</span><sup><i>N</i></sup><sub><i>i</i>=1</sub></span> <span data-term="3"><i>A</i><sub>i</sub></span> <i>q</i><sub>i</sub>(<i>θ</i>)</div>
+      <div class="level-update op-math" role="math"><i>θ</i><sub>t+1</sub> = <i>θ</i><sub>t</sub> <span class="phase-term" data-term="4"><span>+ <span class="grad-frac"><span><i>η</i></span><span><i>N</i></span></span> <span class="round-sum"><span>∑</span><sup><i>N</i></sup><sub><i>i</i>=1</sub></span> <i>A</i><sub>i</sub> ∇<i>q</i><sub>i</sub>(<i>θ</i><sub>t</sub>)</span><small><b>4</b><span lang="zh-Hans">内化</span><span lang="en">Update</span></small></span></div></div>
       <p class="inner-result"><span lang="zh-Hans">更新后的 <i>θ</i><sub>t+1</sub> 是下一轮的起点，最终的 <i>θ</i><sub>T</sub> 决定外层收益。</span><span lang="en">The next round starts from <i>θ</i><sub>t+1</sub>. The final parameters <i>θ</i><sub>T</sub> determine the outer gain.</span></p>
      </div>
     </div>
@@ -227,11 +250,11 @@
       <ol aria-labelledby="question-acquire">
        <li class="cycle-stage" data-phase="Proposal" data-step="1">
          <div class="op-node"><span>1</span><strong><span lang="zh-Hans">提案</span><span lang="en">Proposal</span></strong></div>
-         <span class="op-annotation"><span lang="zh-Hans">从当前策略采样或引入外部轨迹，去重得到候选集</span><span lang="en">Sample from the policy or import trajectories. Deduplicate to form</span> <span class="op-math "><i>C</i><sub>t</sub></span><span lang="zh-Hans">。</span><span lang="en">.</span></span>
+         <span class="op-annotation"><span data-training-view="sft"><span lang="zh-Hans">从当前策略采样或引入外部轨迹，去重得到候选集</span><span lang="en">Sample from the policy or import trajectories. Deduplicate to form</span> <span class="op-math "><i>C</i><sub>t</sub></span><span lang="zh-Hans">。</span><span lang="en">.</span></span><span data-training-view="rl" hidden><span lang="zh-Hans">让当前 Solver 针对同一任务独立采样</span><span lang="en">Sample independently from the current Solver on the same task</span> <span class="op-math "><i>τ</i><sub>i</sub> ∼ <i>π</i><sub>θ<sub>t</sub></sub></span><span lang="zh-Hans">，记录生成的 token。</span><span lang="en"> and record the generated tokens.</span></span></span>
         </li>
        <li class="cycle-stage" data-phase="Evaluation" data-step="2">
          <div class="op-node"><span>2</span><strong><span lang="zh-Hans">评估</span><span lang="en">Evaluation</span></strong></div>
-         <span class="op-annotation"><span lang="zh-Hans">按</span><span lang="en">Filter by</span> <span class="op-math selected-rule"><i>r</i><sub>p</sub>(<i>τ</i>) ≥ <i>δ</i></span><span lang="zh-Hans"> 筛选。</span><span lang="en">. </span><span data-policy="success" hidden><span lang="zh-Hans">保留所有成功轨迹。</span><span lang="en">Keep all successes.</span></span><span data-policy="efficient"><span lang="zh-Hans">保留成功且 <span class="nowrap"><i>n</i> ≤ 1/<i>δ</i></span> 的轨迹。</span><span lang="en">Keep successes with <i>n</i> ≤ 1/<i>δ</i>.</span></span></span>
+         <span class="op-annotation"><span data-training-view="sft"><span lang="zh-Hans">按</span><span lang="en">Filter by</span> <span class="op-math selected-rule"><i>r</i><sub>p</sub>(<i>τ</i>) ≥ <i>δ</i></span><span lang="zh-Hans"> 筛选。</span><span lang="en">. </span><span data-policy="success" hidden><span lang="zh-Hans">保留所有成功轨迹。</span><span lang="en">Keep all successes.</span></span><span data-policy="efficient"><span lang="zh-Hans">保留成功且 <span class="nowrap"><i>n</i> ≤ 1/<i>δ</i></span> 的轨迹。</span><span lang="en">Keep successes with <i>n</i> ≤ 1/<i>δ</i>.</span></span></span><span data-training-view="rl" hidden><span lang="zh-Hans">给每条轨迹计算终局奖励</span><span lang="en">Assign each trajectory a terminal reward</span> <span class="op-math "><i>R</i><sub>i</sub> = <span data-policy="success" hidden><span lang="zh-Hans"><i>s</i></span><span lang="en"><i>s</i></span></span><span data-policy="efficient"><span lang="zh-Hans"><i>s</i>/<i>n</i></span><span lang="en"><i>s</i>/<i>n</i></span></span></span><span lang="zh-Hans">。低分和失败轨迹也保留。</span><span lang="en">. Keep low-scoring runs and failures too.</span></span></span>
         </li>
       </ol>
      </div>
@@ -241,18 +264,18 @@
       <ol start="3" aria-labelledby="question-internalize">
        <li class="cycle-stage" data-phase="Attribution" data-step="3">
          <div class="op-node"><span>3</span><strong><span lang="zh-Hans">归因</span><span lang="en">Attribution</span></strong></div>
-         <span class="op-annotation"><span lang="zh-Hans">按得分给轨迹赋权</span><span lang="en">Use the score as weight</span> <span class="op-math weight-rule"><i>w</i><sub>p</sub>(<i>τ</i>) = <span data-policy="success" hidden><span lang="zh-Hans">1</span><span lang="en">1</span></span><span data-policy="efficient"><span lang="zh-Hans">1/<i>n</i></span><span lang="en">1/<i>n</i></span></span></span><span lang="zh-Hans">。</span><span lang="en">. </span><span data-policy="success" hidden><span lang="zh-Hans">成功轨迹权重相同。</span><span lang="en">Equal weights.</span></span><span data-policy="efficient"><span lang="zh-Hans">短轨迹权重更高。</span><span lang="en">Shorter runs get more weight.</span></span></span>
+         <span class="op-annotation"><span data-training-view="sft"><span lang="zh-Hans">按得分给轨迹赋权</span><span lang="en">Use the score as weight</span> <span class="op-math weight-rule"><i>w</i><sub>p</sub>(<i>τ</i>) = <span data-policy="success" hidden><span lang="zh-Hans">1</span><span lang="en">1</span></span><span data-policy="efficient"><span lang="zh-Hans">1/<i>n</i></span><span lang="en">1/<i>n</i></span></span></span><span lang="zh-Hans">。</span><span lang="en">. </span><span data-policy="success" hidden><span lang="zh-Hans">成功轨迹权重相同。</span><span lang="en">Equal weights.</span></span><span data-policy="efficient"><span lang="zh-Hans">短轨迹权重更高。</span><span lang="en">Shorter runs get more weight.</span></span></span><span data-training-view="rl" hidden><span lang="zh-Hans">整条轨迹的生成步骤共享优势</span><span lang="en">All generated tokens in this run share the advantage</span> <span class="op-math "><i>A</i><sub>i</sub></span><span lang="zh-Hans">。高于基线为正，低于基线为负。</span><span lang="en">. Its sign depends on whether the reward beats the baseline.</span></span></span>
         </li>
        <li class="cycle-stage" data-phase="Update" data-step="4">
          <div class="op-node"><span>4</span><strong><span lang="zh-Hans">内化</span><span lang="en">Update</span></strong></div>
-         <span class="op-annotation"><span lang="zh-Hans">用带权训练集</span><span lang="en">Use</span> <span class="op-math dataset-ref"><i>D</i><sub>t</sub>(<i>p</i>)</span> <span lang="zh-Hans">计算梯度</span><span lang="en">to compute</span> <span class="op-math ">∇<sub>θ</sub>ℒ<sub>t</sub></span><span lang="zh-Hans">，更新参数</span><span lang="en"> and update</span> <span class="op-math "><i>θ</i></span><span lang="zh-Hans">，改变下一个 token 的概率分布。</span><span lang="en"> to change next-token probabilities.</span></span>
+         <span class="op-annotation"><span data-training-view="sft"><span lang="zh-Hans">用带权训练集</span><span lang="en">Use</span> <span class="op-math dataset-ref"><i>D</i><sub>t</sub>(<i>p</i>)</span> <span lang="zh-Hans">计算交叉熵，更新参数</span><span lang="en">to compute cross-entropy. Update</span> <span class="op-math "><i>θ</i></span><span lang="zh-Hans">，提高示范中目标 token 的预测概率。</span><span lang="en"> to better predict the demonstrated tokens.</span></span><span data-training-view="rl" hidden><span lang="zh-Hans">用优势加权</span><span lang="en">Weight</span> <span class="op-math ">∇<i>q</i><sub>i</sub></span><span lang="zh-Hans">，再对整批求平均。正优势鼓励模型重复这些决策，负优势则抑制它们。</span><span lang="en"> by advantage and average over the batch. Positive terms favor the sampled decisions and negative terms discourage them.</span></span></span>
         </li>
       </ol>
      </div>
      <p class="workflow-retest"><span lang="zh-Hans">用同一指标复测新策略，依据剩余差距决定下一轮学什么。</span><span lang="en">Retest the new Solver on the same metric. Use the remaining gap to plan the next round.</span></p>
     </div>
       </div>
-      <div class="op-retest op-inner" role="group" aria-labelledby="inner-title">
+      <div data-training-view="sft"><div class="op-retest op-inner" role="group" aria-labelledby="inner-title">
       <div class="op-behavior">
        <h3><span lang="zh-Hans">筛选样本并赋权</span><span lang="en">Select and weight trajectories</span>
         <small class="cutoff"><span lang="zh-Hans">示意阈值</span><span lang="en">Example cutoff</span> <span class="op-math"><i>δ</i> = 1/4</span></small>
@@ -311,7 +334,26 @@
        </div></div>
        <p><span lang="zh-Hans">ℓ<sub>τ</sub> 为轨迹内平均损失，<i>Z</i><sub>t</sub> 为入选权重之和，<i>η</i> 为学习率。</span><span lang="en">ℓ<sub>τ</sub> is the mean loss within a trajectory, <i>Z</i><sub>t</sub> the sum of retained weights, and <i>η</i> the learning rate.</span></p>
       </div>
-    </div>
+    </div></div><div data-training-view="rl" hidden><div class="op-retest op-inner rl-example" role="group" aria-labelledby="pg-example-title">
+      <div class="op-behavior">
+       <h3 id="pg-example-title"><span lang="zh-Hans">同一批轨迹，全部保留</span><span lang="en">Keep the entire batch</span> <small><span lang="zh-Hans">示意基线</span><span lang="en">Illustrative baseline</span> <span class="op-math"><i>v</i><sub>p</sub>(<i>x</i>) = <span data-policy="success" hidden>1/2</span><span data-policy="efficient">1/4</span></span></small></h3>
+       <div class="pg-ledger" aria-live="polite"><span data-policy="success" hidden><span class="pg-row pg-steps"><span><span lang="zh-Hans">成功轨迹</span><span lang="en">Success</span></span><span><span lang="zh-Hans">2 步</span><span lang="en">2 steps</span></span><span><span lang="zh-Hans">4 步</span><span lang="en">4 steps</span></span><span><span lang="zh-Hans">8 步</span><span lang="en">8 steps</span></span></span><span class="pg-row pg-rewards"><span><span lang="zh-Hans">奖励</span><span lang="en">Reward</span> <i>R</i><sub>i</sub></span><span>1</span><span>1</span><span>1</span></span><span class="pg-row pg-adv"><span><span lang="zh-Hans">优势</span><span lang="en">Advantage</span> <i>A</i><sub>i</sub></span><span>+1/2</span><span>+1/2</span><span>+1/2</span></span><span class="pg-row pg-coeff"><span><span lang="zh-Hans">系数</span><span lang="en">Multiplier</span> <i>A</i><sub>i</sub>/<i>N</i></span><span>+1/6</span><span>+1/6</span><span>+1/6</span></span></span><span data-policy="efficient"><span class="pg-row pg-steps"><span><span lang="zh-Hans">成功轨迹</span><span lang="en">Success</span></span><span><span lang="zh-Hans">2 步</span><span lang="en">2 steps</span></span><span><span lang="zh-Hans">4 步</span><span lang="en">4 steps</span></span><span><span lang="zh-Hans">8 步</span><span lang="en">8 steps</span></span></span><span class="pg-row pg-rewards"><span><span lang="zh-Hans">奖励</span><span lang="en">Reward</span> <i>R</i><sub>i</sub></span><span>1/2</span><span>1/4</span><span>1/8</span></span><span class="pg-row pg-adv"><span><span lang="zh-Hans">优势</span><span lang="en">Advantage</span> <i>A</i><sub>i</sub></span><span>+1/4</span><span>0</span><span>−1/8</span></span><span class="pg-row pg-coeff"><span><span lang="zh-Hans">系数</span><span lang="en">Multiplier</span> <i>A</i><sub>i</sub>/<i>N</i></span><span>+1/12</span><span>0</span><span>−1/24</span></span></span></div>
+       <p class="demo-rule"><span lang="zh-Hans">对同一任务独立采样，三条轨迹恰好都成功。基线取自另一批历史记录，求梯度时保持固定。</span><span lang="en">All three independent samples on this task happen to succeed. The baseline is estimated from separate past runs and held fixed.</span></p>
+       <div class="pg-takeaway"><span data-policy="success" hidden><span lang="zh-Hans">三条都成功，得分都高于基线，梯度系数均为正。</span><span lang="en">All three succeed and beat the baseline. All three coefficients are positive.</span></span><span data-policy="efficient"><span lang="zh-Hans">4 步轨迹保留，优势为零。8 步轨迹也保留，负优势让它提供反向信号。</span><span lang="en">The 4-step run stays with zero advantage. The 8-step run also stays, but its negative advantage reverses its gradient direction.</span></span></div>
+      </div>
+      <div class="op-derivative">
+       <h3><span lang="zh-Hans">从 token 概率到策略梯度</span><span lang="en">From tokens to the policy gradient</span> <small><span lang="zh-Hans">固定轨迹与优势</span><span lang="en">Fixed trajectories and advantages</span></small></h3>
+       <div class="pg-equations op-math" role="math">
+        <div><i>q</i><sub>i</sub>(<i>θ</i>) = <span class="sum-under"><span>∑</span><sub>k</sub></span> log <i>π</i><sub>θ</sub>(<i>y</i><sub>ik</sub> | <i>h</i><sub>ik</sub>)</div>
+        <div><i>g</i><sub>i</sub> = ∇<i>q</i><sub>i</sub>(<i>θ</i><sub>t</sub>)</div>
+        <div>∇ℒ<sub>PG</sub>(<i>θ</i><sub>t</sub>) = − <span class="round-sum"><span>∑</span><sup><i>N</i></sup><sub><i>i</i>=1</sub></span> <span class="grad-frac"><span><i>A</i><sub>i</sub></span><span><i>N</i></span></span> <i>g</i><sub>i</sub></div>
+       </div>
+       <p><span lang="zh-Hans">只对模型生成的 token 求和。<i>h</i><sub>ik</sub> 包含生成前的全部上下文。下式用轨迹步数标记各条梯度。</span><span lang="en">Sum only over generated tokens. <i>h</i><sub>ik</sub> is the context before each token. The subscripts below identify runs by action count.</span></p>
+       <div class="pg-takeaway pg-batch" aria-live="polite">
+        <span class="op-math">Δ<i>θ</i><sub>t</sub> = <i>η</i> (<span data-policy="success" hidden><i>g</i><sub>2</sub>/6 + <i>g</i><sub>4</sub>/6 + <i>g</i><sub>8</sub>/6</span><span data-policy="efficient"><i>g</i><sub>2</sub>/12 − <i>g</i><sub>8</sub>/24</span>)</span>
+       </div>
+      </div>
+     </div></div>
      </div>
       <div class="rounds">
       <div>
@@ -328,11 +370,12 @@
       <div class="taylor" id="taylor" role="group" aria-labelledby="taylor-title">
       <div class="taylor-main">
        <h3 id="taylor-title"><span lang="zh-Hans">一阶泰勒展开</span><span lang="en">First-order Taylor expansion</span></h3>
-       <p class="taylor-intro"><span lang="zh-Hans">沿样本损失下降的方向走一小步，外层得分会提高吗？</span><span lang="en">Will a small step that lowers sample loss improve the task score?</span></p>
+       <p class="taylor-intro"><span data-training-view="sft"><span lang="zh-Hans">沿样本损失下降的方向走一小步，外层得分会提高吗？</span><span lang="en">Will a small step that lowers sample loss improve the task score?</span></span><span data-training-view="rl" hidden><span lang="zh-Hans">低于基线的轨迹，怎样帮助 Solver 提高任务得分？</span><span lang="en">How can a below-baseline trajectory improve the Solver’s task score?</span></span></p>
        <div class="expansion op-math" role="math">
         <span>Δ<i>J</i><sub>p,t</sub></span><span>=</span><span><i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub> + Δ<i>θ</i><sub>t</sub>) − <i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)</span>
         <span>≈</span><span>⟨<span class="selected-rule">∇<i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)</span>, <span class="weight-rule">Δ<i>θ</i><sub>t</sub></span>⟩</span>
        </div>
+       <div data-training-view="sft">
        <p class="substitute"><span lang="zh-Hans">把参数变化量 Δ<i>θ</i><sub>t</sub> 换成内层梯度下降的一步更新。</span><span lang="en">Substitute the inner gradient step for the parameter change Δ<i>θ</i><sub>t</sub>.</span></p>
        <div class="taylor-result op-math" role="math">
         <span class="result-prefix">Δ<i>J</i><sub>p,t</sub> ≈ <i>η</i></span>
@@ -342,12 +385,21 @@
        </div>
        <p class="meaning"><span lang="zh-Hans">偏好 <i>p</i> 既定义外层得分 <i>J</i><sub>p</sub>，也通过筛选和赋权改变内层更新。<b>若更新方向与外层梯度的夹角大于 90°，入选轨迹的得分再高，一阶贡献也为负。</b></span><span lang="en">Preference <i>p</i> defines the outer score and shapes the inner update through filtering and weighting. <b>Even a high-scoring selected example contributes negatively if its update makes an angle greater than 90° with the score gradient.</b></span></p>
        <p class="assumptions"><span lang="zh-Hans">这里假设期望得分可微，单步更新足够小，求导时固定样本和权重。实际收益仍需复测。</span><span lang="en">This approximation assumes a differentiable expected score, a small step and fixed samples and weights. Measure the actual gain by retesting.</span></p>
+       </div>
+       <div data-training-view="rl" hidden><p class="substitute"><span lang="zh-Hans">代入策略梯度更新。每条轨迹的优势决定了这项更新的方向和大小。</span><span lang="en">Substitute the policy gradient step. Each advantage scales its trajectory’s gradient and can reverse its direction.</span></p>
+       <div class="taylor-result op-math pg-result" role="math">
+        <span class="result-prefix">Δ<i>J</i><sub>p,t</sub> ≈ </span>
+        <span class="term term-all"><span><span class="grad-frac"><span><i>η</i></span><span><i>N</i></span></span> <span class="round-sum"><span>∑</span><sup><i>N</i></sup><sub><i>i</i>=1</sub></span></span><small><span lang="zh-Hans">全批平均</span><span lang="en">All runs</span></small></span>
+        <span class="term term-inner"><span>⟨<span class="selected-rule">∇<i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)</span>, <span class="signed-update"><i>A</i><sub>i</sub> <i>g</i><sub>i</sub></span>⟩</span><small><span lang="zh-Hans">与得分梯度的内积</span><span lang="en">Dot product</span></small></span>
+       </div>
+       <p class="meaning"><span lang="zh-Hans">负优势会把该轨迹的更新方向反转。<b>如果反转后的方向与外层得分梯度成锐角，这条低分轨迹也能带来正的一阶收益。</b></span><span lang="en">A negative advantage reverses the update direction for that trajectory. <b>A low-scoring run can contribute positively if the reversed direction makes an acute angle with the score gradient.</b></span></p>
+       <p class="assumptions"><span lang="zh-Hans">假设期望得分可微、步长足够小。图中取非零优势，零优势的一阶贡献为零。实际增益取决于整批更新，仍需复测。</span><span lang="en">Assume a differentiable expected score and a small step. The figure uses nonzero advantage. Zero advantage contributes zero. Retest to measure the effect of the full batch.</span></p></div>
       </div>
       <figure class="alignment-view" data-sign="positive" aria-labelledby="angle-title">
        <figcaption id="angle-title"><span lang="zh-Hans">改变夹角，观察内积</span><span lang="en">Vary the angle between directions</span></figcaption>
        <div class="vector-key">
         <span><span lang="zh-Hans">外层得分梯度</span><span lang="en">Score gradient</span> <i>∇J<sub>p</sub></i></span>
-        <span><span lang="zh-Hans">样本更新方向</span><span lang="en">Sample update</span> <i>−∇ℓ<sub>τ</sub></i></span>
+        <span><span lang="zh-Hans">样本更新方向</span><span lang="en">Sample update</span> <span data-training-view="sft"><i>−∇ℓ<sub>τ</sub></i></span><span data-training-view="rl" hidden><i>A<sub>i</sub> g<sub>i</sub></i></span></span>
        </div>
        <svg viewBox="0 0 372 196" class="direction-plot" aria-hidden="true" fill="none">
         <g stroke="#c3d2e5" stroke-width="1.2" stroke-dasharray="4 5">
@@ -375,7 +427,7 @@
      </figure>
       <details class="derivation"><summary><span><span lang="zh-Hans">查看完整推导</span><span lang="en">Show the derivation</span></span></summary>
        <div class="details-body">
-        <div><h4><span lang="zh-Hans">把内层梯度代回外层目标</span><span lang="en">Substitute the inner gradient</span></h4>
+        <div data-training-view="sft"><h4><span lang="zh-Hans">把内层梯度代回外层目标</span><span lang="en">Substitute the inner gradient</span></h4>
           <p><span lang="zh-Hans">记 <i>g</i><sub>τ</sub> = ∇ℓ<sub>τ</sub>(<i>θ</i><sub>t</sub>)，对入选轨迹求和。</span><span lang="en">Write <i>g</i><sub>τ</sub> = ∇ℓ<sub>τ</sub>(<i>θ</i><sub>t</sub>). Sum over the retained trajectories.</span></p>
           <div class="op-math exact-gain">Δ<i>θ</i><sub>t</sub> = −<i>η</i> ∑ (<i>w</i>/<i>Z</i><sub>t</sub>) <i>g</i><sub>τ</sub></div>
           <div class="op-math exact-gain">Δ<i>J</i><sub>p,t</sub> = <i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub> − <i>η</i> ∑ (<i>w</i>/<i>Z</i><sub>t</sub>) <i>g</i><sub>τ</sub>) − <i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>)</div>
@@ -383,17 +435,31 @@
           <div class="op-math exact-gain">Δ<i>J</i><sub>p,t</sub> ≈ −<i>η</i> ∑ (<i>w</i>/<i>Z</i><sub>t</sub>) ⟨∇<i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>), <i>g</i><sub>τ</sub>⟩</div>
           <p><span lang="zh-Hans">把负号移进内积，就得到上式中的样本更新方向。</span><span lang="en">Moving the minus sign inside gives the sample descent direction used above.</span></p>
         </div>
+        <div data-training-view="rl" hidden><div><h4><span lang="zh-Hans">把策略梯度代回外层目标</span><span lang="en">Substitute the policy gradient</span></h4>
+        <p><span lang="zh-Hans">固定采样轨迹和优势。对局部代理损失求导，负号与梯度下降的负号抵消。</span><span lang="en">Hold the samples and advantages fixed. The minus sign in the local surrogate loss cancels the one in gradient descent.</span></p>
+        <div class="op-math exact-gain">Δ<i>θ</i><sub>t</sub> = −<i>η</i> ∇ℒ<sub>PG</sub>(<i>θ</i><sub>t</sub>) = <span class="grad-frac"><span><i>η</i></span><span><i>N</i></span></span> ∑ <i>A</i><sub>i</sub> <i>g</i><sub>i</sub></div>
+        <p><span lang="zh-Hans">在当前参数处展开，再用内积的线性性把每条轨迹的贡献分开。</span><span lang="en">Expand around the current parameters and distribute the inner product over trajectories.</span></p>
+        <div class="op-math exact-gain">Δ<i>J</i><sub>p,t</sub> ≈ ⟨∇<i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>), Δ<i>θ</i><sub>t</sub>⟩</div>
+        <div class="op-math exact-gain">= <span class="grad-frac"><span><i>η</i></span><span><i>N</i></span></span> ∑ <i>A</i><sub>i</sub> ⟨∇<i>J</i><sub>p</sub>(<i>θ</i><sub>t</sub>), <i>g</i><sub>i</sub>⟩</div>
+        <p><span lang="zh-Hans">优势的正负只决定单条轨迹贡献的方向。实际概率变化还取决于其他轨迹的梯度。本例在采样策略处更新一步，然后重新采样。</span><span lang="en">The sign sets the direction of one contribution. Other gradients also affect the final probabilities. Take a single step at the sampling policy, then resample.</span></p>
+       </div></div>
        </div>
       </details>
-      <details class="derivation"><summary><span><span lang="zh-Hans">何时值得提高样本权重？</span><span lang="en">When does upweighting help?</span></span></summary>
+      <details class="derivation"><summary><span><span data-training-view="sft"><span lang="zh-Hans">何时值得提高样本权重？</span><span lang="en">When does upweighting help?</span></span><span data-training-view="rl" hidden><span lang="zh-Hans">为什么减去基线不改变期望梯度？</span><span lang="en">Why does a baseline preserve the expected gradient?</span></span></span></summary>
        <div class="details-body">
-        <div><h4><span lang="zh-Hans">比较单条轨迹与整批样本的贡献</span><span lang="en">Compare a trajectory with the batch</span></h4>
+        <div data-training-view="sft"><h4><span lang="zh-Hans">比较单条轨迹与整批样本的贡献</span><span lang="en">Compare a trajectory with the batch</span></h4>
          <p><span lang="zh-Hans">固定偏好和入选集合。记每条轨迹的内积为 <i>a</i><sub>τ</sub>，当前加权平均值为 ā。</span><span lang="en">Fix the preference and selected set. Write each dot product as <i>a</i><sub>τ</sub> and the current weighted mean as ā.</span></p>
          <div class="op-math exact-gain">ā = ∑ (<i>w</i>/<i>Z</i><sub>t</sub>) <i>a</i><sub>τ</sub></div>
          <p><span lang="zh-Hans">只给一条轨迹增加原始权重 <i>ε</i> &gt; 0，重新归一化后，一阶预测收益的变化为</span><span lang="en">Increase just one raw weight by <i>ε</i> &gt; 0. After normalization, the predicted gain changes by</span></p>
          <div class="op-math exact-gain"><i>η</i> <span class="grad-frac"><span><i>ε</i></span><span><i>Z</i><sub>t</sub> + <i>ε</i></span></span> (<i>a</i><sub>τ</sub> − ā)</div>
          <p><span lang="zh-Hans">只有这条轨迹的内积超过当前加权平均值，提高它的权重才会增加预测收益。</span><span lang="en">Upweighting improves the prediction only if this dot product exceeds the current weighted mean.</span></p>
         </div>
+        <div data-training-view="rl" hidden><div><h4><span lang="zh-Hans">基线用来判断表现好坏</span><span lang="en">The baseline is a reference score</span></h4>
+       <p><span lang="zh-Hans">基线只依赖任务，不依赖这次采样的动作。固定任务时，轨迹对数概率的梯度期望为零。因此减去基线不改变期望策略梯度，但会影响有限批次的更新。</span><span lang="en">The baseline depends on the task and is independent of the sampled actions. For a fixed task the expected score function is zero. Subtracting the baseline preserves the expected gradient but changes a given batch update.</span></p>
+       <div class="op-math exact-gain">𝔼[<i>v</i><sub>p</sub>(<i>x</i>) <i>g</i><sub>i</sub> | <i>x</i>] = <i>v</i><sub>p</sub>(<i>x</i>) 𝔼[<i>g</i><sub>i</sub> | <i>x</i>] = 0</div>
+       <p><span lang="zh-Hans">这里将同一个优势用于整条轨迹中的生成步骤。其他 RL 算法也可以逐步估计优势，或另行筛选训练数据。</span><span lang="en">This example shares one advantage across a trajectory. Other RL methods may estimate per-step advantages or apply separate data filters.</span></p>
+       <p><a href="https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html#baselines-in-policy-gradients" target="_blank" rel="noopener">OpenAI Spinning Up · Baselines in Policy Gradients ↗</a></p>
+      </div></div>
        </div>
       </details>
     </div>
@@ -545,5 +611,5 @@
  <a href="#top"><span lang="zh-Hans">回到顶部</span><span lang="en">Back to top</span> ↑</a></div>
 </div></footer>
 <script src="research-hub/guide.js?v=workflow-columns-v1" data-mode="web" data-key="home"></script>
-<script src="research-hub/home.js?v=workflow-columns-v1"></script>
+<script src="research-hub/home.js?v=sft-rl-v1"></script>
 </body></html>

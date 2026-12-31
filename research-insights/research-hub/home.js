@@ -80,8 +80,7 @@ locale();oldPage()
   const preference = host.querySelector('.pref-picker');
   const choices = preference.querySelectorAll('button[data-pref]');
   const variants = panel.querySelectorAll('[data-policy]');
-  // Changing the criterion only changes the illustrative training data and weights.
-  // In particular, the plot is schematic and is not a measured response to that change.
+  // Each variant uses the same task score. The cost plot is schematic.
   for (const choice of choices) {
     choice.addEventListener('click', () => {
       if (choice.getAttribute('aria-pressed') === 'true') return;
@@ -241,6 +240,33 @@ locale();oldPage()
     layout.observe(document.body,{attributes:true,attributeFilter:['class']});
   } else {
     new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    const picker=panel.querySelector('.method-switch');
+    if (picker) {
+      const buttons=picker.querySelectorAll('button[data-method]');
+      const views=panel.querySelectorAll('[data-training-view]');
+      const anchors=['.op-loop','.rounds','.taylor','.op-gain'].map(s=>panel.querySelector(s));
+      function chooseMethod(method, fromClick) {
+        if (panel.dataset.training===method) return;
+        // Keep the current part in view when switching in the middle of a derivation.
+        const anchor=fromClick && anchors.find(el=>{
+          const r=el.getBoundingClientRect();
+          return r.top<innerHeight*.45 && r.bottom>innerHeight*.45;
+        });
+        const y=anchor && anchor.getBoundingClientRect().top;
+        panel.dataset.training=method;
+        for (const btn of buttons) btn.setAttribute('aria-pressed',String(btn.dataset.method===method));
+        for (const view of views) view.hidden=view.dataset.trainingView!==method;
+        if (!fromClick) return;
+        const url=new URL(location.href);
+        url.searchParams.set('method',method);
+        try { history.replaceState(history.state,'',url) } catch {}
+        if (anchor) window.scrollBy({top:anchor.getBoundingClientRect().top-y,behavior:'instant'});
+        if (!manual && !media.matches && panel.querySelector('.op-loop').getBoundingClientRect().bottom>0) startOver();
+      }
+      for (const btn of buttons) btn.addEventListener('click',()=>chooseMethod(btn.dataset.method,true));
+      chooseMethod(new URL(location.href).searchParams.get('method')==='rl'?'rl':'sft',false);
+      picker.hidden=false;
+    }
   }
   media.addEventListener('change',()=>{if(media.matches){intent=false;manual=true;elapsed=finish;render();sync();}});
   controls.hidden=false; slider.hidden=false; panel.dataset.ready='';
